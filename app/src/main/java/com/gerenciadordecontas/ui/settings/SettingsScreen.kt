@@ -39,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,7 +57,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gerenciadordecontas.BuildConfig
 import com.gerenciadordecontas.R
@@ -72,12 +75,16 @@ import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.timer.noticesEnabled
 import com.gerenciadordecontas.ui.timer.openNoticeSettings
 import java.time.LocalDate
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val MIN_BACKUP_PASSWORD = 6
 
 @Composable
 fun SettingsScreen(viewModel: AppViewModel, hasAccounts: Boolean, onBack: () -> Unit) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val noticesOn = noticesEnabled()
     var unrestricted by remember { mutableStateOf(context.isBatteryUnrestricted()) }
     LifecycleResumeEffect(Unit) {
@@ -124,6 +131,20 @@ fun SettingsScreen(viewModel: AppViewModel, hasAccounts: Boolean, onBack: () -> 
                     onClick = { SystemReadyNotices(context).show(accountId = 0, testName, System.currentTimeMillis()) },
                 )
             }
+            SettingCard(
+                icon = R.drawable.ic_widget,
+                title = stringResource(R.string.widget_add),
+                text = stringResource(R.string.widget_add_text),
+                onClick = {
+                    scope.launch {
+                        // The home screen asks for a confirmation, in front of the app. Some phones block it and say nothing.
+                        if (viewModel.addWidget()) delay(1_500)
+                        if (lifecycle.currentState == Lifecycle.State.RESUMED) {
+                            viewModel.say { it.getString(R.string.widget_add_by_hand) }
+                        }
+                    }
+                },
+            )
             if (Build.MANUFACTURER.lowercase() in setOf("xiaomi", "redmi", "poco")) {
                 Text(
                     stringResource(R.string.autostart_hint),

@@ -347,6 +347,25 @@
     <string name="roll_deleted">Giro apagado</string>
     <string name="finish">Concluir</string>
 
+    <!-- Widget -->
+    <string name="widget_name">Contas liberadas</string>
+    <string name="widget_description">Mostra quais contas já podem rodar e quanto falta para as outras.</string>
+    <plurals name="widget_ready">
+        <item quantity="one">liberada</item>
+        <item quantity="other">liberadas</item>
+    </plurals>
+    <string name="widget_all_ready">Todas liberadas</string>
+    <string name="widget_none_ready">Nenhuma liberada</string>
+    <string name="widget_empty">Toque para adicionar contas</string>
+    <string name="widget_next">próxima</string>
+    <plurals name="widget_more">
+        <item quantity="one">mais %d conta</item>
+        <item quantity="other">mais %d contas</item>
+    </plurals>
+    <string name="widget_add">Widget na tela inicial</string>
+    <string name="widget_add_text">Mostra as contas liberadas sem abrir o app</string>
+    <string name="widget_add_by_hand">Segure um espaço vazio da tela inicial, toque em Widgets e procure o Gerenciador de Contas.</string>
+
     <!-- Settings -->
     <string name="section_notices">Avisos</string>
     <string name="notices">Avisar quando liberar</string>

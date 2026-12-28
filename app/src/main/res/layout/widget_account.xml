@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_account"
+    android:layout_width="0dp"
+    android:layout_height="30dp"
+    android:layout_marginStart="2dp"
+    android:layout_marginEnd="2dp"
+    android:layout_weight="1"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="4dp"
+    android:paddingEnd="6dp">
+
+    <FrameLayout
+        android:layout_width="22dp"
+        android:layout_height="22dp">
+
+        <ImageView
+            android:id="@+id/widget_account_block"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_block" />
+
+        <TextView
+            android:id="@+id/widget_account_monogram"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="10dp"
+            android:textStyle="bold" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/widget_account_name"
+        style="@style/Widget.App.Title"
+        android:layout_marginStart="7dp"
+        android:layout_marginEnd="4dp"
+        android:textSize="14sp" />
+
+    <ImageView
+        android:id="@+id/widget_account_ready"
+        android:layout_width="17dp"
+        android:layout_height="17dp"
+        android:contentDescription="@string/available"
+        android:src="@drawable/ic_check"
+        android:tint="@color/widget_ready" />
+
+    <Chronometer
+        android:id="@+id/widget_account_countdown"
+        style="@style/Widget.App.Countdown" />
+</LinearLayout>

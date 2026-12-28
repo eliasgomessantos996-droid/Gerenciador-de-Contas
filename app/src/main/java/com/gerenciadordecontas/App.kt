@@ -9,9 +9,12 @@ import com.gerenciadordecontas.data.AccountRepository
 import com.gerenciadordecontas.data.AppDatabase
 import com.gerenciadordecontas.data.FruitMarkRepository
 import com.gerenciadordecontas.data.KeystoreVault
+import com.gerenciadordecontas.widget.AccountWidgets
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class App : Application() {
 
@@ -30,9 +33,18 @@ class App : Application() {
 
     val presents: PresentNotices by lazy { PresentNotices(this) }
 
+    val widgets: AccountWidgets by lazy { AccountWidgets(this, repository.accounts) }
+
+    private val widgetUpdates = scope.launch(start = CoroutineStart.LAZY) { repository.accounts.collect(widgets::draw) }
+
     override fun onCreate() {
         super.onCreate()
         createNoticeChannels(this)
+    }
+
+    /** From now on, any change in the accounts also shows in the widget. With the app closed, the receivers see to it. */
+    fun keepWidgetsUpdated() {
+        widgetUpdates.start()
     }
 
     /** Sets again the alarms of what happens in the game at fixed hours. The ones of the accounts are up to [repository]. */

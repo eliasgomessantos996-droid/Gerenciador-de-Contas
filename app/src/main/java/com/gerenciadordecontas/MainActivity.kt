@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: AppViewModel by viewModels {
         val app = application as App
-        viewModelFactory { initializer { AppViewModel(app.repository, app.marks, app.shop, app.presents, contentResolver) } }
+        viewModelFactory { initializer { AppViewModel(app.repository, app.marks, app.shop, app.presents, app.widgets, contentResolver) } }
     }
 
     /** One event per tap on a notification. */
@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
 
         val app = application as App
         app.scope.launch { FruitImages.loadAll(resources) }
+        app.keepWidgetsUpdated()
         if (savedInstanceState == null) {
             // Recovers the alarms if the system had dropped them, for example after a forced stop.
             app.scope.launch {

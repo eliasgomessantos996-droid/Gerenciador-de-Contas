@@ -49,6 +49,7 @@ import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.formatCountdown
+import com.gerenciadordecontas.domain.turns
 import com.gerenciadordecontas.ui.DockHeight
 import com.gerenciadordecontas.ui.accounts.Mascot
 import com.gerenciadordecontas.ui.agoText
@@ -91,13 +92,8 @@ fun TimerScreen(
 ) {
     val all = accounts.orEmpty()
     // Only changes when an account changes side, not on every tick.
-    val split by remember(all) {
-        derivedStateOf {
-            val (ready, waiting) = all.partition { Cooldown.isReady(it.readyAt, now.value) }
-            ready.sortedBy { it.readyAt ?: 0 } to waiting.sortedBy { it.readyAt }
-        }
-    }
-    val (ready, waiting) = split
+    val turns by remember(all) { derivedStateOf { all.turns(now.value) } }
+    val (ready, waiting) = turns
     val reveal = rememberReveal(ready = accounts != null)
     val haptics = LocalHapticFeedback.current
     val nextPresent by remember(presents.shift) { derivedStateOf { Presents.next(now.value, presents.shift) } }

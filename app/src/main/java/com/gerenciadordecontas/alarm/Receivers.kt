@@ -14,6 +14,7 @@ class CooldownReceiver : BroadcastReceiver() {
             ACTION_READY -> app.repository.deliverNotices()
             ACTION_ROLLED -> intent.data?.schemeSpecificPart?.toLongOrNull()?.let { app.repository.markRolled(it) }
         }
+        app.widgets.refresh()
     }
 
     companion object {
@@ -56,18 +57,19 @@ class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
         app.scheduleGameNotices()
         app.repository.deliverNotices()
+        app.widgets.refresh()
     }
 }
 
 /** Keeps the process alive until the work is done. */
-private fun BroadcastReceiver.work(context: Context, block: suspend (App) -> Unit) {
+internal fun BroadcastReceiver.work(context: Context, block: suspend (App) -> Unit) {
     val app = context.applicationContext as App
-    val pending = goAsync()
+    val pending: BroadcastReceiver.PendingResult? = goAsync()
     app.scope.launch {
         try {
             block(app)
         } finally {
-            pending.finish()
+            pending?.finish()
         }
     }
 }

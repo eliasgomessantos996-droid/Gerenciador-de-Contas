@@ -19,6 +19,7 @@ import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.RollStats
+import com.gerenciadordecontas.widget.AccountWidgets
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -49,6 +50,7 @@ class AppViewModel(
     private val fruitMarks: FruitMarkRepository,
     private val shop: ShopNotices,
     private val presentNotices: PresentNotices,
+    private val widgets: AccountWidgets,
     private val files: ContentResolver,
 ) : ViewModel() {
 
@@ -171,6 +173,11 @@ class AppViewModel(
     fun setWished(fruit: Fruit, wished: Boolean) {
         viewModelScope.launch { fruitMarks.setWished(fruit.id, wished) }
     }
+
+    // --- Widget
+
+    /** Asks the home screen to add the widget. False when it has to be added there by hand. */
+    fun addWidget(): Boolean = widgets.requestPin()
 
     // --- Backup
 

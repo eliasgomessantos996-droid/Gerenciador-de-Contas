@@ -69,7 +69,10 @@ import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.TimeZone
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -625,9 +628,15 @@ class ScreensTest {
 
     @Test
     fun settings() {
-        val viewModel = AppViewModel(app.repository, app.marks, app.shop, app.presents, app.contentResolver)
+        val viewModel = AppViewModel(app.repository, app.marks, app.shop, app.presents, app.widgets, app.contentResolver)
         show("19-ajustes") { SettingsScreen(viewModel, hasAccounts = true, onBack = {}) }
         compose.onNodeWithText("Salvar cópia").assertIsDisplayed()
+
+        // This home screen does not take requests, so the user is told how to do it.
+        compose.onNodeWithText("Widget na tela inicial").performClick()
+        compose.waitForIdle()
+        val message = runBlocking { viewModel.messages.first() }
+        assertTrue(message.text(app.resources).startsWith("Segure um espaço vazio da tela inicial"))
     }
 
     @Test

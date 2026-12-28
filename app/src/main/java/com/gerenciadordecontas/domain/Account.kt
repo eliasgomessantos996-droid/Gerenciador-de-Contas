@@ -30,6 +30,15 @@ data class Account(
         quantityOf(fruitId) - if (roll != null && roll.kept && roll.fruit?.id == fruitId) 1 else 0
 }
 
+/** The [ready] accounts can roll now, the longest free first. The [waiting] ones cannot, the next one first. */
+@Immutable
+data class Turns(val ready: List<Account>, val waiting: List<Account>)
+
+fun List<Account>.turns(now: Long): Turns {
+    val (ready, waiting) = partition { Cooldown.isReady(it.readyAt, now) }
+    return Turns(ready.sortedBy { it.readyAt ?: 0 }, waiting.sortedBy { it.readyAt })
+}
+
 /** Rarest first, then most expensive. Mutations have no price and come right after the other mythical ones. */
 val RarestFirst: Comparator<Fruit> =
     compareByDescending<Fruit> { it.rarity }.thenByDescending { it.beli ?: 0 }.thenBy { it.name }

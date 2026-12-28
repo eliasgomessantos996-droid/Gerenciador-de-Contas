@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_more"
+    style="@style/Widget.App.Quiet"
+    android:layout_width="0dp"
+    android:layout_height="30dp"
+    android:layout_marginStart="2dp"
+    android:layout_marginEnd="2dp"
+    android:layout_weight="1"
+    android:ellipsize="end"
+    android:gravity="center_vertical"
+    android:paddingStart="33dp"
+    android:paddingEnd="4dp" />

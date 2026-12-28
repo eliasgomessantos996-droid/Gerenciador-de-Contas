@@ -8,8 +8,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,20 +76,7 @@ fun FruitsScreen(accounts: List<Account>, marks: Map<String, FruitMark>, onOpen:
             }
         }
         if (groups.isEmpty()) {
-            item("nothing", span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    stringResource(
-                        when {
-                            query.isNotBlank() -> R.string.fruits_not_found
-                            filter == FruitFilter.WISHED -> R.string.no_wishes
-                            else -> R.string.no_fruits_title
-                        },
-                    ),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Palette.Mist,
-                    modifier = Modifier.padding(vertical = 24.dp),
-                )
-            }
+            item("nothing", span = { GridItemSpan(maxLineSpan) }) { NoFruits(filter, query) }
         }
         var index = 0
         groups.forEach { (rarity, fruits) ->

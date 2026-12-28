@@ -27,7 +27,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -48,6 +51,7 @@ import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
+import com.gerenciadordecontas.domain.Trade
 import com.gerenciadordecontas.ui.Message.Next
 import com.gerenciadordecontas.ui.accounts.AccountFormScreen
 import com.gerenciadordecontas.ui.accounts.AccountScreen
@@ -55,14 +59,18 @@ import com.gerenciadordecontas.ui.accounts.AccountsScreen
 import com.gerenciadordecontas.ui.components.LocalScreenTransition
 import com.gerenciadordecontas.ui.components.LocalSharedTransition
 import com.gerenciadordecontas.ui.components.rememberNow
-import com.gerenciadordecontas.ui.fruits.FruitPickerScreen
+import com.gerenciadordecontas.ui.fruits.AccountFruitsScreen
 import com.gerenciadordecontas.ui.fruits.FruitScreen
 import com.gerenciadordecontas.ui.fruits.FruitsScreen
+import com.gerenciadordecontas.ui.fruits.RolledFruitScreen
 import com.gerenciadordecontas.ui.fruits.ValuesScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.timer.TimerScreen
 import com.gerenciadordecontas.ui.timer.rememberNoticePermission
+import com.gerenciadordecontas.ui.trade.TradePickerScreen
+import com.gerenciadordecontas.ui.trade.TradeSaver
+import com.gerenciadordecontas.ui.trade.TradeScreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.serialization.Serializable
@@ -72,6 +80,13 @@ data object AccountsRoute
 
 @Serializable
 data object TimerRoute
+
+@Serializable
+data object TradeRoute
+
+/** Chooses fruits for the user's side of the trade ([mine]) or for the other one. */
+@Serializable
+data class TradePickerRoute(val mine: Boolean)
 
 @Serializable
 data object FruitsRoute
@@ -110,6 +125,7 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
     val current by nav.currentBackStackEntryAsState()
     val tab = current?.tab()
     val lastTab = rememberLast(tab) ?: Tab.ACCOUNTS
+    var trade by rememberSaveable(stateSaver = TradeSaver) { mutableStateOf(Trade()) }
     val available by remember { derivedStateOf { accounts.orEmpty().count { Cooldown.isReady(it.readyAt, now.value) } } }
 
     LaunchedEffect(timerRequests) { timerRequests.collect { nav.openTab(Tab.TIMER) } }
@@ -178,6 +194,32 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                             onRegisterFruit = { nav.navigate(FruitPickerRoute(it.id, rolled = true)) },
                             onOpen = { nav.navigate(AccountRoute(it.id)) },
                             onAdd = { nav.navigate(AccountFormRoute()) },
+                        )
+                    }
+                    screen<TradeRoute> {
+                        TradeScreen(
+                            trade = trade,
+                            marks = marks,
+                            onChange = { trade = it },
+                            onClear = {
+                                val before = trade
+                                trade = Trade()
+                                viewModel.say(undo = { trade = before }) { it.getString(R.string.trade_cleared) }
+                            },
+                            onAdd = { nav.navigate(TradePickerRoute(mine = it == Trade.Side.MINE)) },
+                            onValues = viewModel::setValues,
+                            onOpenValues = { nav.navigate(ValuesRoute) },
+                            onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
+                        )
+                    }
+                    screen<TradePickerRoute> { entry ->
+                        TradePickerScreen(
+                            side = if (entry.toRoute<TradePickerRoute>().mine) Trade.Side.MINE else Trade.Side.THEIRS,
+                            trade = trade,
+                            marks = marks,
+                            owned = remember(accounts) { accounts.orEmpty().flatMap { it.fruits }.mapTo(mutableSetOf()) { it.fruit.id } },
+                            onChange = { trade = it },
+                            onClose = { nav.leave(entry) },
                         )
                     }
                     screen<FruitsRoute> {
@@ -258,17 +300,24 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                         val route = entry.toRoute<FruitPickerRoute>()
                         val account = rememberLast(accounts?.firstOrNull { it.id == route.accountId })
                         if (account != null) {
-                            FruitPickerScreen(
-                                account = account,
-                                marks = marks,
-                                rolled = route.rolled,
-                                onRolled = { fruit, kept ->
-                                    viewModel.registerFruit(account, fruit, kept)
-                                    nav.leave(entry)
-                                },
-                                onChange = { fruit, delta -> viewModel.changeFruit(account.id, fruit, delta) },
-                                onClose = { nav.leave(entry) },
-                            )
+                            if (route.rolled) {
+                                RolledFruitScreen(
+                                    account = account,
+                                    marks = marks,
+                                    onAnswer = { fruit, kept ->
+                                        viewModel.registerFruit(account, fruit, kept)
+                                        nav.leave(entry)
+                                    },
+                                    onClose = { nav.leave(entry) },
+                                )
+                            } else {
+                                AccountFruitsScreen(
+                                    account = account,
+                                    marks = marks,
+                                    onChange = { fruit, delta -> viewModel.changeFruit(account.id, fruit, delta) },
+                                    onClose = { nav.leave(entry) },
+                                )
+                            }
                         }
                     }
                 }

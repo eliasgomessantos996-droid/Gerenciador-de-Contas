@@ -5,12 +5,15 @@ import android.app.AlarmManager
 import android.app.Application
 import android.text.format.DateFormat
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -118,6 +121,43 @@ class AppFlowTest {
         waitFor("215M")
         compose.onNodeWithContentDescription("Valores de troca").performClick()
         waitFor("1 de 47 com valor")
+    }
+
+    @Test
+    fun `a trade is still there when the app comes back`() {
+        tap("Trocas")
+        waitFor("Toque em + para montar a troca.")
+        compose.onAllNodesWithContentDescription("Colocar fruta: Você dá").onFirst().performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Kitsune, Mítica"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
+        tap("Pronto")
+        waitFor("Agora coloque o que você recebe.")
+        compose.onAllNodesWithContentDescription("Colocar fruta: Você recebe").onFirst().performClick()
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), timeoutMillis = 5_000)
+        compose.onNode(hasSetTextAction()).performTextInput("dough")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Dough, Mítica"), timeoutMillis = 5_000)
+        compose.onNodeWithText("Permanente").performClick()
+        repeat(4) { compose.onNodeWithContentDescription("Dough, Mítica").performClick() }
+        waitFor("Falta o valor de 2 frutas")
+
+        compose.activityRule.scenario.recreate()
+        waitFor("Falta o valor de 2 frutas")
+        compose.onAllNodesWithContentDescription("Dough, Permanente").assertCountEquals(4)
+
+        tap("Digitar valores")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Fruta normal"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Fruta normal").performTextInput("200")
+        tap("Salvar e ir para Dough")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Fruta permanente (opcional)"), timeoutMillis = 5_000)
+        compose.waitUntil(5_000) { runBlocking { app.marks.marks.first() }["kitsune"]?.value == 200_000_000L }
+
+        compose.onNodeWithContentDescription("Fruta permanente (opcional)").performTextInput("500")
+        tap("Salvar")
+        waitFor("Vale a pena!")
+        compose.onNodeWithContentDescription("Limpar troca").performClick()
+        waitFor("Troca apagada")
+        tap("Desfazer")
+        waitFor("Vale a pena!")
     }
 
     @Test

@@ -46,6 +46,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -69,7 +70,8 @@ enum class Tab(
     val weight: Float,
 ) {
     ACCOUNTS(AccountsRoute, R.string.tab_accounts, R.drawable.ic_group, R.drawable.ic_group_fill, 1f),
-    TIMER(TimerRoute, R.string.tab_timer, R.drawable.ic_timer, R.drawable.ic_timer_fill, 1.45f),
+    TIMER(TimerRoute, R.string.tab_timer, R.drawable.ic_timer, R.drawable.ic_timer_fill, 1.6f),
+    TRADE(TradeRoute, R.string.tab_trade, R.drawable.ic_calculate, R.drawable.ic_calculate_fill, 1f),
     FRUITS(FruitsRoute, R.string.tab_fruits, R.drawable.ic_fruit, R.drawable.ic_fruit_fill, 1f),
 }
 
@@ -142,12 +144,14 @@ private fun DockItem(tab: Tab, selected: Boolean, onClick: () -> Unit, modifier:
             }
             if (badge > 0) Badge(badge, Modifier.align(Alignment.TopEnd).offset(x = 14.dp, y = (-4).dp))
         }
+        // The bar does not grow with the text size of the phone, so a long name may get smaller than usual instead of being cut.
+        val textScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
         BasicText(
             text = stringResource(tab.label),
             style = MaterialTheme.typography.labelMedium.copy(textAlign = TextAlign.Center),
             color = { color },
             maxLines = 1,
-            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp / textScale, maxFontSize = 12.sp, stepSize = 0.25.sp),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
         )
     }

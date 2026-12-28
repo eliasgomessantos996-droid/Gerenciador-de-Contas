@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -75,4 +77,21 @@ fun FruitFilters(selected: FruitFilter, onSelect: (FruitFilter) -> Unit, modifie
             )
         }
     }
+}
+
+/** What a grid says when there is nothing in it. */
+@Composable
+internal fun NoFruits(filter: FruitFilter, query: String) {
+    Text(
+        stringResource(
+            when {
+                query.isNotBlank() -> R.string.fruits_not_found
+                filter == FruitFilter.WISHED -> R.string.no_wishes
+                else -> R.string.no_fruits_title
+            },
+        ),
+        style = MaterialTheme.typography.bodyLarge,
+        color = Palette.Mist,
+        modifier = Modifier.padding(vertical = 24.dp),
+    )
 }

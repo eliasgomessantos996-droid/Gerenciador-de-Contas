@@ -246,6 +246,47 @@
     <string name="remove_one">Remover uma</string>
     <string name="quantity_badge">×%d</string>
 
+    <!-- Trades -->
+    <string name="tab_trade">Trocas</string>
+    <string name="trade_subtitle">Veja se vale antes de aceitar</string>
+    <string name="trade_clear">Limpar troca</string>
+    <string name="trade_cleared">Troca apagada</string>
+    <string name="trade_mine">Você dá</string>
+    <string name="trade_theirs">Você recebe</string>
+    <string name="trade_start">Toque em + para montar a troca.</string>
+    <string name="trade_mine_next">Agora coloque o que você dá.</string>
+    <string name="trade_theirs_next">Agora coloque o que você recebe.</string>
+    <string name="trade_good">Vale a pena!</string>
+    <string name="trade_fair">Troca justa</string>
+    <string name="trade_bad">Não vale a pena</string>
+    <string name="trade_gain">Você recebe %s a mais do que dá.</string>
+    <string name="trade_loss">Você recebe %s a menos do que dá.</string>
+    <string name="trade_same">Os dois lados valem a mesma coisa.</string>
+    <plurals name="trade_missing">
+        <item quantity="one">Falta o valor de %d fruta</item>
+        <item quantity="other">Falta o valor de %d frutas</item>
+    </plurals>
+    <string name="trade_type_values">Digitar valores</string>
+    <string name="trade_add_to">Colocar fruta: %s</string>
+    <string name="trade_count">%1$d de %2$d frutas</string>
+    <string name="trade_remove">Tirar da troca</string>
+    <string name="trade_remove_one">Tirar %s da troca</string>
+    <string name="ready">Pronto</string>
+    <string name="kind_normal">Normal</string>
+    <string name="kind_permanent">Permanente</string>
+    <string name="total_value">Valor</string>
+    <string name="total_shop">Loja</string>
+    <string name="total_robux">Robux</string>
+    <string name="rule_title">Limite de preço do jogo</string>
+    <string name="rule_accepted">O jogo deve aceitar essa troca</string>
+    <string name="rule_accepted_text">A diferença de preço na loja é de %s, e o limite é 40%%.</string>
+    <string name="rule_refused">O jogo deve recusar essa troca</string>
+    <string name="rule_refused_short">Mas o jogo deve recusar</string>
+    <string name="rule_refused_mine">A diferença de preço na loja é de %1$s, e o limite é 40%%. Faltam pelo menos %2$s do seu lado.</string>
+    <string name="rule_refused_theirs">A diferença de preço na loja é de %1$s, e o limite é 40%%. Faltam pelo menos %2$s do lado da pessoa.</string>
+    <string name="rule_permanent">O jogo recusa trocas com mais de 40%% de diferença no preço da loja, mas aceita mais quando há fruta permanente. Confira na janela da troca.</string>
+    <string name="rule_unknown">O jogo recusa trocas com mais de 40%% de diferença no preço da loja. Aqui não dá para conferir, porque a loja não vende %s.</string>
+
     <!-- Fruit picker -->
     <string name="which_fruit">Qual fruta saiu?</string>
     <string name="fruits_of">Frutas de %s</string>

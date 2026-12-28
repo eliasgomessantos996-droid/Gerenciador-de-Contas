@@ -45,19 +45,24 @@ import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.RarestFirst
 import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.RollStats
+import com.gerenciadordecontas.domain.Trade
+import com.gerenciadordecontas.domain.TradeItem
 import com.gerenciadordecontas.ui.accounts.AccountFormScreen
 import com.gerenciadordecontas.ui.accounts.AccountScreen
 import com.gerenciadordecontas.ui.accounts.AccountsScreen
 import com.gerenciadordecontas.ui.components.FruitImages
-import com.gerenciadordecontas.ui.fruits.FruitPickerScreen
+import com.gerenciadordecontas.ui.fruits.AccountFruitsScreen
 import com.gerenciadordecontas.ui.fruits.FruitScreen
 import com.gerenciadordecontas.ui.fruits.FruitsScreen
+import com.gerenciadordecontas.ui.fruits.RolledFruitScreen
 import com.gerenciadordecontas.ui.fruits.ValueSheet
 import com.gerenciadordecontas.ui.fruits.ValuesScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
 import com.gerenciadordecontas.ui.theme.AppTheme
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.timer.TimerScreen
+import com.gerenciadordecontas.ui.trade.TradePickerScreen
+import com.gerenciadordecontas.ui.trade.TradeScreen
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.time.LocalDateTime
@@ -332,6 +337,98 @@ class ScreensTest {
         compose.onNodeWithText("30M").assertExists()
     }
 
+    // --- Trades
+
+    private var trade by mutableStateOf(Trade())
+
+    private fun items(vararg ids: String) =
+        ids.map { TradeItem(FruitCatalog.find(it.removeSuffix("+"))!!, permanent = it.endsWith("+")) }
+
+    private fun showTrade(picture: String, mine: List<TradeItem>, theirs: List<TradeItem>, fontScale: Float = 1f) {
+        trade = Trade(mine, theirs)
+        show(picture, Tab.TRADE, fontScale) { TradeScreen(trade, marks, { trade = it }, {}, {}, { _, _, _ -> }, {}, {}) }
+    }
+
+    @Test
+    fun `an empty trade`() {
+        showTrade("41-troca-vazia", items(), items())
+        compose.onNodeWithText("Toque em + para montar a troca.").assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("Colocar fruta: Você dá").onFirst().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Limpar troca").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a trade that is worth it`() {
+        showTrade("42-troca-boa", items("dough", "buddha"), items("kitsune"))
+        compose.onNodeWithText("Vale a pena!").assertIsDisplayed()
+        compose.onNodeWithContentDescription("+160M").assertIsDisplayed()
+        compose.onNodeWithContentDescription("+400%").assertIsDisplayed()
+        compose.onNodeWithText("Mas o jogo deve recusar").assertIsDisplayed()
+        compose.onNodeWithText("$\u00A08.000.000").assertExists()
+        scrollTo("O jogo deve recusar essa troca")
+        photograph("43-troca-regra")
+        compose.onNodeWithText("A diferença de preço na loja é de 50%, e o limite é 40%. Faltam pelo menos $\u00A0800.000 do seu lado.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a trade that is not worth it`() {
+        showTrade("44-troca-ruim", items("dough+", "light"), items("dragon_east", "buddha", "rocket", "light"))
+        compose.onNodeWithText("Vale a pena!").assertIsDisplayed()
+        trade = Trade(items("kitsune", "light", "buddha"), items("dough", "dough", "dough", "dough"))
+        photograph("45-troca-perde")
+        compose.onNodeWithText("Não vale a pena").assertIsDisplayed()
+        compose.onNodeWithContentDescription("−43%").assertIsDisplayed()
+        trade = Trade(items("dough"), items("dough"))
+        compose.onNodeWithText("Troca justa").assertIsDisplayed()
+        compose.onNodeWithText("Os dois lados valem a mesma coisa.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a trade with a value missing`() {
+        showTrade("46-troca-sem-valor", items("werewolf", "dough"), items("kitsune", "portal"))
+        compose.onNodeWithText("Falta o valor de 2 frutas").assertIsDisplayed()
+        compose.onNodeWithText("30M + ?").assertExists()
+        compose.onNodeWithText("Digitar valores").performClick()
+        compose.onNodeWithText("Salvar e ir para Portal").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a fruit of the trade`() {
+        showTrade("47-troca", items("dough"), items("kitsune"))
+        compose.onNodeWithContentDescription("Dough").performClick()
+        photograph("48-troca-fruta")
+        compose.onNodeWithText("Permanente").performClick()
+        assertEquals(items("dough+"), trade.mine)
+        compose.onNodeWithText("Tirar da troca").performClick()
+        compose.waitUntil(5_000) { trade.mine.isEmpty() }
+    }
+
+    @Test
+    fun `choosing fruits for a trade`() {
+        var closed = false
+        trade = Trade(items("dough"), items())
+        show("49-troca-escolher") { TradePickerScreen(Trade.Side.MINE, trade, marks, setOf("dough"), { trade = it }, { closed = true }) }
+        compose.onNodeWithText("1 de 4 frutas").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
+        compose.onNodeWithText("Permanente").performClick()
+        compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
+        photograph("50-troca-escolher-permanente")
+        assertEquals(items("dough", "kitsune", "kitsune+"), trade.mine)
+        compose.onNodeWithContentDescription("Tirar Dough da troca").performClick()
+        assertEquals(items("kitsune", "kitsune+"), trade.mine)
+
+        compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
+        assertEquals(false, closed)
+        compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
+        assertEquals("closes when there is no room for more", true, closed)
+    }
+
+    @Test
+    fun `large text in a trade`() {
+        showTrade("51-letra-grande-troca", items("dough", "buddha"), items("kitsune"), fontScale = 1.5f)
+        compose.onNodeWithText("Vale a pena!").assertExists()
+    }
+
     // --- One account
 
     private fun showAccount(picture: String, account: Account, fontScale: Float = 1f) =
@@ -387,7 +484,7 @@ class ScreensTest {
     fun `which fruit came out`() {
         var answer: Pair<String, Boolean>? = null
         show("17-qual-fruta") {
-            FruitPickerScreen(accounts[0], marks, rolled = true, { fruit, kept -> answer = fruit.id to kept }, { _, _ -> }, {})
+            RolledFruitScreen(accounts[0], marks, { fruit, kept -> answer = fruit.id to kept }, {})
         }
         compose.onNodeWithText("Qual fruta saiu?").assertIsDisplayed()
         compose.onNodeWithContentDescription("Blade, Comum").performClick()
@@ -407,7 +504,7 @@ class ScreensTest {
         val rocket = FruitCatalog.find("rocket")!!
         val account = account(1, "farm_01", 118, "rocket" to 1).copy(lastRoll = Roll(1, 1, time - 2 * minute, rocket, kept = true))
         show("40-corrigir-fruta") {
-            FruitPickerScreen(account, marks, rolled = true, { fruit, kept -> answer = fruit.id to kept }, { _, _ -> }, {})
+            RolledFruitScreen(account, marks, { fruit, kept -> answer = fruit.id to kept }, {})
         }
         compose.onNodeWithContentDescription("Rocket, Comum").performClick()
         assertEquals("rocket" to true, answer)
@@ -415,7 +512,7 @@ class ScreensTest {
 
     @Test
     fun `fruits of an account`() {
-        show("18-frutas-da-conta") { FruitPickerScreen(accounts[0], marks, rolled = false, { _, _ -> }, { _, _ -> }, {}) }
+        show("18-frutas-da-conta") { AccountFruitsScreen(accounts[0], marks, { _, _ -> }, {}) }
         compose.onNodeWithText("Concluir").assertIsDisplayed()
     }
 

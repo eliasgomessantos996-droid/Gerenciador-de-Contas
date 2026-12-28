@@ -42,8 +42,11 @@ object Palette {
     /** An account that has just started to wait. */
     val Ember = Color(0xFFFF7A59)
 
-    /** The fruit shop. */
+    /** The fruit shop, and the user's side of a trade. */
     val Tide = Color(0xFF62C8FF)
+
+    /** The other side of a trade. */
+    val Orchid = Color(0xFFC79BFF)
 
     /** The Christmas presents. */
     val Holly = Color(0xFFFF6F7D)

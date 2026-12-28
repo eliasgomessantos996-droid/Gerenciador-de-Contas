@@ -34,7 +34,8 @@ fun RollingText(text: String, style: TextStyle, color: Color, modifier: Modifier
                         label = "digit",
                     ) { Text(it.toString(), style = style, color = color) }
                 } else {
-                    Text(char.toString(), style = style, color = color.copy(alpha = color.alpha * 0.6f))
+                    // The colons of a countdown stay behind the digits.
+                    Text(char.toString(), style = style, color = if (char == ':') color.copy(alpha = color.alpha * 0.6f) else color)
                 }
             }
         }

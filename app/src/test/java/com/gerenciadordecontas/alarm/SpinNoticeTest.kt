@@ -58,7 +58,6 @@ class SpinNoticeTest {
     fun preparePhone() {
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
-        shadowOf(app).grantPermissions("${app.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION") // For the receivers below, before Android 13.
         compose.mainClock.autoAdvance = false // The panel closes by itself after a while, which should not happen all at once.
         ContextCompat.registerReceiver(app, CooldownReceiver(), IntentFilter(), ContextCompat.RECEIVER_NOT_EXPORTED)
         ContextCompat.registerReceiver(app, RescheduleReceiver(), IntentFilter(Intent.ACTION_BOOT_COMPLETED), ContextCompat.RECEIVER_NOT_EXPORTED)

@@ -145,7 +145,12 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
     var trade by rememberSaveable(stateSaver = TradeSaver) { mutableStateOf(Trade()) }
     val available by remember { derivedStateOf { accounts.orEmpty().count { Cooldown.isReady(it.readyAt, now.value) } } }
 
-    LaunchedEffect(timerRequests) { timerRequests.collect { nav.openTab(Tab.TIMER) } }
+    LaunchedEffect(timerRequests) {
+        timerRequests.collect {
+            nav.closeScreens()
+            nav.openTab(Tab.TIMER)
+        }
+    }
     LaunchedEffect(viewModel) {
         // "Latest": a new message takes the place of the one on screen instead of waiting for it.
         viewModel.messages.collectLatest { message ->
@@ -461,6 +466,11 @@ private fun NavHostController.openTab(tab: Tab) = navigate(tab.route) {
     popUpTo(graph.findStartDestination().id) { saveState = true }
     launchSingleTop = true
     restoreState = true
+}
+
+/** Goes back to the tab under the open screens, or to a form, so that what was typed in it is not lost. */
+private fun NavHostController.closeScreens() {
+    while (currentBackStackEntry?.let { it.tab() != null || it.destination.hasRoute<AccountFormRoute>() } == false) popBackStack()
 }
 
 /** Goes back only if [screen] is still on top, so that two quick taps do not close two screens. */

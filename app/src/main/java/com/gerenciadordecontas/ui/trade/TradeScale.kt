@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.gerenciadordecontas.domain.Trade
@@ -203,7 +204,7 @@ private fun Pile(items: List<TradeItem>, modifier: Modifier = Modifier) {
                     item.fruit,
                     Modifier
                         .align(Alignment.BottomCenter)
-                        .offset(x, 3.dp - y)
+                        .offset { IntOffset(x.roundToPx(), (3.dp - y).roundToPx()) }
                         .graphicsLayer {
                             translationY = (fall.value - 1) * 90.dp.toPx()
                             alpha = (fall.value * 2).coerceIn(0f, 1f)

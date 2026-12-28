@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.gerenciadordecontas.App
 import com.gerenciadordecontas.MainActivity
 import com.gerenciadordecontas.domain.Cooldown
@@ -271,6 +272,37 @@ class AppFlowTest {
         tap("Concluir")
         tap("Dough")
         waitFor("Sem valor ainda")
+    }
+
+    /** What a tap on a notification or on the widget does while the app is open. */
+    private fun openTimerFromOutside() = compose.activityRule.scenario.onActivity { activity ->
+        InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, MainActivity.openTimer(activity))
+    }
+
+    @Test
+    fun `a notification leads to the time counter, whatever was open`() {
+        addAccount("farm_01")
+        tap("farm_01")
+        waitFor("Marcar como feito")
+        openTimerFromOutside()
+        waitFor("Loja atualiza em")
+        tap("Contas")
+        waitFor("Minhas contas") // And not the account that was open before.
+
+        tap("Contador de tempo")
+        tap("farm_01")
+        waitFor("Marcar como feito")
+        openTimerFromOutside()
+        waitFor("Loja atualiza em")
+
+        // What was being typed is still there.
+        tap("Contas")
+        tap("Adicionar conta")
+        compose.onNode(hasText("Nome da conta") and hasSetTextAction()).performTextInput("farm_02")
+        openTimerFromOutside()
+        waitFor("Loja atualiza em")
+        tap("Contas")
+        waitFor("farm_02")
     }
 
     @Test

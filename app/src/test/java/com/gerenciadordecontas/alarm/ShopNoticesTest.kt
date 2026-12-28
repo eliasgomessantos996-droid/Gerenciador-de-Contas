@@ -79,7 +79,7 @@ class ShopNoticesTest {
         shop.choose(Shop.everyChange)
         time = next + 40
         shop.deliver(next)
-        assertEquals("A loja de frutas atualizou", shadowOf(notifications.allNotifications.single()).contentTitle)
+        assertEquals("A loja atualizou", shadowOf(notifications.allNotifications.single()).contentTitle)
         assertEquals(next + Shop.CYCLE_MS, alarms.scheduledAlarms.single().triggerAtMs)
     }
 
@@ -95,13 +95,13 @@ class ShopNoticesTest {
         assertTrue(textFor().startsWith("Dá uma olhada no jogo. A próxima troca é às "))
         assertNull(notifications.allNotifications.single().getLargeIcon())
 
-        assertEquals("Será que veio Kitsune?", textFor("kitsune"))
-        assertEquals("Será que veio Kitsune ou Dough?", textFor("kitsune", "dough"))
-        assertEquals("Será que veio Kitsune, Dough, Portal, Light ou Ice?", textFor("kitsune", "dough", "portal", "light", "ice"))
+        assertEquals("Tem Kitsune?", textFor("kitsune"))
+        assertEquals("Tem Kitsune ou Dough?", textFor("kitsune", "dough"))
+        assertEquals("Tem Kitsune, Dough, Portal, Light ou Ice?", textFor("kitsune", "dough", "portal", "light", "ice"))
         val notification = notifications.allNotifications.single()
         assertNotNull(notification.getLargeIcon())
         val everything = shadowOf(notification).bigText.toString()
-        assertTrue(everything, everything.startsWith("Será que veio Kitsune, Dough, Portal, Light ou Ice?\nDá uma olhada no jogo."))
+        assertTrue(everything, everything.startsWith("Tem Kitsune, Dough, Portal, Light ou Ice?\nDá uma olhada no jogo."))
     }
 
     @Test
@@ -144,7 +144,7 @@ class ShopNoticesTest {
         alarms.scheduledAlarms.single().operation!!.send()
         waitFor("notification") { notifications.size() == 1 }
         // The rarest first, and not the mutation, which the shop does not sell.
-        assertEquals("Será que veio Kitsune ou Dough?", shadowOf(notifications.allNotifications.single()).contentText)
+        assertEquals("Tem Kitsune ou Dough?", shadowOf(notifications.allNotifications.single()).contentText)
         waitFor("following alarm") { alarms.scheduledAlarms.singleOrNull()?.triggerAtMs == change + Shop.CYCLE_MS }
     }
 }

@@ -128,9 +128,9 @@
     <string name="off">Desligado</string>
     <string name="shop_channel_name">Loja de frutas</string>
     <string name="shop_channel_description">Avisa quando as frutas da loja mudam, nos horários que você escolheu.</string>
-    <string name="shop_notice_title">A loja de frutas atualizou</string>
+    <string name="shop_notice_title">A loja atualizou</string>
     <string name="shop_notice_text">Dá uma olhada no jogo. A próxima troca é às %s.</string>
-    <string name="shop_notice_wishes">Será que veio %s?</string>
+    <string name="shop_notice_wishes">Tem %s?</string>
     <string name="either">%1$s ou %2$s</string>
 
     <!-- Christmas presents -->
@@ -416,5 +416,5 @@
     <string name="section_about">Sobre</string>
     <string name="version">Versão %s</string>
     <string name="about_offline">Funciona sem internet. O app nem tem permissão para se conectar, então nada sai deste celular.</string>
-    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki. Lista de dezembro de 2026.</string>
+    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki. Os preços, os ataques (traduzidos e resumidos) e o histórico da loja também são da wiki, sob a licença CC BY-SA. Dados de dezembro de 2026.</string>
 </resources>

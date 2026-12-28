@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The id of the background is the one the home screen looks for when it opens the app out of the widget. -->
+<!--
+    The id of the background is the one the home screen looks for when it opens the app out of the widget.
+    Text that has to fit in a block is in dp.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -31,7 +35,8 @@
             android:paddingEnd="7dp"
             android:textColor="@color/widget_ready_ink"
             android:textSize="18dp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            tools:ignore="SpUsage" />
 
         <TextView
             android:id="@+id/widget_title"

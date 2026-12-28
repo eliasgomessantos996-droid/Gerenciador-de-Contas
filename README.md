@@ -1,18 +1,28 @@
 # Gerenciador de Contas
 
-App Android para cuidar das suas contas secundárias do Roblox no **Blox Fruits**: guarda nome, senha e frutas de cada uma e avisa quando já dá para rodar outra fruta.
+App Android para cuidar das suas contas secundárias do Roblox no **Blox Fruits**: guarda nome, senha e frutas de cada uma, avisa quando já dá para rodar outra fruta e ajuda a decidir as trocas.
 
-![Telas do app: contador de tempo, conta bloqueada, lista de contas e frutas](docs/telas.webp)
+![Telas do app: contador de tempo com a loja, lista de contas, conta bloqueada, ficha de uma fruta, calculadora de trocas, resumo dos giros, frutas e widget](docs/telas.webp)
 
 ## O que ele faz
 
-- **Contas**: nome, senha, anotações e uma cor para cada conta. Dá para copiar o nome e a senha com um toque.
+- **Contas**: nome, senha, anotações e uma cor para cada conta. Dá para copiar o nome e a senha com um toque e ver quanto valem as frutas de cada uma.
 - **Contador de tempo**: rodou a fruta no jogo? Toque em **Feito**. A conta fica bloqueada por 2 horas e o celular avisa quando ela libera, mesmo com o app fechado ou depois de reiniciar o aparelho.
-- **Loja**: um contador mostra quanto falta para a loja de frutas atualizar, o que acontece a cada 4 horas (1h, 5h, 9h, 13h, 17h e 21h no horário de Brasília). Toque no sino para ser avisado e escolha em quais horários.
-- **Frutas**: as 47 frutas do jogo já vêm cadastradas, com imagem, raridade, tipo e preço. Marque quais estão em cada conta e veja quem tem o quê.
+- **Resumo dos giros**: diga qual fruta saiu e se você guardou ou jogou fora. O app mostra os giros de cada dia e quantas vezes cada fruta já saiu para você.
+- **Loja**: um contador mostra quanto falta para a loja de frutas atualizar, o que acontece a cada 4 horas (1h, 5h, 9h, 13h, 17h e 21h no horário de Brasília). Toque no sino para ser avisado e escolha em quais horários. O aviso lembra das frutas da sua **lista de desejos**.
+- **Ficha da fruta**: as 47 frutas do jogo já vêm cadastradas, com imagem, raridade, preço no jogo e em Robux, chance de aparecer na loja, ataques e o valor de troca que você anotou.
+- **Calculadora de trocas**: monte os dois lados e veja quem sai ganhando, em valor e em porcentagem. Ela também avisa quando a diferença de preço passa do que o jogo costuma aceitar.
+- **Widget**: mostra na tela inicial do celular quais contas já estão liberadas e quanto falta para as outras.
+- **Presentes de Natal**: até o evento acabar, em 4 de janeiro de 2027, um contador mostra quando cai o próximo presente no Polo Norte e avisa 10 minutos antes.
 - **Cópia de segurança**: salva tudo em um arquivo protegido por senha, para trocar de celular.
 
 Funciona sem internet. O app nem pede permissão para usar a rede: os dados ficam só no seu celular, com as senhas criptografadas por uma chave que não sai do aparelho.
+
+### De onde vêm os números
+
+- **Valor de troca**: é você quem digita, olhando a lista que usa (como o [Blox Fruits Values](https://bloxfruitsvalues.com)). O jogo não tem valores oficiais, os sites não permitem copiar as listas deles para outro app, e assim o valor que você vê é sempre o que você conferiu. O app guarda a data e avisa quando um valor está velho.
+- **Chance na loja**: é uma estimativa, contada no histórico da Blox Fruits Wiki (1.873 trocas da loja em um ano). O jogo não divulga as chances, nem as da loja, nem as do giro.
+- **Limite de 40% nas trocas**: é o que a comunidade observou, não uma regra publicada pelo jogo.
 
 ## Instalar
 
@@ -43,4 +53,4 @@ Kotlin, Jetpack Compose e Room. Precisa do JDK 21 e do Android SDK 36.
 
 ## Créditos
 
-Projeto de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas pertencem aos criadores do Blox Fruits e vieram da [Blox Fruits Wiki](https://blox-fruits.fandom.com/wiki/Blox_Fruits); a lista é de dezembro de 2026. Fontes [Rubik](https://github.com/googlefonts/rubik) e [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (OFL), ícones [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0).
+Projeto de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas pertencem aos criadores do Blox Fruits e vieram da [Blox Fruits Wiki](https://blox-fruits.fandom.com/wiki/Blox_Fruits). Os preços, os ataques (traduzidos e resumidos) e o histórico da loja também são da wiki, sob a licença [CC BY-SA](https://www.fandom.com/licensing), com dados de dezembro de 2026. Fontes [Rubik](https://github.com/googlefonts/rubik) e [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (OFL), ícones [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0).

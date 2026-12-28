@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
@@ -99,6 +100,42 @@ class AppFlowTest {
         assertEquals(0, account().quantityOf("rocket"))
         tap("Desfazer")
         compose.waitUntil(5_000) { account().quantityOf("rocket") == 1 }
+    }
+
+    @Test
+    fun `correcting a roll in the summary of the day`() {
+        addAccount("farm_01")
+        tap("Contador de tempo")
+        waitFor("Nenhum giro hoje")
+        tap("Feito")
+        tap("Qual fruta saiu?")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Rocket, Comum"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Rocket, Comum").performClick()
+        waitFor("Rocket guardada em farm_01")
+
+        tap("1 giro hoje")
+        waitFor("Resumo dos giros")
+        tap("Rocket")
+        // The message behind the sheet offers the same.
+        compose.waitUntilAtLeastOneExists(hasText("Joguei fora") and isSelectable(), timeoutMillis = 5_000)
+        compose.onNode(hasText("Joguei fora") and isSelectable()).performClick()
+        waitFor("Giro corrigido")
+        compose.waitUntil(5_000) { account().quantityOf("rocket") == 0 }
+        waitFor("jogada fora")
+        tap("Desfazer")
+        compose.waitUntil(5_000) { account().quantityOf("rocket") == 1 }
+
+        tap("Rocket")
+        tap("Corrigir a fruta")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Blade, Comum"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Blade, Comum").performClick()
+        compose.waitUntil(5_000) { account().quantityOf("blade") == 1 && account().quantityOf("rocket") == 0 }
+
+        tap("Blade")
+        tap("Apagar giro")
+        waitFor("Nenhum giro anotado")
+        assertEquals(0, account().fruitCount)
+        assertTrue("the countdown goes on", account().readyAt!! > System.currentTimeMillis())
     }
 
     @Test

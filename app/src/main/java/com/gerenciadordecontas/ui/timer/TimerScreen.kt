@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -35,12 +38,16 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Presents
+import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.formatCountdown
 import com.gerenciadordecontas.ui.DockHeight
 import com.gerenciadordecontas.ui.accounts.Mascot
@@ -61,6 +68,8 @@ import com.gerenciadordecontas.ui.components.rememberReveal
 import com.gerenciadordecontas.ui.components.reveal
 import com.gerenciadordecontas.ui.components.sharedBlock
 import com.gerenciadordecontas.ui.durationText
+import com.gerenciadordecontas.ui.rolls.RollImage
+import com.gerenciadordecontas.ui.rolls.TodayStrip
 import com.gerenciadordecontas.ui.screenPadding
 import com.gerenciadordecontas.ui.theme.CountdownStyle
 import com.gerenciadordecontas.ui.theme.Palette
@@ -68,6 +77,7 @@ import com.gerenciadordecontas.ui.theme.Palette
 @Composable
 fun TimerScreen(
     accounts: List<Account>?,
+    rolls: List<Roll>?,
     now: State<Long>,
     shopNotices: Set<Int>,
     onChooseShopNotices: (Set<Int>) -> Unit,
@@ -76,6 +86,7 @@ fun TimerScreen(
     onDone: (Account) -> Unit,
     onRegisterFruit: (Account) -> Unit,
     onOpen: (Account) -> Unit,
+    onOpenRolls: () -> Unit,
     onAdd: () -> Unit,
 ) {
     val all = accounts.orEmpty()
@@ -102,8 +113,11 @@ fun TimerScreen(
             ScreenTitle(
                 title = stringResource(R.string.tab_timer),
                 subtitle = if (all.isEmpty()) null else summary(ready, waiting, now),
-                modifier = Modifier.padding(bottom = 6.dp),
+                modifier = Modifier.padding(bottom = 4.dp),
             )
+        }
+        if (rolls != null && (all.isNotEmpty() || rolls.isNotEmpty())) {
+            item("today") { TodayStrip(rolls, now, onOpenRolls, Modifier.animateItem().reveal(reveal, 0)) }
         }
         nextPresent?.let { next ->
             item("present") { PresentCard(next, now, presents, onChoosePresents, Modifier.animateItem().reveal(reveal, 0)) }
@@ -216,23 +230,40 @@ private fun TimerCard(
                     Text(account.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (isReady) Ready(account, now) else Waiting(account, now)
                 }
-                if (!actionBelow) Action(isReady, onDone, onRegisterFruit)
+                if (!actionBelow) Action(isReady, account.lastRoll, onDone, onRegisterFruit)
             }
-            if (actionBelow) Action(isReady, onDone, onRegisterFruit, Modifier.align(Alignment.End))
+            if (actionBelow) Action(isReady, account.lastRoll, onDone, onRegisterFruit, Modifier.align(Alignment.End))
         }
     }
 }
 
+/** "Feito" when the account can roll. While it waits, the fruit that came out, or a button to say which one it was. */
 @Composable
-private fun Action(isReady: Boolean, onDone: () -> Unit, onRegisterFruit: () -> Unit, modifier: Modifier = Modifier) {
+private fun Action(
+    isReady: Boolean,
+    lastRoll: Roll?,
+    onDone: () -> Unit,
+    onRegisterFruit: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     AnimatedContent(
-        targetState = isReady,
+        targetState = isReady to lastRoll?.takeIf { !isReady && it.fruit != null },
         transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.6f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.6f)) },
         contentAlignment = Alignment.CenterEnd,
         label = "action",
         modifier = modifier,
-    ) {
-        if (it) {
+    ) { (ready, roll) ->
+        if (roll?.fruit != null) {
+            val description = stringResource(R.string.rolled_correct, roll.fruit.name)
+            RollImage(
+                roll,
+                Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(15.dp))
+                    .clickable(role = Role.Button, onClick = onRegisterFruit)
+                    .semantics { contentDescription = description },
+            )
+        } else if (ready) {
             BlockButton(
                 stringResource(R.string.done),
                 onDone,

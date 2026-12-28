@@ -91,9 +91,9 @@ class AppViewModel(
 
     val rollStats: StateFlow<RollStats> = repository.rollStats.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RollStats())
 
-    /** The rolls of the last [ROLL_DAYS] days, the latest first. */
-    val rolls: StateFlow<List<Roll>> = repository.rolls(from = System.currentTimeMillis() - ROLL_DAYS * DAY_MS)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** The rolls of the last [ROLL_DAYS] days, the latest first. Null until the database answers. */
+    val rolls: StateFlow<List<Roll>?> = repository.rolls(from = System.currentTimeMillis() - ROLL_DAYS * DAY_MS)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** The answer to "which fruit came out?" for the last roll of the account. */
     fun registerFruit(account: Account, fruit: Fruit, kept: Boolean) {

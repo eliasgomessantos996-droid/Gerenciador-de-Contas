@@ -117,6 +117,33 @@ fun ValueSheet(
     }
 }
 
+/**
+ * The [ValueSheet] of the fruit being typed, or nothing. From one it can go on to the next of [all] that still
+ * [isMissing] a value.
+ */
+@Composable
+fun ValueSheets(
+    typing: Fruit?,
+    onType: (Fruit?) -> Unit,
+    all: List<Fruit>,
+    isMissing: (Fruit) -> Boolean,
+    marks: Map<String, FruitMark>,
+    onValues: (Fruit, Long?, Long?) -> Unit,
+) {
+    if (typing == null) return
+    // After the last one, back to the start of the list.
+    val at = all.indexOf(typing)
+    val next = (all.drop(at + 1) + all.take(at.coerceAtLeast(0))).firstOrNull(isMissing)
+    ValueSheet(
+        fruit = typing,
+        mark = marks[typing.id] ?: FruitMark(),
+        onSave = { value, permanent -> onValues(typing, value, permanent) },
+        onDismiss = { onType(null) },
+        next = next,
+        onNext = { onType(next) },
+    )
+}
+
 @Composable
 private fun ValueForm(fruit: Fruit, mark: FruitMark, next: Fruit?, onSave: (value: Long?, permanent: Long?, goOn: Boolean) -> Unit) {
     var normal by remember(fruit) { mutableStateOf(Typed.of(mark.value, Scale.M)) }

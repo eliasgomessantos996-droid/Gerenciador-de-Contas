@@ -103,23 +103,7 @@ fun ValuesScreen(marks: Map<String, FruitMark>, now: State<Long>, onValues: (Fru
         }
     }
 
-    editing?.let(FruitCatalog::find)?.let { fruit ->
-        val next = nextToFill(all, fruit, ::isMissing)
-        ValueSheet(
-            fruit = fruit,
-            mark = marks[fruit.id] ?: FruitMark(),
-            onSave = { value, permanent -> onValues(fruit, value, permanent) },
-            onDismiss = { editing = null },
-            next = next,
-            onNext = { editing = next?.id },
-        )
-    }
-}
-
-/** The next fruit without a value after [current], going back to the start of the list if needed. */
-private fun nextToFill(all: List<Fruit>, current: Fruit, isMissing: (Fruit) -> Boolean): Fruit? {
-    val at = all.indexOf(current)
-    return (all.drop(at + 1) + all.take(at)).firstOrNull(isMissing)
+    ValueSheets(editing?.let(FruitCatalog::find), { editing = it?.id }, all, ::isMissing, marks, onValues)
 }
 
 @Composable

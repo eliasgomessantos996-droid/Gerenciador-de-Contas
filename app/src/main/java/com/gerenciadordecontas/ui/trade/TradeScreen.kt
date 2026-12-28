@@ -20,12 +20,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,7 +53,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -80,10 +77,11 @@ import com.gerenciadordecontas.ui.components.ScreenTitle
 import com.gerenciadordecontas.ui.components.SectionTitle
 import com.gerenciadordecontas.ui.components.SoftButton
 import com.gerenciadordecontas.ui.components.StatusLine
+import com.gerenciadordecontas.ui.components.Totals
 import com.gerenciadordecontas.ui.components.pressScale
 import com.gerenciadordecontas.ui.components.rememberReveal
 import com.gerenciadordecontas.ui.components.reveal
-import com.gerenciadordecontas.ui.fruits.ValueSheet
+import com.gerenciadordecontas.ui.fruits.ValueSheets
 import com.gerenciadordecontas.ui.groupedNumber
 import com.gerenciadordecontas.ui.percentText
 import com.gerenciadordecontas.ui.screenPadding
@@ -179,17 +177,14 @@ fun TradeScreen(
             onDismiss = { open = null },
         )
     }
-    typing?.let { fruit ->
-        val next = result.missing.map { it.fruit }.firstOrNull { it != fruit }
-        ValueSheet(
-            fruit = fruit,
-            mark = marks[fruit.id] ?: FruitMark(),
-            onSave = { value, permanent -> onValues(fruit, value, permanent) },
-            onDismiss = { typing = null },
-            next = next,
-            onNext = { typing = next },
-        )
-    }
+    ValueSheets(
+        typing = typing,
+        onType = { typing = it },
+        all = (trade.mine + trade.theirs).map { it.fruit }.distinct(),
+        isMissing = { fruit -> result.missing.any { it.fruit == fruit } },
+        marks = marks,
+        onValues = onValues,
+    )
 }
 
 // --- The answer
@@ -412,56 +407,6 @@ private fun FilledSlot(item: TradeItem, value: Long?) {
                 .background(Palette.Abyss.copy(alpha = 0.78f))
                 .padding(horizontal = 5.dp, vertical = 1.dp),
         )
-    }
-}
-
-@Composable
-private fun Totals(worth: Worth, modifier: Modifier = Modifier) {
-    fun sum(text: String, hasUnknown: Boolean) = if (hasUnknown) "$text + ?" else text
-    Column(modifier) {
-        Total(
-            stringResource(R.string.total_value),
-            if (worth.isEmpty) "–" else sum(TradeValue.compact(worth.value), worth.missing.isNotEmpty()),
-            MaterialTheme.typography.titleLarge,
-            Palette.Gold,
-        )
-        Total(
-            stringResource(R.string.total_shop),
-            if (worth.isEmpty) "–" else sum(stringResource(R.string.price_beli, groupedNumber(worth.beli)), worth.unpriced.isNotEmpty()),
-            MaterialTheme.typography.titleSmall,
-            Palette.Sea,
-        )
-        Total(
-            stringResource(R.string.total_robux),
-            if (worth.isEmpty) "–" else sum(groupedNumber(worth.robux), worth.unpriced.isNotEmpty()),
-            MaterialTheme.typography.titleSmall,
-            Palette.Foam,
-        )
-    }
-}
-
-@Composable
-private fun Total(label: String, amount: String, style: TextStyle, color: Color) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = Palette.Mist)
-        AnimatedContent(
-            targetState = amount,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
-            contentAlignment = Alignment.CenterEnd,
-            label = "total",
-            modifier = Modifier.weight(1f).padding(start = 8.dp),
-        ) {
-            Text(
-                it,
-                style = style,
-                color = color,
-                textAlign = TextAlign.End,
-                maxLines = 1,
-                softWrap = false,
-                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
     }
 }
 

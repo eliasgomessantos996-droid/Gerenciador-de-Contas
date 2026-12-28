@@ -57,6 +57,7 @@ import com.gerenciadordecontas.ui.fruits.FruitsScreen
 import com.gerenciadordecontas.ui.fruits.RolledFruitScreen
 import com.gerenciadordecontas.ui.fruits.ValueSheet
 import com.gerenciadordecontas.ui.fruits.ValuesScreen
+import com.gerenciadordecontas.ui.rolls.RollsScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
 import com.gerenciadordecontas.ui.theme.AppTheme
 import com.gerenciadordecontas.ui.theme.Palette
@@ -110,6 +111,22 @@ class ScreensTest {
         fruits = fruits.map { (fruit, quantity) -> OwnedFruit(FruitCatalog.find(fruit)!!, quantity) }.sortedWith(compareBy(RarestFirst) { it.fruit }),
     )
 
+    private fun roll(id: Long, account: Long?, at: String, fruit: String?, kept: Boolean = true) =
+        Roll(id, account, at(at), fruit?.let { FruitCatalog.find(it)!! }, kept)
+
+    /** The latest first. */
+    private val rolls = listOf(
+        roll(9, 2, "2026-12-28T19:45", "portal"),
+        roll(8, 7, "2026-12-28T19:10", "magma", kept = false),
+        roll(7, 3, "2026-12-28T18:34", null),
+        roll(6, 5, "2026-12-28T17:53", "smoke"),
+        roll(5, 1, "2026-12-28T15:02", "light"),
+        roll(4, 1, "2026-12-27T23:58", "dough"),
+        roll(3, null, "2026-12-27T10:00", "spin", kept = false),
+        roll(2, 4, "2026-12-26T09:12", "diamond"),
+        roll(1, 6, "2026-12-26T08:00", "ice"),
+    )
+
     private val accounts = listOf(
         account(1, "farm_01", null, "kitsune" to 1, "dough" to 2, "buddha" to 1, "light" to 3, "ice" to 1, "rocket" to 5, "spin" to 2),
         account(2, "farm_02", 118, "dragon_east" to 1, "portal" to 1, notes = "Está no Sea 3, perto do castelo."),
@@ -118,7 +135,7 @@ class ScreensTest {
         account(5, "nome_de_conta_realmente_muito_comprido", 6, "smoke" to 1),
         account(6, "farm_10", -60 * 26),
         account(7, "zz", 83, "magma" to 1),
-    )
+    ).map { account -> if (account.readyAt == null) account else account.copy(lastRoll = rolls.first { it.accountId == account.id }) }
 
     /** Made up, only to fill the screens. */
     private val marks = mapOf(
@@ -162,20 +179,30 @@ class ScreensTest {
         onShop: (Set<Int>) -> Unit = {},
         presents: Presents.Choice = Presents.Choice(),
         onPresents: (Presents.Choice) -> Unit = {},
-    ) = TimerScreen(accounts, now, shop, onShop, presents, onPresents, {}, {}, {}, {})
+        rolls: List<Roll> = this.rolls,
+    ) = TimerScreen(accounts, rolls, now, shop, onShop, presents, onPresents, {}, {}, {}, {}, {})
 
     // --- Tabs
 
     @Test
     fun accounts() {
-        show("01-contas", Tab.ACCOUNTS) { AccountsScreen(accounts, it, {}, {}, {}) }
+        show("01-contas", Tab.ACCOUNTS) { AccountsScreen(accounts, marks, it, {}, {}, {}, {}) }
         compose.onNodeWithText("7 contas  ·  3 disponíveis").assertIsDisplayed()
         compose.onNodeWithText("Libera em 1:58:00").assertIsDisplayed()
+        compose.onNodeWithText("Tudo guardado").assertIsDisplayed()
+        compose.onNodeWithContentDescription("1,27B + ?").assertIsDisplayed()
+        compose.onNodeWithText("1B + ?").assertIsDisplayed()
+    }
+
+    @Test
+    fun `accounts before any value is typed`() {
+        show("52-contas-sem-valores", Tab.ACCOUNTS) { AccountsScreen(accounts.take(3), emptyMap(), it, {}, {}, {}, {}) }
+        compose.onNodeWithText("Quanto valem suas frutas?").assertIsDisplayed()
     }
 
     @Test
     fun `no accounts`() {
-        show("02-contas-vazio", Tab.ACCOUNTS) { AccountsScreen(emptyList(), it, {}, {}, {}) }
+        show("02-contas-vazio", Tab.ACCOUNTS) { AccountsScreen(emptyList(), marks, it, {}, {}, {}, {}) }
         compose.onNodeWithText("Nenhuma conta por aqui").assertIsDisplayed()
     }
 
@@ -184,6 +211,7 @@ class ScreensTest {
         show("03-contador", Tab.TIMER) { Timer(accounts, it) }
         compose.onNodeWithText("3 disponíveis  ·  próxima em 6 min").assertIsDisplayed()
         compose.onNodeWithText("há 12 min").assertIsDisplayed()
+        compose.onNodeWithText("5 giros hoje").assertIsDisplayed()
     }
 
     @Test
@@ -191,11 +219,13 @@ class ScreensTest {
         show("04-contador-bloqueadas", Tab.TIMER) { now -> Timer(accounts.filter { !Cooldown.isReady(it.readyAt, time) }, now) }
         compose.onNodeWithText("0:06:00").assertIsDisplayed()
         compose.onNodeWithText("Nenhuma disponível  ·  próxima em 6 min").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Saiu Smoke. Corrigir").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Registrar a fruta que saiu").assertIsDisplayed()
     }
 
     @Test
     fun `timer without accounts`() {
-        show("05-contador-vazio", Tab.TIMER) { Timer(emptyList(), it) }
+        show("05-contador-vazio", Tab.TIMER) { Timer(emptyList(), it, rolls = emptyList()) }
         compose.onNodeWithText("Nada para contar ainda").assertIsDisplayed()
     }
 
@@ -262,6 +292,74 @@ class ScreensTest {
         photograph("07-frutas-desejos")
         compose.onNodeWithContentDescription("Kitsune, Mítica").assertIsDisplayed()
         compose.onNodeWithContentDescription("Dragon (East), Mítica").assertDoesNotExist()
+    }
+
+    // --- What came out
+
+    private fun showRolls(picture: String, rolls: List<Roll>, fontScale: Float = 1f, onChange: (String) -> Unit = {}) =
+        show(picture, fontScale = fontScale) {
+            RollsScreen(
+                rolls,
+                accounts,
+                marks,
+                it,
+                onChoose = { roll -> onChange("choose ${roll.id}") },
+                onKept = { roll, fruit, kept -> onChange("${fruit.id} of ${roll.id}: $kept") },
+                onDelete = { roll -> onChange("delete ${roll.id}") },
+                {},
+                {},
+            )
+        }
+
+    @Test
+    fun `rolls day by day`() {
+        val changes = mutableListOf<String>()
+        showRolls("53-giros", rolls, onChange = changes::add)
+        compose.onNodeWithText("Hoje").assertIsDisplayed()
+        compose.onNodeWithContentDescription("5").assertIsDisplayed()
+        compose.onNodeWithText("800K + ?").assertIsDisplayed()
+        scrollTo("Sábado, 26 de dezembro")
+        photograph("54-giros-dias")
+        compose.onNodeWithText("Ontem").assertIsDisplayed()
+        compose.onNodeWithText("conta excluída").assertIsDisplayed()
+
+        scrollTo("Magma")
+        compose.onNodeWithText("Magma").performClick()
+        photograph("55-giro")
+        compose.onNodeWithText("Hoje, 19:10", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Guardei").performClick()
+        compose.waitUntil(5_000) { changes == listOf("magma of 8: true") }
+    }
+
+    @Test
+    fun `a roll whose fruit was not written down`() {
+        val changes = mutableListOf<String>()
+        showRolls("56-giros", rolls, onChange = changes::add)
+        scrollTo("Qual fruta saiu?")
+        compose.onNodeWithText("Qual fruta saiu?").performClick()
+        photograph("57-giro-sem-fruta")
+        compose.onNodeWithText("Guardei").assertDoesNotExist()
+        compose.onNodeWithText("Registrar a fruta que saiu").performClick()
+        compose.waitUntil(5_000) { changes == listOf("choose 7") }
+    }
+
+    @Test
+    fun `no rolls yet`() {
+        showRolls("58-giros-vazio", emptyList())
+        compose.onNodeWithText("Nenhum giro anotado").assertIsDisplayed()
+    }
+
+    @Test
+    fun `no rolls today`() {
+        showRolls("58-giros-ontem", rolls.drop(5))
+        compose.onNodeWithText("Nenhum giro hoje").assertIsDisplayed()
+        compose.onNodeWithText("Ontem").assertIsDisplayed()
+    }
+
+    @Test
+    fun `large text in the rolls`() {
+        showRolls("59-letra-grande-giros", rolls, fontScale = 1.5f)
+        compose.onNodeWithText("Hoje").assertIsDisplayed()
     }
 
     // --- One fruit
@@ -433,7 +531,7 @@ class ScreensTest {
 
     private fun showAccount(picture: String, account: Account, fontScale: Float = 1f) =
         show(picture, fontScale = fontScale) {
-            AccountScreen(account, marks, it, { Password.Known("Il1O0-s3nh@") }, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {})
+            AccountScreen(account, marks, it, { Password.Known("Il1O0-s3nh@") }, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _, _ -> }, {})
         }
 
     @Test
@@ -443,6 +541,11 @@ class ScreensTest {
         compose.onNodeWithContentDescription("Mostrar senha").performClick()
         photograph("09-conta-senha")
         compose.onNodeWithText("Il1O0-s3nh@").assertIsDisplayed()
+
+        scrollTo("Digitar os 2 valores que faltam")
+        photograph("60-conta-valor")
+        compose.onNodeWithText("Digitar os 2 valores que faltam").performClick()
+        compose.onNodeWithText("Salvar e ir para Spin").assertIsDisplayed()
     }
 
     @Test
@@ -458,6 +561,7 @@ class ScreensTest {
     fun `just blocked account`() {
         showAccount("12-conta-recem-bloqueada", accounts[1])
         compose.onNodeWithContentDescription("1:58:00").assertIsDisplayed()
+        compose.onNodeWithText("Saiu neste giro").assertIsDisplayed()
         compose.onNodeWithContentDescription("Excluir").performClick()
         photograph("13-excluir")
         compose.onNodeWithText("Excluir farm_02?").assertIsDisplayed()
@@ -484,7 +588,7 @@ class ScreensTest {
     fun `which fruit came out`() {
         var answer: Pair<String, Boolean>? = null
         show("17-qual-fruta") {
-            RolledFruitScreen(accounts[0], marks, { fruit, kept -> answer = fruit.id to kept }, {})
+            RolledFruitScreen(accounts[0], null, marks, { fruit, kept -> answer = fruit.id to kept }, {})
         }
         compose.onNodeWithText("Qual fruta saiu?").assertIsDisplayed()
         compose.onNodeWithContentDescription("Blade, Comum").performClick()
@@ -502,9 +606,10 @@ class ScreensTest {
     fun `correcting the fruit of the last roll does not make it a repeated one`() {
         var answer: Pair<String, Boolean>? = null
         val rocket = FruitCatalog.find("rocket")!!
-        val account = account(1, "farm_01", 118, "rocket" to 1).copy(lastRoll = Roll(1, 1, time - 2 * minute, rocket, kept = true))
+        val roll = Roll(1, 1, time - 2 * minute, rocket, kept = true)
+        val account = account(1, "farm_01", 118, "rocket" to 1).copy(lastRoll = roll)
         show("40-corrigir-fruta") {
-            RolledFruitScreen(account, marks, { fruit, kept -> answer = fruit.id to kept }, {})
+            RolledFruitScreen(account, roll, marks, { fruit, kept -> answer = fruit.id to kept }, {})
         }
         compose.onNodeWithContentDescription("Rocket, Comum").performClick()
         assertEquals("rocket" to true, answer)

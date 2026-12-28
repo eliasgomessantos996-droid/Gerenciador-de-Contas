@@ -36,6 +36,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Fruit
@@ -303,7 +305,16 @@ private fun Price(label: String, price: String, color: Color, modifier: Modifier
     BlockCard(modifier.fillMaxHeight()) {
         Column {
             Text(label, style = MaterialTheme.typography.labelMedium, color = Palette.Mist)
-            Text(price, style = MaterialTheme.typography.titleMedium, color = color, modifier = Modifier.padding(top = 2.dp))
+            val style = MaterialTheme.typography.titleMedium
+            Text(
+                price,
+                style = style,
+                color = color,
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+                modifier = Modifier.padding(top = 2.dp),
+            )
         }
     }
 }

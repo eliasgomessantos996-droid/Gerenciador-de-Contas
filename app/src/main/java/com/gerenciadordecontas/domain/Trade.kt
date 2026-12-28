@@ -39,8 +39,12 @@ fun worthOf(items: List<TradeItem>, marks: Map<String, FruitMark>) = Worth(
 )
 
 /** Everything stored in an account. */
-fun worthOf(account: Account, marks: Map<String, FruitMark>): Worth =
-    worthOf(account.fruits.flatMap { (fruit, quantity) -> List(quantity) { TradeItem(fruit) } }, marks)
+fun worthOf(account: Account, marks: Map<String, FruitMark>): Worth = worthOf(account.items(), marks)
+
+/** Everything stored in all the [accounts]. */
+fun worthOfAll(accounts: List<Account>, marks: Map<String, FruitMark>): Worth = worthOf(accounts.flatMap { it.items() }, marks)
+
+private fun Account.items() = fruits.flatMap { (fruit, quantity) -> List(quantity) { TradeItem(fruit) } }
 
 @Immutable
 data class Trade(val mine: List<TradeItem> = emptyList(), val theirs: List<TradeItem> = emptyList()) {

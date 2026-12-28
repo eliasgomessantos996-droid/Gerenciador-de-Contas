@@ -14,6 +14,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +29,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,6 +49,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -61,7 +65,10 @@ import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitMark
+import com.gerenciadordecontas.domain.Roll
+import com.gerenciadordecontas.domain.Worth
 import com.gerenciadordecontas.domain.formatCountdown
+import com.gerenciadordecontas.domain.worthOf
 import com.gerenciadordecontas.ui.agoText
 import com.gerenciadordecontas.ui.clockText
 import com.gerenciadordecontas.ui.components.AccountTile
@@ -75,10 +82,14 @@ import com.gerenciadordecontas.ui.components.IconBlock
 import com.gerenciadordecontas.ui.components.RollingText
 import com.gerenciadordecontas.ui.components.SectionTitle
 import com.gerenciadordecontas.ui.components.SoftButton
+import com.gerenciadordecontas.ui.components.Totals
 import com.gerenciadordecontas.ui.components.cooldownColor
 import com.gerenciadordecontas.ui.components.glow
+import com.gerenciadordecontas.ui.components.popIn
 import com.gerenciadordecontas.ui.components.sharedBlock
 import com.gerenciadordecontas.ui.fruits.FruitSheet
+import com.gerenciadordecontas.ui.fruits.ValueSheets
+import com.gerenciadordecontas.ui.rolls.RollImage
 import com.gerenciadordecontas.ui.screenPadding
 import com.gerenciadordecontas.ui.theme.CodeStyle
 import com.gerenciadordecontas.ui.theme.CountdownStyle
@@ -100,8 +111,11 @@ fun AccountScreen(
     onRegisterFruit: () -> Unit,
     onAddFruits: () -> Unit,
     onChangeFruit: (Fruit, Int) -> Unit,
+    onValues: (Fruit, Long?, Long?) -> Unit,
     onOpenFruit: (Fruit) -> Unit,
 ) {
+    val worth = remember(account, marks) { worthOf(account, marks) }
+    var typing by remember { mutableStateOf<Fruit?>(null) }
     var adjusting by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     var openFruit by remember { mutableStateOf<Fruit?>(null) }
@@ -172,12 +186,16 @@ fun AccountScreen(
                     }
                 }
             }
+            if (!worth.isEmpty) {
+                item("worth", span = wholeRow) { WorthCard(worth, onTypeValues = { typing = worth.missing.first().fruit }) }
+            }
             items(account.fruits, key = { it.fruit.id }) { (fruit, quantity) ->
                 FruitTile(
                     fruit,
                     onClick = { openFruit = fruit },
                     modifier = Modifier.animateItem(),
                     quantity = if (quantity > 1) quantity else 0,
+                    value = marks[fruit.id]?.value,
                 )
             }
         }
@@ -200,6 +218,14 @@ fun AccountScreen(
             onDismiss = { openFruit = null },
         )
     }
+    ValueSheets(
+        typing = typing,
+        onType = { typing = it },
+        all = account.fruits.map { it.fruit },
+        isMissing = { marks[it.id]?.value == null },
+        marks = marks,
+        onValues = onValues,
+    )
     if (deleting) {
         AlertDialog(
             onDismissRequest = { deleting = false },
@@ -222,6 +248,41 @@ fun AccountScreen(
 }
 
 private val wholeRow: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
+
+/** What all the fruits of the account add up to. */
+@Composable
+private fun WorthCard(worth: Worth, onTypeValues: () -> Unit) {
+    BlockCard {
+        Column {
+            Totals(worth)
+            if (worth.missing.isNotEmpty()) {
+                SoftButton(
+                    pluralStringResource(R.plurals.type_missing_values, worth.missing.size, worth.missing.size),
+                    onTypeValues,
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    icon = R.drawable.ic_edit,
+                    color = Palette.Gold,
+                )
+            }
+        }
+    }
+}
+
+/** What came out of the last roll. A tap corrects it. */
+@Composable
+private fun RolledCard(roll: Roll, fruit: Fruit, onClick: () -> Unit) {
+    BlockCard(onClick = onClick, padding = PaddingValues(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            RollImage(roll, Modifier.size(50.dp).popIn(fruit.id))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.rolled_now), style = MaterialTheme.typography.labelMedium, color = Palette.Mist)
+                Text(fruit.name, style = MaterialTheme.typography.titleMedium)
+                if (!roll.kept) Text(stringResource(R.string.thrown_away), style = MaterialTheme.typography.labelMedium, color = Palette.Danger)
+            }
+            Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.roll_correct), Modifier.padding(end = 6.dp).size(22.dp), tint = Palette.Gold)
+        }
+    }
+}
 
 @Composable
 private fun Timer(
@@ -271,7 +332,12 @@ private fun Timer(
                     )
                     SoftButton(stringResource(R.string.adjust_time), onAdjust, Modifier.fillMaxWidth(), icon = R.drawable.ic_tune, color = Palette.Mist)
                 } else {
-                    BlockButton(stringResource(R.string.register_fruit), onRegisterFruit, Modifier.fillMaxWidth(), icon = R.drawable.ic_fruit_fill)
+                    val roll = account.lastRoll
+                    if (roll?.fruit == null) {
+                        BlockButton(stringResource(R.string.register_fruit), onRegisterFruit, Modifier.fillMaxWidth(), icon = R.drawable.ic_fruit_fill)
+                    } else {
+                        RolledCard(roll, roll.fruit, onRegisterFruit)
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         SoftButton(stringResource(R.string.adjust_time), onAdjust, Modifier.weight(1f), color = Palette.Mist)
                         SoftButton(stringResource(R.string.release_now), onRelease, Modifier.weight(1f), color = Palette.Mist)

@@ -20,6 +20,7 @@ import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.RarestFirst
+import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.ui.components.BlockButton
 import com.gerenciadordecontas.ui.components.FruitTile
 import com.gerenciadordecontas.ui.components.Stepper
@@ -29,10 +30,11 @@ import com.gerenciadordecontas.ui.theme.color
 private val MostLikelyFirst: Comparator<Fruit> =
     compareBy<Fruit> { it.rarity }.thenBy { it.beli ?: Int.MAX_VALUE }.thenBy { it.name }
 
-/** "Which fruit came out?" after a roll: one tap answers it. */
+/** "Which fruit came out?" of a [roll]: one tap answers it. The [account] is null when it no longer exists. */
 @Composable
 fun RolledFruitScreen(
-    account: Account,
+    account: Account?,
+    roll: Roll?,
     marks: Map<String, FruitMark>,
     onAnswer: (fruit: Fruit, kept: Boolean) -> Unit,
     onClose: () -> Unit,
@@ -41,9 +43,9 @@ fun RolledFruitScreen(
     val haptics = LocalHapticFeedback.current
     FruitChooser(
         title = stringResource(R.string.which_fruit),
-        subtitle = account.name,
+        subtitle = account?.name ?: stringResource(R.string.deleted_account),
         marks = marks,
-        owned = account.fruitIds(),
+        owned = account?.fruitIds().orEmpty(),
         order = MostLikelyFirst,
         onClose = onClose,
     ) { fruit ->
@@ -52,15 +54,16 @@ fun RolledFruitScreen(
             onClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 // The game only stores one of each fruit, so a repeated one is usually thrown away.
-                if (account.quantityBeforeRoll(fruit.id) > 0) repeated = fruit else onAnswer(fruit, true)
+                if (account != null && account.quantityWithout(roll, fruit.id) > 0) repeated = fruit else onAnswer(fruit, true)
             },
             modifier = Modifier.animateItem(),
-            quantity = account.quantityOf(fruit.id),
+            quantity = account?.quantityOf(fruit.id) ?: 0,
             wished = marks[fruit.id]?.wished == true,
         )
     }
 
-    repeated?.let { fruit ->
+    val fruit = repeated
+    if (fruit != null && account != null) {
         RepeatedSheet(
             fruit = fruit,
             mark = marks[fruit.id] ?: FruitMark(),

@@ -250,6 +250,38 @@ fun BackBar(
     }
 }
 
+/** One line under the title of a screen that opens something: an [icon], a [text] and, at the end, the [content]. */
+@Composable
+fun Strip(
+    @DrawableRes icon: Int,
+    text: String,
+    color: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val interactions = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(17.dp)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .pressScale(interactions)
+            .clip(shape)
+            .background(Palette.Hull)
+            .border(1.dp, Palette.Line.copy(alpha = 0.55f), shape)
+            .clickable(interactions, ripple(), role = Role.Button, onClick = onClick)
+            .heightIn(min = 50.dp)
+            .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(painterResource(icon), null, Modifier.size(22.dp), tint = color)
+        Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        content()
+        Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(20.dp), tint = Palette.Fog)
+    }
+}
+
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, count: Int? = null, color: Color = Palette.Mist) {
     Row(modifier.semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.CenterVertically) {

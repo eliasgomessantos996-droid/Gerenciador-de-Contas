@@ -64,6 +64,7 @@ import com.gerenciadordecontas.ui.fruits.FruitScreen
 import com.gerenciadordecontas.ui.fruits.FruitsScreen
 import com.gerenciadordecontas.ui.fruits.RolledFruitScreen
 import com.gerenciadordecontas.ui.fruits.ValuesScreen
+import com.gerenciadordecontas.ui.rolls.RollsScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.timer.TimerScreen
@@ -80,6 +81,14 @@ data object AccountsRoute
 
 @Serializable
 data object TimerRoute
+
+/** What came out of the gacha, day by day. */
+@Serializable
+data object RollsRoute
+
+/** Says which fruit came out of a roll that is not the last one of its account. */
+@Serializable
+data class RollFruitRoute(val rollId: Long)
 
 @Serializable
 data object TradeRoute
@@ -116,6 +125,7 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
     val nav = rememberNavController()
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
     val marks by viewModel.marks.collectAsStateWithLifecycle()
+    val rolls by viewModel.rolls.collectAsStateWithLifecycle()
     val shopNotices by viewModel.shopNotices.collectAsStateWithLifecycle()
     val presents by viewModel.presents.collectAsStateWithLifecycle()
     val now = rememberNow()
@@ -167,15 +177,18 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                     screen<AccountsRoute> {
                         AccountsScreen(
                             accounts = accounts,
+                            marks = marks,
                             now = now,
                             onOpen = { nav.navigate(AccountRoute(it.id)) },
                             onAdd = { nav.navigate(AccountFormRoute()) },
+                            onOpenValues = { nav.navigate(ValuesRoute) },
                             onSettings = { nav.navigate(SettingsRoute) },
                         )
                     }
                     screen<TimerRoute> {
                         TimerScreen(
                             accounts = accounts,
+                            rolls = rolls,
                             now = now,
                             shopNotices = shopNotices,
                             onChooseShopNotices = {
@@ -193,8 +206,38 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                             },
                             onRegisterFruit = { nav.navigate(FruitPickerRoute(it.id, rolled = true)) },
                             onOpen = { nav.navigate(AccountRoute(it.id)) },
+                            onOpenRolls = { nav.navigate(RollsRoute) },
                             onAdd = { nav.navigate(AccountFormRoute()) },
                         )
+                    }
+                    screen<RollsRoute> { entry ->
+                        RollsScreen(
+                            rolls = rolls.orEmpty(),
+                            accounts = accounts.orEmpty(),
+                            marks = marks,
+                            now = now,
+                            onChoose = { nav.navigate(RollFruitRoute(it.id)) },
+                            onKept = viewModel::setFruit,
+                            onDelete = viewModel::delete,
+                            onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
+                            onBack = { nav.leave(entry) },
+                        )
+                    }
+                    screen<RollFruitRoute> { entry ->
+                        val id = entry.toRoute<RollFruitRoute>().rollId
+                        val roll = rememberLast(rolls?.firstOrNull { it.id == id })
+                        if (roll != null) {
+                            RolledFruitScreen(
+                                account = accounts?.firstOrNull { it.id == roll.accountId },
+                                roll = roll,
+                                marks = marks,
+                                onAnswer = { fruit, kept ->
+                                    viewModel.setFruit(roll, fruit, kept)
+                                    nav.leave(entry)
+                                },
+                                onClose = { nav.leave(entry) },
+                            )
+                        }
                     }
                     screen<TradeRoute> {
                         TradeScreen(
@@ -257,6 +300,7 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                                 onRegisterFruit = { nav.navigate(FruitPickerRoute(id, rolled = true)) },
                                 onAddFruits = { nav.navigate(FruitPickerRoute(id, rolled = false)) },
                                 onChangeFruit = { fruit, delta -> viewModel.changeFruit(id, fruit, delta) },
+                                onValues = viewModel::setValues,
                                 onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
                             )
                         }
@@ -303,6 +347,7 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                             if (route.rolled) {
                                 RolledFruitScreen(
                                     account = account,
+                                    roll = account.lastRoll,
                                     marks = marks,
                                     onAnswer = { fruit, kept ->
                                         viewModel.registerFruit(account, fruit, kept)

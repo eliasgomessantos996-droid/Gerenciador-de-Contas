@@ -25,9 +25,9 @@ data class Account(
 
     fun quantityOf(fruitId: String): Int = fruits.firstOrNull { it.fruit.id == fruitId }?.quantity ?: 0
 
-    /** How many it had before the last roll. */
-    fun quantityBeforeRoll(fruitId: String): Int =
-        quantityOf(fruitId) - if (lastRoll != null && lastRoll.kept && lastRoll.fruit?.id == fruitId) 1 else 0
+    /** How many there are without counting the one that came out of [roll]. */
+    fun quantityWithout(roll: Roll?, fruitId: String): Int =
+        quantityOf(fruitId) - if (roll != null && roll.kept && roll.fruit?.id == fruitId) 1 else 0
 }
 
 /** Rarest first, then most expensive. Mutations have no price and come right after the other mythical ones. */

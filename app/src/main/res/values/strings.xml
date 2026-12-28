@@ -72,6 +72,53 @@
     <string name="released">%s está liberada</string>
     <string name="time_adjusted">Tempo de %s ajustado</string>
 
+    <!-- Rolls -->
+    <string name="today">Hoje</string>
+    <string name="yesterday">Ontem</string>
+    <string name="no_rolls_today">Nenhum giro hoje</string>
+    <plurals name="rolls_today">
+        <item quantity="one">%d giro hoje</item>
+        <item quantity="other">%d giros hoje</item>
+    </plurals>
+    <plurals name="rolls_count">
+        <item quantity="one">%d giro</item>
+        <item quantity="other">%d giros</item>
+    </plurals>
+    <plurals name="rolls">
+        <item quantity="one">giro</item>
+        <item quantity="other">giros</item>
+    </plurals>
+    <plurals name="rolls_kept">
+        <item quantity="one">guardada</item>
+        <item quantity="other">guardadas</item>
+    </plurals>
+    <plurals name="rolls_thrown_away">
+        <item quantity="one">jogada fora</item>
+        <item quantity="other">jogadas fora</item>
+    </plurals>
+    <string name="rolls_unknown">sem anotar</string>
+    <string name="rolls_title">Resumo dos giros</string>
+    <string name="rolls_worth">Valor guardado hoje</string>
+    <string name="rolls_empty_title">Nenhum giro anotado</string>
+    <string name="rolls_empty_text">Depois de rodar no jogo, toque em “Feito” na conta e diga qual fruta saiu. Tudo aparece aqui.</string>
+    <string name="rolls_end">Aqui ficam os giros dos últimos 31 dias. As chances na ficha de cada fruta contam todos.</string>
+    <string name="thrown_away">jogada fora</string>
+    <string name="kept">Guardei</string>
+    <string name="roll_correct">Corrigir a fruta</string>
+    <string name="roll_delete">Apagar giro</string>
+    <string name="rolled_now">Saiu neste giro</string>
+    <string name="rolled_correct">Saiu %s. Corrigir</string>
+    <string name="deleted_account">conta excluída</string>
+
+    <!-- Worth -->
+    <string name="worth_all">Tudo guardado</string>
+    <string name="worth_unknown">Quanto valem suas frutas?</string>
+    <string name="worth_type">Digitar</string>
+    <plurals name="type_missing_values">
+        <item quantity="one">Digitar o valor que falta</item>
+        <item quantity="other">Digitar os %d valores que faltam</item>
+    </plurals>
+
     <!-- Shop -->
     <string name="shop_changes_in">Loja atualiza em</string>
     <string name="shop_notice">Avisar quando a loja atualizar</string>

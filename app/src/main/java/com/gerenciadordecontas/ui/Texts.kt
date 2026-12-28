@@ -9,6 +9,7 @@ import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.BrazilianPortuguese
 import java.text.NumberFormat
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -32,6 +33,10 @@ fun hourText(time: Long): String {
 
 /** "30/12". */
 fun dayText(time: Long): String = DateTimeFormatter.ofPattern("d/M", BrazilianPortuguese).format(Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()))
+
+/** "Sábado, 26 de dezembro". */
+fun longDayText(day: LocalDate): String =
+    DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", BrazilianPortuguese).format(day).replaceFirstChar { it.titlecase(BrazilianPortuguese) }
 
 /** "há 12 min". */
 @Composable

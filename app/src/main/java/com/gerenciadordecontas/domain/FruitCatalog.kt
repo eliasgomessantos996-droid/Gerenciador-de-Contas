@@ -80,6 +80,9 @@ object FruitCatalog {
         Fruit("werewolf", "Werewolf", "Lobisomem", MYTHICAL, BEAST, R.drawable.fruit_werewolf, mutationOf = "tiger"),
     )
 
+    /** The ones that the shop can have: all but the mutations. */
+    val sold: List<Fruit> = all.filter { it.beli != null }
+
     private val byId = all.associateBy { it.id }
 
     /** Null when the id is unknown, for example in a backup made by a newer version of the app. */

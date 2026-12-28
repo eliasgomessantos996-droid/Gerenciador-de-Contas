@@ -14,3 +14,7 @@ data class FruitMark(
     /** The user wants to be reminded of it when the shop changes. */
     val wished: Boolean = false,
 )
+
+/** The fruits to look for in the shop, rarest first. A mutation can be wished for as well, but the shop has none. */
+fun Map<String, FruitMark>.wishedInShop(): List<Fruit> =
+    FruitCatalog.sold.filter { this[it.id]?.wished == true }.sortedWith(RarestFirst)

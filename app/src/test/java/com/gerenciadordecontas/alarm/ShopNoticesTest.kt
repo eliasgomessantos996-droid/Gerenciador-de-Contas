@@ -10,8 +10,12 @@ import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.App
+import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.Shop
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -79,6 +83,27 @@ class ShopNoticesTest {
         assertEquals(next + Shop.CYCLE_MS, alarms.scheduledAlarms.single().triggerAtMs)
     }
 
+    private fun textFor(vararg wishes: String): String {
+        time = next + 40
+        shop.deliver(next, wishes.map { FruitCatalog.find(it)!! })
+        return shadowOf(notifications.allNotifications.single()).contentText.toString()
+    }
+
+    @Test
+    fun `it names the fruits the user is looking for`() {
+        shop.choose(Shop.everyChange)
+        assertTrue(textFor().startsWith("Dá uma olhada no jogo. A próxima troca é às "))
+        assertNull(notifications.allNotifications.single().getLargeIcon())
+
+        assertEquals("Será que veio Kitsune?", textFor("kitsune"))
+        assertEquals("Será que veio Kitsune ou Dough?", textFor("kitsune", "dough"))
+        assertEquals("Será que veio Kitsune, Dough, Portal, Light ou Ice?", textFor("kitsune", "dough", "portal", "light", "ice"))
+        val notification = notifications.allNotifications.single()
+        assertNotNull(notification.getLargeIcon())
+        val everything = shadowOf(notification).bigText.toString()
+        assertTrue(everything, everything.startsWith("Será que veio Kitsune, Dough, Portal, Light ou Ice?\nDá uma olhada no jogo."))
+    }
+
     @Test
     fun `an alarm a moment too early does not ring twice`() {
         shop.choose(Shop.everyChange)
@@ -106,6 +131,7 @@ class ShopNoticesTest {
 
     @Test
     fun `the whole path with the app closed, also after the phone restarts`() {
+        runBlocking { for (fruit in listOf("dough", "kitsune", "werewolf")) app.marks.setWished(fruit, true) }
         app.shop.choose(Shop.everyChange)
         val change = alarms.scheduledAlarms.single().triggerAtMs
         shop.choose(emptySet()) // Drops the alarm, as the system does when it turns off.
@@ -117,6 +143,8 @@ class ShopNoticesTest {
 
         alarms.scheduledAlarms.single().operation!!.send()
         waitFor("notification") { notifications.size() == 1 }
+        // The rarest first, and not the mutation, which the shop does not sell.
+        assertEquals("Será que veio Kitsune ou Dough?", shadowOf(notifications.allNotifications.single()).contentText)
         waitFor("following alarm") { alarms.scheduledAlarms.singleOrNull()?.triggerAtMs == change + Shop.CYCLE_MS }
     }
 }

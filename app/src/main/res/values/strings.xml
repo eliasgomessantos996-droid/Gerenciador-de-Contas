@@ -130,6 +130,8 @@
     <string name="shop_channel_description">Avisa quando as frutas da loja mudam, nos horários que você escolheu.</string>
     <string name="shop_notice_title">A loja de frutas atualizou</string>
     <string name="shop_notice_text">Dá uma olhada no jogo. A próxima troca é às %s.</string>
+    <string name="shop_notice_wishes">Será que veio %s?</string>
+    <string name="either">%1$s ou %2$s</string>
 
     <!-- Christmas presents -->
     <string name="present_next">Presente cai em</string>
@@ -227,6 +229,14 @@
     <!-- One fruit -->
     <string name="wish">Quero essa fruta</string>
     <string name="wished">Na lista de desejos</string>
+    <string name="wishes">Lista de desejos</string>
+    <string name="wishes_subtitle">O aviso da loja vai lembrar delas</string>
+    <string name="wishes_empty">Escolha as frutas que você procura, e o aviso da loja lembra delas.</string>
+    <string name="wishes_choose">Escolher frutas</string>
+    <string name="wishes_change">Mudar a lista</string>
+    <string name="wish_reminder">O aviso da loja vai lembrar de %s</string>
+    <string name="wish_reminder_off">%s entrou na lista de desejos. Quer um aviso quando a loja atualizar?</string>
+    <string name="wish_turn_on">Quero o aviso</string>
     <string name="trade_value">Valor de troca</string>
     <string name="trade_value_permanent">Permanente: %s</string>
     <string name="trade_value_permanent_short">perm. %s</string>

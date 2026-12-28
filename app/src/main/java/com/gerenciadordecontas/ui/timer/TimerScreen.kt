@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
+import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.formatCountdown
@@ -82,6 +83,9 @@ fun TimerScreen(
     now: State<Long>,
     shopNotices: Set<Int>,
     onChooseShopNotices: (Set<Int>) -> Unit,
+    wishes: List<Fruit>,
+    onChooseWishes: () -> Unit,
+    onOpenFruit: (Fruit) -> Unit,
     presents: Presents.Choice,
     onChoosePresents: (Presents.Choice) -> Unit,
     onDone: (Account) -> Unit,
@@ -118,7 +122,17 @@ fun TimerScreen(
         nextPresent?.let { next ->
             item("present") { PresentCard(next, now, presents, onChoosePresents, Modifier.animateItem().reveal(reveal, 0)) }
         }
-        item("shop") { ShopCard(now, shopNotices, onChooseShopNotices, Modifier.animateItem().reveal(reveal, 0)) }
+        item("shop") {
+            ShopCard(
+                now = now,
+                notices = shopNotices,
+                onChooseNotices = onChooseShopNotices,
+                wishes = wishes,
+                onChooseWishes = onChooseWishes,
+                onOpenFruit = onOpenFruit,
+                modifier = Modifier.animateItem().reveal(reveal, 0),
+            )
+        }
         if (accounts != null && all.isEmpty()) {
             item("empty") {
                 EmptyState(

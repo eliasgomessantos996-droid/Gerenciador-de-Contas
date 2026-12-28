@@ -48,10 +48,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.gerenciadordecontas.R
+import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.Trade
+import com.gerenciadordecontas.domain.wishedInShop
 import com.gerenciadordecontas.ui.Message.Next
 import com.gerenciadordecontas.ui.accounts.AccountFormScreen
 import com.gerenciadordecontas.ui.accounts.AccountScreen
@@ -64,6 +66,7 @@ import com.gerenciadordecontas.ui.fruits.FruitScreen
 import com.gerenciadordecontas.ui.fruits.FruitsScreen
 import com.gerenciadordecontas.ui.fruits.RolledFruitScreen
 import com.gerenciadordecontas.ui.fruits.ValuesScreen
+import com.gerenciadordecontas.ui.fruits.WishListScreen
 import com.gerenciadordecontas.ui.rolls.RollsScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
 import com.gerenciadordecontas.ui.theme.Palette
@@ -99,6 +102,10 @@ data class TradePickerRoute(val mine: Boolean)
 
 @Serializable
 data object FruitsRoute
+
+/** Chooses the fruits to look for in the shop. */
+@Serializable
+data object WishListRoute
 
 @Serializable
 data object SettingsRoute
@@ -151,6 +158,10 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                             nav.navigate(FruitPickerRoute(next.account.id, rolled = true))
                         }
                         is Next.ThrewAway -> MessageVisuals.Next(resources.getString(R.string.threw_away), R.drawable.ic_delete, next.confirm)
+                        is Next.ShopNotice -> MessageVisuals.Next(resources.getString(R.string.wish_turn_on), R.drawable.ic_notifications) {
+                            next.turnOn()
+                            askToNotify()
+                        }
                         null -> null
                     },
                 ),
@@ -195,6 +206,9 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                                 viewModel.chooseShopNotices(it)
                                 if (it.isNotEmpty()) askToNotify()
                             },
+                            wishes = remember(marks) { marks.wishedInShop() },
+                            onChooseWishes = { nav.navigate(WishListRoute) },
+                            onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
                             presents = presents,
                             onChoosePresents = {
                                 viewModel.choosePresents(it)
@@ -260,7 +274,7 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                             side = if (entry.toRoute<TradePickerRoute>().mine) Trade.Side.MINE else Trade.Side.THEIRS,
                             trade = trade,
                             marks = marks,
-                            owned = remember(accounts) { accounts.orEmpty().flatMap { it.fruits }.mapTo(mutableSetOf()) { it.fruit.id } },
+                            owned = remember(accounts) { accounts.orEmpty().fruitIds() },
                             onChange = { trade = it },
                             onClose = { nav.leave(entry) },
                         )
@@ -271,6 +285,14 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                             marks = marks,
                             onOpen = { nav.navigate(FruitRoute(it.id)) },
                             onOpenValues = { nav.navigate(ValuesRoute) },
+                        )
+                    }
+                    screen<WishListRoute> { entry ->
+                        WishListScreen(
+                            marks = marks,
+                            owned = remember(accounts) { accounts.orEmpty().fruitIds() },
+                            onWish = viewModel::setWished,
+                            onClose = { nav.leave(entry) },
                         )
                     }
                     screen<SettingsRoute> { entry ->
@@ -330,7 +352,10 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                                 stats = stats,
                                 now = now,
                                 onBack = { nav.leave(entry) },
-                                onWish = { viewModel.setWished(fruit, it) },
+                                onWish = {
+                                    viewModel.setWished(fruit, it)
+                                    if (it) viewModel.sayWished(fruit)
+                                },
                                 onValues = { value, permanent -> viewModel.setValues(fruit, value, permanent) },
                                 onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
                                 onOpenAccount = { nav.navigate(AccountRoute(it.id)) },
@@ -391,6 +416,8 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
         }
     }
 }
+
+private fun List<Account>.fruitIds(): Set<String> = flatMap { it.fruits }.mapTo(mutableSetOf()) { it.fruit.id }
 
 /** The last value that was not null. */
 @Composable

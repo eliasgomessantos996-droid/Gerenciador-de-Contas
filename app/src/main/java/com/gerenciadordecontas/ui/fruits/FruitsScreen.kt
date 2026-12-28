@@ -48,7 +48,7 @@ fun FruitsScreen(accounts: List<Account>, marks: Map<String, FruitMark>, onOpen:
         accounts.flatMap { it.fruits }.groupingBy { it.fruit.id }.fold(0) { total, fruit -> total + fruit.quantity }
     }
     val groups = remember(filter, query, owned, marks) {
-        fruitGroups(filter, query, RarestFirst, isOwned = { it.id in owned }, isWished = { marks[it.id]?.wished == true })
+        fruitGroups(FruitCatalog.all, filter, query, RarestFirst, isOwned = { it.id in owned }, isWished = { marks[it.id]?.wished == true })
     }
     val reveal = rememberReveal()
 

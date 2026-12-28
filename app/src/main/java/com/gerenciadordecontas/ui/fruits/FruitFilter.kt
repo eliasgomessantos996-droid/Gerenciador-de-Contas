@@ -15,7 +15,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Fruit
-import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.Rarity
 import com.gerenciadordecontas.ui.components.FilterBlock
 import com.gerenciadordecontas.ui.components.label
@@ -34,14 +33,15 @@ enum class FruitFilter(val rarity: Rarity? = null) {
     COMMON(Rarity.COMMON),
 }
 
-/** The fruits to show, grouped by rarity. A search looks at everything, whatever the filter. */
+/** The [fruits] to show, grouped by rarity. A search looks at all of them, whatever the filter. */
 fun fruitGroups(
+    fruits: List<Fruit>,
     filter: FruitFilter,
     query: String,
     order: Comparator<Fruit>,
     isOwned: (Fruit) -> Boolean,
     isWished: (Fruit) -> Boolean,
-): Map<Rarity, List<Fruit>> = FruitCatalog.all
+): Map<Rarity, List<Fruit>> = fruits
     .filter { fruit ->
         when {
             query.isNotBlank() -> fruit.matches(query)

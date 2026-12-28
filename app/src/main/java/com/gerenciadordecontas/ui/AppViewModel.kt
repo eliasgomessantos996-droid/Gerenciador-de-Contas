@@ -15,10 +15,12 @@ import com.gerenciadordecontas.data.BackupFile
 import com.gerenciadordecontas.data.FruitMarkRepository
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Fruit
+import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.RollStats
+import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.widget.AccountWidgets
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +44,9 @@ class Message(val undo: (() -> Unit)? = null, val next: Next? = null, val text: 
 
         /** To say that the fruit was not stored after all. */
         class ThrewAway(val confirm: () -> Unit) : Next
+
+        /** To be told when the shop changes. */
+        class ShopNotice(val turnOn: () -> Unit) : Next
     }
 }
 
@@ -172,6 +177,17 @@ class AppViewModel(
 
     fun setWished(fruit: Fruit, wished: Boolean) {
         viewModelScope.launch { fruitMarks.setWished(fruit.id, wished) }
+    }
+
+    /** What the heart is for. A mutation gets none of this, because the shop has none. */
+    fun sayWished(fruit: Fruit) {
+        when {
+            fruit !in FruitCatalog.sold -> Unit
+            shopNotices.value.isNotEmpty() -> say { it.getString(R.string.wish_reminder, fruit.name) }
+            else -> say(next = Message.Next.ShopNotice { chooseShopNotices(Shop.everyChange) }) {
+                it.getString(R.string.wish_reminder_off, fruit.name)
+            }
+        }
     }
 
     // --- Widget

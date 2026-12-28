@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.gerenciadordecontas.App
+import com.gerenciadordecontas.domain.wishedInShop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** The end of an account's 2 hours, and the "Marcar como feito" button of its notification. */
@@ -28,7 +30,7 @@ class CooldownReceiver : BroadcastReceiver() {
 class ShopReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
-        app.shop.deliver(change = intent.getLongExtra(CHANGE, System.currentTimeMillis()))
+        app.shop.deliver(change = intent.getLongExtra(CHANGE, System.currentTimeMillis()), wishes = app.marks.marks.first().wishedInShop())
     }
 
     companion object {

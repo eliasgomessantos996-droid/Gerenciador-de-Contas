@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Fruit
+import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.ui.components.BackBar
 import com.gerenciadordecontas.ui.components.SearchField
@@ -44,6 +45,7 @@ internal fun FruitChooser(
     owned: Set<String>,
     order: Comparator<Fruit>,
     onClose: () -> Unit,
+    fruits: List<Fruit> = FruitCatalog.all,
     above: @Composable () -> Unit = {},
     below: @Composable () -> Unit = {},
     tile: @Composable LazyGridItemScope.(Fruit) -> Unit,
@@ -52,8 +54,9 @@ internal fun FruitChooser(
     var filter by rememberSaveable { mutableStateOf(FruitFilter.ALL) }
     // Read only when the filter changes: a fruit taken out by mistake must not vanish from under the finger.
     val ownedAtStart = remember(filter) { owned }
-    val groups = remember(filter, query, order, ownedAtStart, marks) {
-        fruitGroups(filter, query, order, isOwned = { it.id in ownedAtStart }, isWished = { marks[it.id]?.wished == true })
+    val wishedAtStart = remember(filter, marks.isEmpty()) { marks.filterValues { it.wished }.keys }
+    val groups = remember(fruits, filter, query, order, ownedAtStart, wishedAtStart) {
+        fruitGroups(fruits, filter, query, order, isOwned = { it.id in ownedAtStart }, isWished = { it.id in wishedAtStart })
     }
     val grid = rememberLazyGridState()
 

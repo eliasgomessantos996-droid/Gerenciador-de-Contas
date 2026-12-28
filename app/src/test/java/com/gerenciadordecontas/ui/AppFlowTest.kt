@@ -26,6 +26,7 @@ import com.gerenciadordecontas.App
 import com.gerenciadordecontas.MainActivity
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Shop
+import com.gerenciadordecontas.domain.wishedInShop
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.util.Date
@@ -242,6 +243,34 @@ class AppFlowTest {
 
         compose.onNodeWithContentDescription("Avisar quando a loja atualizar").performClick()
         compose.waitUntil(5_000) { alarms.scheduledAlarms.isEmpty() }
+    }
+
+    @Test
+    fun `the wish list and the notice of the shop go together`() {
+        tap("Frutas")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Kitsune, Mítica"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
+        waitFor("Sem valor ainda")
+        compose.onNodeWithContentDescription("Quero essa fruta").performClick()
+        waitFor("Kitsune entrou na lista de desejos. Quer um aviso quando a loja atualizar?")
+        captureScreenRoboImage("build/screens/72-desejo-aviso.png")
+        tap("Quero o aviso")
+        compose.waitUntil(5_000) { alarms.scheduledAlarms.isNotEmpty() }
+        assertEquals(Shop.everyChange, app.shop.chosen.value)
+
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        tap("Contador de tempo")
+        waitFor("Loja atualiza em")
+        compose.onNodeWithText("Loja atualiza em").performClick()
+        waitFor("Kitsune")
+        tap("Mudar a lista")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Dough, Mítica"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Dough, Mítica").performClick()
+        compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
+        compose.waitUntil(5_000) { runBlocking { app.marks.marks.first() }.wishedInShop().map { it.id } == listOf("dough") }
+        tap("Concluir")
+        tap("Dough")
+        waitFor("Sem valor ainda")
     }
 
     @Test

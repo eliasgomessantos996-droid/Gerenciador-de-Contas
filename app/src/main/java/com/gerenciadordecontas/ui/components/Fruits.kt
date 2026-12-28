@@ -67,7 +67,6 @@ import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitType
-import com.gerenciadordecontas.domain.OwnedFruit
 import com.gerenciadordecontas.domain.Rarity
 import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.ui.theme.CountdownStyle
@@ -115,11 +114,11 @@ fun FruitImage(fruit: Fruit, modifier: Modifier = Modifier, alpha: Float = 1f) {
     if (bitmap == null) Spacer(modifier) else Image(bitmap, contentDescription = null, modifier, alpha = alpha)
 }
 
-/** The rarest fruits of an account in a row, with the number of the ones that did not fit. */
+/** The first [fruits] in a row, with the number of the ones that did not fit. */
 @Composable
-fun FruitRow(fruits: List<OwnedFruit>, modifier: Modifier = Modifier, max: Int = 5, size: Dp = 34.dp) {
+fun FruitRow(fruits: List<Fruit>, modifier: Modifier = Modifier, max: Int = 5, size: Dp = 34.dp) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        fruits.take(max).forEach { (fruit, _) ->
+        fruits.take(max).forEach { fruit ->
             Box(
                 Modifier
                     .size(size)
@@ -131,7 +130,7 @@ fun FruitRow(fruits: List<OwnedFruit>, modifier: Modifier = Modifier, max: Int =
             }
         }
         if (fruits.size > max) {
-            Text("+${fruits.size - max}", style = MaterialTheme.typography.labelMedium, color = Palette.Mist)
+            Text("+${fruits.size - max}", style = MaterialTheme.typography.labelMedium, color = Palette.Mist, maxLines = 1, softWrap = false)
         }
     }
 }

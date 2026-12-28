@@ -181,7 +181,7 @@ class MessageVisuals(
 ) : SnackbarVisuals {
     class Next(val label: String, @param:DrawableRes val icon: Int, val action: () -> Unit)
 
-    override val duration = if (actionLabel == null) SnackbarDuration.Short else SnackbarDuration.Long
+    override val duration = if (actionLabel == null && next == null) SnackbarDuration.Short else SnackbarDuration.Long
     override val withDismissAction = false
 }
 

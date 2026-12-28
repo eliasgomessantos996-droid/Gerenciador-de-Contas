@@ -38,6 +38,7 @@ import com.gerenciadordecontas.App
 import com.gerenciadordecontas.data.AccountRepository.Password
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
+import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.OwnedFruit
@@ -47,6 +48,7 @@ import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.RollStats
 import com.gerenciadordecontas.domain.Trade
 import com.gerenciadordecontas.domain.TradeItem
+import com.gerenciadordecontas.domain.wishedInShop
 import com.gerenciadordecontas.ui.accounts.AccountFormScreen
 import com.gerenciadordecontas.ui.accounts.AccountScreen
 import com.gerenciadordecontas.ui.accounts.AccountsScreen
@@ -57,6 +59,7 @@ import com.gerenciadordecontas.ui.fruits.FruitsScreen
 import com.gerenciadordecontas.ui.fruits.RolledFruitScreen
 import com.gerenciadordecontas.ui.fruits.ValueSheet
 import com.gerenciadordecontas.ui.fruits.ValuesScreen
+import com.gerenciadordecontas.ui.fruits.WishListScreen
 import com.gerenciadordecontas.ui.rolls.RollsScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
 import com.gerenciadordecontas.ui.theme.AppTheme
@@ -183,7 +186,8 @@ class ScreensTest {
         presents: Presents.Choice = Presents.Choice(),
         onPresents: (Presents.Choice) -> Unit = {},
         rolls: List<Roll> = this.rolls,
-    ) = TimerScreen(accounts, rolls, now, shop, onShop, presents, onPresents, {}, {}, {}, {}, {})
+        wishes: List<Fruit> = marks.wishedInShop(),
+    ) = TimerScreen(accounts, rolls, now, shop, onShop, wishes, {}, {}, presents, onPresents, {}, {}, {}, {}, {})
 
     // --- Tabs
 
@@ -245,6 +249,46 @@ class ScreensTest {
         for (hour in listOf("1h", "9h", "13h", "17h", "21h")) compose.onNode(hasText(hour)).assertIsDisplayed().assertIsOn()
         compose.onNodeWithText("5h").assertIsDisplayed().assertIsOff()
         assertEquals(5, notices.size)
+    }
+
+    private val manyWishes = marks + listOf("dough", "tiger", "ice", "werewolf").associateWith { FruitMark(wished = true) }
+
+    @Test
+    fun `wish list in the shop`() {
+        show("65-loja-desejos", Tab.TIMER) { Timer(accounts, it, wishes = manyWishes.wishedInShop()) }
+        compose.onNodeWithText("+2").assertIsDisplayed()
+
+        compose.onNodeWithText("Loja atualiza em").performClick()
+        photograph("66-loja-desejos-aberta")
+        for (name in listOf("Kitsune", "Tiger", "Dough", "Portal", "Light", "Ice")) compose.onNodeWithText(name).assertIsDisplayed()
+        compose.onNodeWithText("Mudar a lista").assertIsDisplayed()
+        compose.onNodeWithText("Werewolf").assertDoesNotExist() // The shop does not sell mutations.
+    }
+
+    @Test
+    fun `shop without a wish list`() {
+        show("67-loja-sem-desejos", Tab.TIMER) { Timer(accounts, it, wishes = emptyList()) }
+        compose.onNodeWithText("Loja atualiza em").performClick()
+        photograph("67-loja-sem-desejos")
+        compose.onNodeWithText("Escolher frutas").assertIsDisplayed()
+    }
+
+    @Test
+    fun `choosing the wish list`() {
+        var marks by mutableStateOf(manyWishes)
+        show("68-lista-de-desejos") {
+            WishListScreen(marks, setOf("ice"), { fruit, wished -> marks = marks + (fruit.id to FruitMark(wished = wished)) }, {})
+        }
+        compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
+        compose.onNodeWithContentDescription("Venom, Mítica").performClick()
+        assertEquals(listOf("venom", "tiger", "dough", "portal", "light", "ice"), marks.wishedInShop().map { it.id })
+
+        // One that is taken out stays in place until the filter changes, in case it was a mistake.
+        compose.onNodeWithText("Quero").performClick()
+        compose.onNodeWithContentDescription("Kitsune, Mítica").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Tiger, Mítica").performClick()
+        compose.onNodeWithContentDescription("Tiger, Mítica").assertIsDisplayed()
+        photograph("69-lista-de-desejos-quero")
     }
 
     @Test
@@ -651,6 +695,15 @@ class ScreensTest {
         compose.onNodeWithText("Loja atualiza em").performClick()
         photograph("25-letra-grande-loja")
         compose.onNodeWithText("21h").assertIsDisplayed().assertIsOn()
+    }
+
+    @Test
+    fun `large text in the wish list`() {
+        show("70-letra-grande-desejos", Tab.TIMER, fontScale = 1.5f) { Timer(accounts, it, wishes = manyWishes.wishedInShop()) }
+        compose.onNodeWithText("Loja atualiza em").performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Mudar a lista"))
+        photograph("71-letra-grande-desejos-aberta")
+        compose.onNodeWithText("Mudar a lista").assertIsDisplayed()
     }
 
     @Test

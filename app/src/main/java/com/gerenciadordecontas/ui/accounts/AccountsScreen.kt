@@ -196,7 +196,7 @@ private fun AccountCard(
                     if (worth.value > 0) Text(worth.valueText, style = MaterialTheme.typography.titleSmall, color = Palette.Gold, maxLines = 1)
                 }
                 AccountStatus(account, now)
-                if (account.fruits.isNotEmpty()) FruitRow(account.fruits, Modifier.padding(top = 8.dp))
+                if (account.fruits.isNotEmpty()) FruitRow(account.fruits.map { it.fruit }, Modifier.padding(top = 8.dp))
             }
         }
     }

@@ -2,10 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!--
-        No INTERNET permission on purpose: everything lives on this phone, and the system itself
-        guarantees that no password can be sent anywhere.
-    -->
+    <!-- Only to see what the shops of the game are selling, in StockPage.kt. Everything about the accounts lives on this phone. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />

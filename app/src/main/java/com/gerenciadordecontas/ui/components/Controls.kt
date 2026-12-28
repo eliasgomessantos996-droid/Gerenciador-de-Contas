@@ -156,6 +156,7 @@ fun IconBlock(
     tint: Color = Palette.Foam,
     background: Color = Palette.HullHigh,
     size: Dp = 48.dp,
+    iconModifier: Modifier = Modifier,
 ) {
     val interactions = remember { MutableInteractionSource() }
     Box(
@@ -168,7 +169,7 @@ fun IconBlock(
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), null, Modifier.size(22.dp), tint = tint)
+        Icon(painterResource(icon), null, iconModifier.size(22.dp), tint = tint)
     }
 }
 

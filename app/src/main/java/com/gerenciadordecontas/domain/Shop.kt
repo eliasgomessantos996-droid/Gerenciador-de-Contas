@@ -1,32 +1,37 @@
 package com.gerenciadordecontas.domain
 
 /**
- * The fruit shop of the game (Blox Fruit Dealer).
- *
- * Its stock changes every 4 hours, at the same moment in every server, so the clock alone tells when the next
- * change is: 0:00, 4:00, 8:00... in UTC, which in Brasília is 1:00, 5:00, 9:00, 13:00, 17:00 and 21:00.
+ * The two shops of the game that sell fruits. What they have changes at the same moment in every server, so the clock
+ * alone tells when the next change is.
  */
-object Shop {
+enum class Shop(hours: Int) {
 
-    const val CYCLE_MS = 4 * 60 * 60 * 1000L
+    /** The Blox Fruit Dealer: 0:00, 4:00, 8:00... in UTC, which in Brasília is 1:00, 5:00, 9:00, 13:00, 17:00 and 21:00. */
+    NORMAL(hours = 4),
 
-    private const val CHANGES_PER_DAY = 6
+    /** The dealer of Mirage Island: every even hour in UTC, which in Brasília is every odd one. */
+    MIRAGE(hours = 2);
+
+    val cycleMs: Long = hours * 60 * 60 * 1000L
 
     /** Every change of the day, by [position]. */
-    val everyChange: Set<Int> = (0 until CHANGES_PER_DAY).toSet()
+    val everyChange: Set<Int> = (0 until 24 / hours).toSet()
 
     /** Which change of the day this is. Counted in UTC, so that it stays the same if the user travels. */
-    fun position(change: Long): Int = change.floorDiv(CYCLE_MS).mod(CHANGES_PER_DAY)
+    fun position(change: Long): Int = change.floorDiv(cycleMs).mod(everyChange.size)
+
+    /** The change that brought what is on sale at [now]. */
+    fun lastChange(now: Long): Long = now.floorDiv(cycleMs) * cycleMs
 
     /** The first change after [now]. At the very moment of a change, it is the following one. */
-    fun nextChange(now: Long): Long = (now.floorDiv(CYCLE_MS) + 1) * CYCLE_MS
+    fun nextChange(now: Long): Long = lastChange(now) + cycleMs
 
     /** The first change after [now] whose position is in [chosen], or null if none is. */
     fun nextChange(now: Long, chosen: Set<Int>): Long? = nextDay(now).firstOrNull { position(it) in chosen }
 
     /** The changes of the next 24 hours. */
-    fun nextDay(now: Long): List<Long> = List(CHANGES_PER_DAY) { nextChange(now) + it * CYCLE_MS }
+    fun nextDay(now: Long): List<Long> = List(everyChange.size) { nextChange(now) + it * cycleMs }
 
     /** 0 right after a change, almost 1 just before the next. */
-    fun progress(now: Long): Float = now.mod(CYCLE_MS).toFloat() / CYCLE_MS
+    fun progress(now: Long): Float = now.mod(cycleMs).toFloat() / cycleMs
 }

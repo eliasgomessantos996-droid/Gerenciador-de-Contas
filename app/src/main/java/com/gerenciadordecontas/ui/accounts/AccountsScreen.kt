@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,10 +37,11 @@ import androidx.compose.ui.unit.sp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
+import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.Worth
-import com.gerenciadordecontas.domain.foldForSearch
 import com.gerenciadordecontas.domain.formatCountdown
+import com.gerenciadordecontas.domain.search
 import com.gerenciadordecontas.domain.worthOf
 import com.gerenciadordecontas.domain.worthOfAll
 import com.gerenciadordecontas.ui.DockHeight
@@ -64,25 +66,20 @@ import com.gerenciadordecontas.ui.screenPadding
 import com.gerenciadordecontas.ui.theme.CountdownStyle
 import com.gerenciadordecontas.ui.theme.Palette
 
-/** With fewer accounts than this, looking is faster than searching. */
-private const val SEARCH_FROM = 6
-
 @Composable
 fun AccountsScreen(
     accounts: List<Account>?,
     marks: Map<String, FruitMark>,
     now: State<Long>,
     onOpen: (Account) -> Unit,
+    onOpenFruit: (Fruit) -> Unit,
     onAdd: () -> Unit,
     onOpenValues: () -> Unit,
     onSettings: () -> Unit,
 ) {
     val all = accounts.orEmpty()
     var query by rememberSaveable { mutableStateOf("") }
-    val searching = all.size >= SEARCH_FROM && query.isNotBlank()
-    val shown = remember(all, query, searching) {
-        if (searching) all.filter { query.trim().foldForSearch() in it.name.foldForSearch() } else all
-    }
+    val found = remember(all, query) { if (query.isBlank()) null else all.search(query) }
     val available by remember(all) { derivedStateOf { all.count { Cooldown.isReady(it.readyAt, now.value) } } }
     val worth = remember(all, marks) { worthOfAll(all, marks) }
     val reveal = rememberReveal(ready = accounts != null)
@@ -108,9 +105,9 @@ fun AccountsScreen(
                 }
             }
             if (!worth.isEmpty) item("worth") { WorthStrip(worth, onOpenValues, Modifier.reveal(reveal, 0)) }
-            if (all.size >= SEARCH_FROM) {
+            if (all.isNotEmpty()) {
                 item("search") {
-                    SearchField(query, { query = it }, stringResource(R.string.accounts_search), Modifier.padding(bottom = 4.dp))
+                    SearchField(query, { query = it }, stringResource(R.string.search_all), Modifier.padding(bottom = 4.dp).reveal(reveal, 0))
                 }
             }
             if (accounts != null && all.isEmpty()) {
@@ -124,19 +121,23 @@ fun AccountsScreen(
                     )
                 }
             }
-            if (searching && shown.isEmpty()) {
+            if (found?.isEmpty == true) {
                 item("not found") {
                     Text(
-                        stringResource(R.string.accounts_not_found, query.trim()),
+                        stringResource(R.string.search_nothing, query.trim()),
                         style = MaterialTheme.typography.bodyLarge,
                         color = Palette.Mist,
                         modifier = Modifier.padding(vertical = 24.dp),
                     )
                 }
             }
-            itemsIndexed(shown, key = { _, account -> account.id }) { index, account ->
+            items(found?.stored.orEmpty(), key = { it.fruit.id }) {
+                StoredFruitCard(it, marks[it.fruit.id]?.value, onOpenFruit, onOpen, Modifier.animateItem())
+            }
+            itemsIndexed(found?.accounts ?: all, key = { _, account -> account.id }) { index, account ->
                 AccountCard(account, marks, now, { onOpen(account) }, Modifier.animateItem().reveal(reveal, index + 1))
             }
+            found?.notStored?.ifEmpty { null }?.let { item("nobody") { NotStoredCard(it, onOpenFruit, Modifier.animateItem()) } }
         }
         AnimatedVisibility(
             visible = all.isNotEmpty(),

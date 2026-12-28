@@ -13,6 +13,11 @@ private val accents = Regex("\\p{Mn}+")
 fun String.foldForSearch(): String =
     Normalizer.normalize(this, Normalizer.Form.NFD).replace(accents, "").lowercase(Locale.ROOT)
 
+/** The words of a text that went through [foldForSearch], without the punctuation around them. */
+internal fun String.words(): List<String> = split(notInAWord).filter { it.isNotEmpty() }
+
+private val notInAWord = Regex("[^\\p{L}\\p{N}]+")
+
 /** Orders names the way people do: "conta2" before "conta10", ignoring case and accents. */
 class NaturalOrder : Comparator<String> {
 

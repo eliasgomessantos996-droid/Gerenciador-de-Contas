@@ -24,11 +24,14 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: AppViewModel by viewModels {
         val app = application as App
-        viewModelFactory { initializer { AppViewModel(app.repository, app.marks, app.shop, app.presents, app.widgets, contentResolver) } }
+        viewModelFactory { initializer { AppViewModel(app.repository, app.marks, app.stock, app.shop, app.presents, app.widgets, contentResolver) } }
     }
 
+    /** Where a notification can lead to. */
+    enum class Place { TIMER, SHOP }
+
     /** One event per tap on a notification. */
-    private val timerRequests = Channel<Unit>(Channel.CONFLATED)
+    private val requests = Channel<Place>(Channel.CONFLATED)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
@@ -49,7 +52,7 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            AppTheme { AppRoot(viewModel, timerRequests.receiveAsFlow()) }
+            AppTheme { AppRoot(viewModel, requests.receiveAsFlow()) }
         }
     }
 
@@ -59,13 +62,22 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handle(intent: Intent) {
-        if (intent.action == ACTION_OPEN_TIMER) timerRequests.trySend(Unit)
+        when (intent.action) {
+            ACTION_OPEN_TIMER -> requests.trySend(Place.TIMER)
+            ACTION_OPEN_SHOP -> requests.trySend(Place.SHOP)
+        }
     }
 
     companion object {
         private const val ACTION_OPEN_TIMER = "com.gerenciadordecontas.OPEN_TIMER"
 
-        fun openTimer(context: Context): Intent = Intent(ACTION_OPEN_TIMER, null, context, MainActivity::class.java)
+        private const val ACTION_OPEN_SHOP = "com.gerenciadordecontas.OPEN_SHOP"
+
+        fun openTimer(context: Context): Intent = open(context, ACTION_OPEN_TIMER)
+
+        fun openShop(context: Context): Intent = open(context, ACTION_OPEN_SHOP)
+
+        private fun open(context: Context, action: String) = Intent(action, null, context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 }

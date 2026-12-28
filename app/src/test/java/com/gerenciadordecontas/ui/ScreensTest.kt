@@ -37,11 +37,11 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.gerenciadordecontas.App
+import com.gerenciadordecontas.TestApp
 import com.gerenciadordecontas.data.AccountRepository.Password
+import com.gerenciadordecontas.data.StockState
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
-import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.OwnedFruit
@@ -49,6 +49,9 @@ import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.RarestFirst
 import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.RollStats
+import com.gerenciadordecontas.domain.Shop
+import com.gerenciadordecontas.domain.Stock
+import com.gerenciadordecontas.domain.Stocks
 import com.gerenciadordecontas.domain.Trade
 import com.gerenciadordecontas.domain.TradeItem
 import com.gerenciadordecontas.domain.ValueList
@@ -66,9 +69,11 @@ import com.gerenciadordecontas.ui.fruits.ValuesScreen
 import com.gerenciadordecontas.ui.fruits.WishListScreen
 import com.gerenciadordecontas.ui.rolls.RollsScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
+import com.gerenciadordecontas.ui.shop.ShopScreen
 import com.gerenciadordecontas.ui.theme.AppTheme
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.timer.TimerScreen
+import com.gerenciadordecontas.ui.trade.SuggestionsScreen
 import com.gerenciadordecontas.ui.trade.TradePickerScreen
 import com.gerenciadordecontas.ui.trade.TradeScreen
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -97,7 +102,7 @@ class ScreensTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val app = ApplicationProvider.getApplicationContext<App>()
+    private val app = ApplicationProvider.getApplicationContext<TestApp>()
     private val brasilia = ZoneId.of("America/Sao_Paulo")
     private var time = at("2026-12-28T19:47")
     private val minute = 60_000L
@@ -160,6 +165,24 @@ class ScreensTest {
     /** As when the game has a new fruit and nobody knows yet what it is worth. */
     private fun without(vararg ids: String) = marks + ids.associateWith { FruitMark() }
 
+    private fun fruits(vararg ids: String) = ids.map { FruitCatalog.find(it)!! }
+
+    /** Read 12 minutes ago. In the normal shop there is a fruit the user is looking for, and the island has many. */
+    private val stock
+        get() = StockState(
+            Stocks(
+                readAt = time - 12 * minute,
+                shops = mapOf(
+                    Shop.NORMAL to Stock(Shop.NORMAL.lastChange(time) - 18_000, fruits("kitsune", "light", "spike", "blade"), fruits("quake", "rubber", "smoke")),
+                    Shop.MIRAGE to Stock(
+                        Shop.MIRAGE.lastChange(time) - 18_000,
+                        fruits("dragon_east", "ghost", "magma", "dark", "flame", "spike", "bomb", "smoke"),
+                        fruits("eagle", "dark", "sand", "flame", "bomb", "spring"),
+                    ),
+                ),
+            ),
+        )
+
     private val stats = RollStats(total = 42, times = mapOf("rocket" to 11, "spin" to 9, "dough" to 1, "flame" to 7, "ice" to 5))
 
     private fun show(picture: String, tab: Tab? = null, fontScale: Float = 1f, content: @Composable (State<Long>) -> Unit) {
@@ -187,19 +210,17 @@ class ScreensTest {
     private fun Timer(
         accounts: List<Account>,
         now: State<Long>,
-        shop: Set<Int> = emptySet(),
-        onShop: (Set<Int>) -> Unit = {},
+        stock: StockState = this.stock,
         presents: Presents.Choice = Presents.Choice(),
         onPresents: (Presents.Choice) -> Unit = {},
         rolls: List<Roll> = this.rolls,
-        wishes: List<Fruit> = marks.wishedInShop(),
-    ) = TimerScreen(accounts, rolls, now, shop, onShop, wishes, {}, {}, presents, onPresents, {}, {}, {}, {}, {})
+    ) = TimerScreen(accounts, rolls, now, stock, marks.wishedInShop(), false, {}, presents, onPresents, {}, {}, {}, {}, {})
 
     // --- Tabs
 
     @Test
     fun accounts() {
-        show("01-contas", Tab.ACCOUNTS) { AccountsScreen(accounts, marks, it, {}, {}, {}, {}) }
+        show("01-contas", Tab.ACCOUNTS) { AccountsScreen(accounts, marks, it, {}, {}, {}, {}, {}) }
         compose.onNodeWithText("7 contas  ·  3 disponíveis").assertIsDisplayed()
         compose.onNodeWithText("Libera em 1:58:00").assertIsDisplayed()
         compose.onNodeWithText("Tudo guardado").assertIsDisplayed()
@@ -209,15 +230,37 @@ class ScreensTest {
 
     @Test
     fun `accounts with fruits that have no value yet`() {
-        show("52-contas-sem-valores", Tab.ACCOUNTS) { AccountsScreen(accounts, without("werewolf", "portal"), it, {}, {}, {}, {}) }
+        show("52-contas-sem-valores", Tab.ACCOUNTS) { AccountsScreen(accounts, without("werewolf", "portal"), it, {}, {}, {}, {}, {}) }
         compose.onNodeWithContentDescription("3,09B + ?").assertIsDisplayed()
         compose.onNodeWithText("2,5B + ?").assertIsDisplayed()
     }
 
     @Test
     fun `no accounts`() {
-        show("02-contas-vazio", Tab.ACCOUNTS) { AccountsScreen(emptyList(), marks, it, {}, {}, {}, {}) }
+        show("02-contas-vazio", Tab.ACCOUNTS) { AccountsScreen(emptyList(), marks, it, {}, {}, {}, {}, {}) }
         compose.onNodeWithText("Nenhuma conta por aqui").assertIsDisplayed()
+    }
+
+    @Test
+    fun `searching for a fruit in the accounts`() {
+        val more = accounts.map { if (it.id == 3L) it.copy(fruits = listOf(OwnedFruit(FruitCatalog.find("kitsune")!!, 2))) else it }
+        show("80-busca-fruta", Tab.ACCOUNTS) { AccountsScreen(more, marks, it, {}, {}, {}, {}, {}) }
+        compose.onNode(hasSetTextAction()).performTextInput("kitsune")
+        photograph("80-busca-fruta")
+        compose.onNodeWithText("Mítica  ·  3 guardadas").assertIsDisplayed()
+        compose.onNodeWithText("farm_01").assertIsDisplayed()
+        // Once for the fruit it has and once for its own name.
+        compose.onAllNodesWithText("KitsuneHunter_BR2026").assertCountEquals(2)
+        compose.onNodeWithText("farm_02").assertDoesNotExist()
+
+        compose.onNode(hasSetTextAction()).performTextReplacement("dragon")
+        photograph("81-busca-dragon")
+        compose.onNodeWithText("Dragon (East)").assertIsDisplayed()
+        compose.onNodeWithText("Nenhuma conta tem").assertIsDisplayed()
+        compose.onNodeWithText("Dragon (West)").assertIsDisplayed()
+
+        compose.onNode(hasSetTextAction()).performTextReplacement("nada disso")
+        compose.onNodeWithText("Nenhuma conta ou fruta com “nada disso”").assertIsDisplayed()
     }
 
     @Test
@@ -243,40 +286,107 @@ class ScreensTest {
         compose.onNodeWithText("Nada para contar ainda").assertIsDisplayed()
     }
 
-    @Test
-    fun `clock of the shop`() {
-        var notices by mutableStateOf(emptySet<Int>())
-        show("23-loja", Tab.TIMER) { Timer(accounts, it, notices, { chosen -> notices = chosen }) }
-        compose.onNodeWithText("1:13:00").assertIsDisplayed()
-        compose.onNodeWithText("às 21:00").assertIsDisplayed()
+    // --- The shops
 
-        compose.onNodeWithContentDescription("Avisar quando a loja atualizar").performClick()
+    private var notices by mutableStateOf(Shop.entries.associateWith { emptySet<Int>() })
+
+    private fun showShop(
+        picture: String,
+        fontScale: Float = 1f,
+        marks: Map<String, FruitMark> = this.marks,
+        stock: (now: Long) -> StockState = { this.stock },
+    ) = show(picture, fontScale = fontScale) { now ->
+        ShopScreen(now, stock(now.value), marks, notices, { shop, times -> notices = notices + (shop to times) }, marks.wishedInShop(), {}, {}, {}, {})
+    }
+
+    @Test
+    fun `the shops in the timer`() {
+        time = at("2026-12-28T14:20")
+        show("23-loja", Tab.TIMER) { Timer(accounts, it) }
+        compose.onNodeWithText("2:40:00").assertIsDisplayed()
+        compose.onNodeWithText("0:40:00").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Kitsune, Light, Spike, Blade").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Dragon (East), Ghost, Magma, Dark, Flame, Spike, Bomb, Smoke").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the shops in the timer when there is no way to know what they have`() {
+        time = at("2026-12-28T14:20")
+        var stock by mutableStateOf(StockState(problem = StockState.Problem.NO_ANSWER))
+        show("82-loja-sem-internet", Tab.TIMER) { Timer(accounts, it, stock) }
+        compose.onAllNodesWithText("Sem conexão").assertCountEquals(2)
+        stock = StockState(isReading = true)
+        compose.onAllNodesWithText("Vendo o que tem…").assertCountEquals(2)
+        stock = StockState(problem = StockState.Problem.NOT_UNDERSTOOD)
+        compose.onAllNodesWithText("Estoque indisponível").assertCountEquals(2)
+        // What was read before the last change is not on sale any more.
+        val old = this.stock.stocks!!
+        stock = StockState(old.copy(shops = old.shops + (Shop.MIRAGE to old.shops.getValue(Shop.MIRAGE).copy(changedAt = Shop.MIRAGE.lastChange(time) - 2 * 60 * minute))))
+        compose.onAllNodesWithText("Vendo o que tem…").assertCountEquals(1)
+        compose.onNodeWithContentDescription("Kitsune, Light, Spike, Blade").assertIsDisplayed()
+    }
+
+    @Test
+    fun `what the shops are selling`() {
+        time = at("2026-12-28T14:20")
+        showShop("65-loja-aberta")
+        compose.onNodeWithText("Visto há 12 min").assertIsDisplayed()
+        compose.onNodeWithText("Kitsune e Light estão à venda!").assertIsDisplayed()
+        compose.onNodeWithText("às 17:00").assertIsDisplayed()
+        compose.onNodeWithText("$\u00A08M").assertExists()
+        compose.onNodeWithText("Antes: Quake, Rubber, Smoke").assertExists()
+        scrollTo("Mudar a lista")
+        photograph("66-loja-aberta-miragem")
+        compose.onNodeWithText("Só dá para comprar quando a Ilha da Miragem aparece no seu servidor.").assertExists()
+    }
+
+    @Test
+    fun `when to give notice of the shops`() {
+        time = at("2026-12-28T14:20")
+        showShop("65-loja-aberta")
+        compose.onNodeWithContentDescription("Avisar quando a loja normal mudar").performClick()
         compose.onNodeWithContentDescription("Avisar às 05:00").performClick()
         photograph("24-loja-horarios")
         for (hour in listOf("1h", "9h", "13h", "17h", "21h")) compose.onNode(hasText(hour)).assertIsDisplayed().assertIsOn()
         compose.onNodeWithText("5h").assertIsDisplayed().assertIsOff()
-        assertEquals(5, notices.size)
+        assertEquals(5, notices.getValue(Shop.NORMAL).size)
+        assertEquals(0, notices.getValue(Shop.MIRAGE).size)
+
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Ilha da Miragem"))
+        compose.onNodeWithContentDescription("Avisar quando a loja da Miragem mudar").performClick()
+        photograph("83-loja-horarios-miragem")
+        assertEquals(12, notices.getValue(Shop.MIRAGE).size)
+    }
+
+    @Test
+    fun `the shops without internet`() {
+        time = at("2026-12-28T14:20")
+        showShop("84-loja-aberta-sem-internet") { StockState(problem = StockState.Problem.NO_ANSWER) }
+        compose.onNodeWithText("Não deu para ver o estoque").assertIsDisplayed()
+        compose.onNodeWithText("Tentar de novo").assertIsDisplayed()
+        compose.onNodeWithText("0:40:00").assertIsDisplayed()
     }
 
     private val manyWishes = marks + listOf("dough", "tiger", "ice", "werewolf").associateWith { FruitMark(wished = true) }
 
     @Test
     fun `wish list in the shop`() {
-        show("65-loja-desejos", Tab.TIMER) { Timer(accounts, it, wishes = manyWishes.wishedInShop()) }
-        compose.onNodeWithText("+2").assertIsDisplayed()
-
-        compose.onNodeWithText("Loja atualiza em").performClick()
-        photograph("66-loja-desejos-aberta")
+        showShop("67-loja-desejos", marks = manyWishes) { StockState() }
+        compose.onAllNodesWithText("Esperando o estoque novo aparecer no site…").assertCountEquals(2)
+        scrollTo("Mudar a lista")
+        photograph("67-loja-desejos")
         for (name in listOf("Kitsune", "Tiger", "Dough", "Portal", "Light", "Ice")) compose.onNodeWithText(name).assertIsDisplayed()
-        compose.onNodeWithText("Mudar a lista").assertIsDisplayed()
         compose.onNodeWithText("Werewolf").assertDoesNotExist() // The shop does not sell mutations.
     }
 
     @Test
-    fun `shop without a wish list`() {
-        show("67-loja-sem-desejos", Tab.TIMER) { Timer(accounts, it, wishes = emptyList()) }
-        compose.onNodeWithText("Loja atualiza em").performClick()
-        photograph("67-loja-sem-desejos")
+    fun `shop without a wish list, and with a fruit that is new in the game`() {
+        val new = stock.stocks!!
+        val shops = new.shops + (Shop.NORMAL to new.shops.getValue(Shop.NORMAL).copy(unknown = listOf("Meteor")))
+        showShop("85-loja-sem-desejos", marks = marks.mapValues { it.value.copy(wished = false) }) { StockState(new.copy(shops = shops)) }
+        compose.onNodeWithText("Também tem Meteor, que esta versão do app ainda não conhece.").assertIsDisplayed()
+        compose.onNodeWithText("Kitsune e Light estão à venda!").assertDoesNotExist()
+        scrollTo("Escolher frutas")
         compose.onNodeWithText("Escolher frutas").assertIsDisplayed()
     }
 
@@ -334,7 +444,7 @@ class ScreensTest {
         time = at("2027-01-04T08:00")
         show("29-sem-presentes", Tab.TIMER) { Timer(accounts, it, presents = Presents.Choice(Presents.everySlot)) }
         compose.onNodeWithText("Presente cai em").assertDoesNotExist()
-        compose.onNodeWithText("Loja atualiza em").assertIsDisplayed()
+        compose.onNodeWithText("Miragem").assertIsDisplayed()
     }
 
     @Test
@@ -563,7 +673,7 @@ class ScreensTest {
         marks: Map<String, FruitMark> = this.marks,
     ) {
         trade = Trade(mine, theirs)
-        show(picture, Tab.TRADE, fontScale) { now -> TradeScreen(trade, marks, now, { trade = it }, {}, {}, { _, _, _ -> }, {}, {}) }
+        show(picture, Tab.TRADE, fontScale) { now -> TradeScreen(trade, marks, now, { trade = it }, {}, {}, { _, _, _ -> }, {}, {}, {}) }
     }
 
     @Test
@@ -608,6 +718,22 @@ class ScreensTest {
         compose.onNodeWithText("33M + ?").assertExists()
         compose.onNodeWithText("Digitar valores").performClick()
         compose.onNodeWithText("Salvar e ir para Portal").assertIsDisplayed()
+    }
+
+    @Test
+    fun `suggestions of what to give`() {
+        show("86-sugestoes") { SuggestionsScreen(items("tiger"), accounts, marks, {}, {}) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Usar").fetchSemanticsNodes().isNotEmpty() }
+        photograph("86-sugestoes")
+        compose.onNodeWithText("Cada troca sai de uma conta só, com até 4 frutas.").assertIsDisplayed()
+        compose.onNodeWithText("Troca justa").assertIsDisplayed()
+        compose.onNodeWithText("Para receber").assertIsDisplayed()
+    }
+
+    @Test
+    fun `no fruit to suggest`() {
+        show("87-sugestoes-vazio") { SuggestionsScreen(items("kitsune"), accounts.take(0), marks, {}, {}) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Nada para dar em troca").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -764,7 +890,7 @@ class ScreensTest {
 
     @Test
     fun settings() {
-        val viewModel = AppViewModel(app.repository, app.marks, app.shop, app.presents, app.widgets, app.contentResolver)
+        val viewModel = AppViewModel(app.repository, app.marks, app.stock, app.shop, app.presents, app.widgets, app.contentResolver)
         show("19-ajustes") { SettingsScreen(viewModel, hasAccounts = true, onBack = {}) }
         compose.onNodeWithText("Salvar cópia").assertIsDisplayed()
 
@@ -786,19 +912,28 @@ class ScreensTest {
 
     @Test
     fun `large text in the shop`() {
-        show("25-letra-grande-loja", Tab.TIMER, fontScale = 1.5f) { Timer(accounts, it, setOf(0)) }
-        compose.onNodeWithText("Loja atualiza em").performClick()
+        time = at("2026-12-28T14:20")
+        showShop("25-letra-grande-loja", fontScale = 1.5f)
+        compose.onNodeWithContentDescription("Avisar quando a loja normal mudar").performClick()
         photograph("25-letra-grande-loja")
-        compose.onNodeWithText("21h").assertIsDisplayed().assertIsOn()
+        compose.onNodeWithText("21h").assertExists().assertIsOn()
+        scrollTo("Mudar a lista")
+        photograph("71-letra-grande-desejos")
+        compose.onNodeWithText("Mudar a lista").assertIsDisplayed()
     }
 
     @Test
-    fun `large text in the wish list`() {
-        show("70-letra-grande-desejos", Tab.TIMER, fontScale = 1.5f) { Timer(accounts, it, wishes = manyWishes.wishedInShop()) }
-        compose.onNodeWithText("Loja atualiza em").performClick()
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Mudar a lista"))
-        photograph("71-letra-grande-desejos-aberta")
-        compose.onNodeWithText("Mudar a lista").assertIsDisplayed()
+    fun `large text in the search and in the suggestions`() {
+        var searching by mutableStateOf(true)
+        show("88-letra-grande-busca", fontScale = 1.5f) {
+            if (searching) AccountsScreen(accounts, marks, it, {}, {}, {}, {}, {}) else SuggestionsScreen(items("tiger"), accounts, marks, {}, {})
+        }
+        compose.onNode(hasSetTextAction()).performTextInput("dragon")
+        photograph("88-letra-grande-busca")
+        compose.onNodeWithText("Mítica  ·  1 guardada").assertIsDisplayed()
+        searching = false
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Usar").fetchSemanticsNodes().isNotEmpty() }
+        photograph("89-letra-grande-sugestoes")
     }
 
     @Test

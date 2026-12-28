@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.formatCountdown
@@ -66,7 +67,7 @@ import java.time.ZoneId
 
 /**
  * Counts to the next time something happens in the game at a fixed hour. It has a bell and opens to show the
- * [details], such as each time of the day with its own notice.
+ * [details], such as each time of the day with its own notice. Below them comes the [content], which is always there.
  */
 @Composable
 fun ClockCard(
@@ -82,6 +83,7 @@ fun ClockCard(
     modifier: Modifier = Modifier,
     backdrop: @Composable BoxScope.() -> Unit = {},
     footnote: @Composable () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit = {},
     details: @Composable ColumnScope.() -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -120,21 +122,23 @@ fun ClockCard(
             AnimatedVisibility(open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = details)
             }
+            content()
         }
     }
 }
 
+/** An icon with the time running around it. */
 @Composable
-private fun ClockBadge(@DrawableRes icon: Int, color: Color, progress: () -> Float) {
+internal fun ClockBadge(@DrawableRes icon: Int, color: Color, progress: () -> Float, size: Dp = 58.dp) {
     val sweep by rememberSweep(progress)
     Box(
-        Modifier.size(58.dp).blockRing({ sweep }, stroke = 4.dp, radius = 19.dp, color = { color }),
+        Modifier.size(size).blockRing({ sweep }, stroke = size * 0.07f, radius = size * 0.33f, color = { color }),
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.fillMaxSize().padding(7.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.16f)),
+            Modifier.fillMaxSize().padding(size * 0.12f).clip(RoundedCornerShape(size * 0.21f)).background(color.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center,
-        ) { Icon(painterResource(icon), null, Modifier.size(24.dp), tint = color) }
+        ) { Icon(painterResource(icon), null, Modifier.size(size * 0.42f), tint = color) }
     }
 }
 

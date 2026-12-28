@@ -13,6 +13,8 @@ import com.gerenciadordecontas.data.AccountRepository
 import com.gerenciadordecontas.data.Backup
 import com.gerenciadordecontas.data.BackupFile
 import com.gerenciadordecontas.data.FruitMarkRepository
+import com.gerenciadordecontas.data.StockRepository
+import com.gerenciadordecontas.data.StockState
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitCatalog
@@ -45,7 +47,7 @@ class Message(val undo: (() -> Unit)? = null, val next: Next? = null, val text: 
         /** To say that the fruit was not stored after all. */
         class ThrewAway(val confirm: () -> Unit) : Next
 
-        /** To be told when the shop changes. */
+        /** To be told when a fruit gets to one of the shops. */
         class ShopNotice(val turnOn: () -> Unit) : Next
     }
 }
@@ -53,6 +55,7 @@ class Message(val undo: (() -> Unit)? = null, val next: Next? = null, val text: 
 class AppViewModel(
     private val repository: AccountRepository,
     private val fruitMarks: FruitMarkRepository,
+    private val stockReader: StockRepository,
     private val shop: ShopNotices,
     private val presentNotices: PresentNotices,
     private val widgets: AccountWidgets,
@@ -133,10 +136,20 @@ class AppViewModel(
 
     // --- Shop
 
-    /** The changes of the shop that the user wants to hear about, by position in the day. */
-    val shopNotices: StateFlow<Set<Int>> = shop.chosen
+    /** What the shops were selling the last time somebody looked. */
+    val stock: StateFlow<StockState> = stockReader.state
 
-    fun chooseShopNotices(changes: Set<Int>) = shop.choose(changes)
+    /** Keeps [stock] up to date until it is cancelled. */
+    suspend fun followStock() = stockReader.follow()
+
+    fun refreshStock() {
+        viewModelScope.launch { stockReader.refresh(askedByUser = true) }
+    }
+
+    /** The changes of each shop that the user wants to hear about, by position in the day. */
+    val shopNotices: StateFlow<Map<Shop, Set<Int>>> = shop.chosen
+
+    fun chooseShopNotices(shop: Shop, changes: Set<Int>) = this.shop.choose(shop, changes)
 
     // --- Christmas presents
 
@@ -183,8 +196,8 @@ class AppViewModel(
     fun sayWished(fruit: Fruit) {
         when {
             fruit !in FruitCatalog.sold -> Unit
-            shopNotices.value.isNotEmpty() -> say { it.getString(R.string.wish_reminder, fruit.name) }
-            else -> say(next = Message.Next.ShopNotice { chooseShopNotices(Shop.everyChange) }) {
+            shopNotices.value.values.any { it.isNotEmpty() } -> say { it.getString(R.string.wish_reminder, fruit.name) }
+            else -> say(next = Message.Next.ShopNotice { Shop.entries.forEach { shop.choose(it, it.everyChange) } }) {
                 it.getString(R.string.wish_reminder_off, fruit.name)
             }
         }

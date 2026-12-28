@@ -30,4 +30,12 @@ data class Fruit(
     private val searchText = "$name $portugueseName $aliases".foldForSearch()
 
     fun matches(query: String): Boolean = searchText.contains(query.trim().foldForSearch())
+
+    private val words = searchText.words()
+
+    /** Stricter than [matches], for when the text may be about something else: "dra le" finds "Dragão do Leste", "ago" does not. */
+    fun isNamed(query: String): Boolean {
+        val typed = query.foldForSearch().words()
+        return typed.isNotEmpty() && typed.all { start -> words.any { it.startsWith(start) } }
+    }
 }

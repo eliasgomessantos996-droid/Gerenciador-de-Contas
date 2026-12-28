@@ -1,6 +1,8 @@
 package com.gerenciadordecontas.ui
 
+import android.content.res.Resources
 import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -16,6 +18,15 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import kotlin.math.roundToInt
+
+/** "Kitsune, Dough e Portal". */
+fun Resources.and(names: List<String>): String = join(names, R.string.and)
+
+/** "Kitsune, Dough ou Portal". */
+fun Resources.either(names: List<String>): String = join(names, R.string.either)
+
+private fun Resources.join(names: List<String>, @StringRes last: Int): String =
+    if (names.size < 2) names.joinToString() else getString(last, names.dropLast(1).joinToString(), names.last())
 
 /** "16:42" or "4:42 PM", as set on the phone. */
 @Composable

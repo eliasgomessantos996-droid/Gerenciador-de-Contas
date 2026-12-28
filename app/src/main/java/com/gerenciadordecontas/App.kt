@@ -9,6 +9,8 @@ import com.gerenciadordecontas.data.AccountRepository
 import com.gerenciadordecontas.data.AppDatabase
 import com.gerenciadordecontas.data.FruitMarkRepository
 import com.gerenciadordecontas.data.KeystoreVault
+import com.gerenciadordecontas.data.StockPage
+import com.gerenciadordecontas.data.StockRepository
 import com.gerenciadordecontas.widget.AccountWidgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -16,7 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-class App : Application() {
+open class App : Application() {
 
     /** For work that must finish even if the screen that asked for it is closed. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -29,7 +31,12 @@ class App : Application() {
 
     val marks: FruitMarkRepository by lazy { FruitMarkRepository(database.fruitMarks()) }
 
-    val shop: ShopNotices by lazy { ShopNotices(this) }
+    val stock: StockRepository by lazy { StockRepository(this, ::downloadStock) }
+
+    /** The only thing that comes from the internet. The tests give a page of their own. */
+    protected open fun downloadStock(): String = StockPage.download()
+
+    val shop: ShopNotices by lazy { ShopNotices(this, stock) }
 
     val presents: PresentNotices by lazy { PresentNotices(this) }
 

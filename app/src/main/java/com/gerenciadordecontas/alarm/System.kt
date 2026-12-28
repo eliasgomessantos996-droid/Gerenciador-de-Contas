@@ -3,6 +3,7 @@ package com.gerenciadordecontas.alarm
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
@@ -20,13 +21,14 @@ internal fun AlarmManager.wakeAt(time: Long, intent: PendingIntent) {
     }
 }
 
-/** What a tap on any of the notifications does. */
-internal fun openTimer(context: Context): PendingIntent = PendingIntent.getActivity(
-    context,
-    0,
-    MainActivity.openTimer(context),
-    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-)
+/** What a tap on a notification about the accounts does. */
+internal fun openTimer(context: Context): PendingIntent = open(context, MainActivity.openTimer(context))
+
+/** What a tap on a notification about the shops does. */
+internal fun openShop(context: Context): PendingIntent = open(context, MainActivity.openShop(context))
+
+private fun open(context: Context, intent: Intent): PendingIntent =
+    PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
 /** One channel for each kind of notice, so that the phone's settings can give them different sounds. */
 fun createNoticeChannels(context: Context) {
@@ -35,7 +37,7 @@ fun createNoticeChannels(context: Context) {
         .setDescription(context.getString(R.string.channel_description))
         .setVibrationEnabled(true)
         .build()
-    // Less insistent: it can come six times a day and nothing is waiting for it.
+    // Less insistent: it can come many times a day and nothing is waiting for it.
     val shop = NotificationChannelCompat.Builder(ShopNotices.CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
         .setName(context.getString(R.string.shop_channel_name))
         .setDescription(context.getString(R.string.shop_channel_description))

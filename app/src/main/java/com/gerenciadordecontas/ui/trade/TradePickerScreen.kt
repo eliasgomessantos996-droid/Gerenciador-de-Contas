@@ -40,6 +40,8 @@ fun TradePickerScreen(
     owned: Set<String>,
     onChange: (Trade) -> Unit,
     onClose: () -> Unit,
+    /** What the button at the end says. */
+    action: String = stringResource(R.string.ready),
 ) {
     var permanent by rememberSaveable { mutableStateOf(false) }
     val items = trade[side]
@@ -70,7 +72,7 @@ fun TradePickerScreen(
                         modifier = Modifier.size(46.dp),
                     )
                 }
-                BlockButton(stringResource(R.string.ready), onClose, Modifier.weight(1f).padding(start = 6.dp), compact = true)
+                BlockButton(action, onClose, Modifier.weight(1f).padding(start = 6.dp), compact = true)
             }
         },
     ) { fruit ->

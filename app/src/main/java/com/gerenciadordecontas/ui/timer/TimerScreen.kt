@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
+import com.gerenciadordecontas.data.StockState
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Fruit
@@ -73,6 +74,7 @@ import com.gerenciadordecontas.ui.durationText
 import com.gerenciadordecontas.ui.rolls.RollImage
 import com.gerenciadordecontas.ui.rolls.TodayStrip
 import com.gerenciadordecontas.ui.screenPadding
+import com.gerenciadordecontas.ui.shop.ShopCards
 import com.gerenciadordecontas.ui.theme.CountdownStyle
 import com.gerenciadordecontas.ui.theme.Palette
 
@@ -81,11 +83,10 @@ fun TimerScreen(
     accounts: List<Account>?,
     rolls: List<Roll>?,
     now: State<Long>,
-    shopNotices: Set<Int>,
-    onChooseShopNotices: (Set<Int>) -> Unit,
+    stock: StockState,
     wishes: List<Fruit>,
-    onChooseWishes: () -> Unit,
-    onOpenFruit: (Fruit) -> Unit,
+    expectsShopNotice: Boolean,
+    onOpenShop: () -> Unit,
     presents: Presents.Choice,
     onChoosePresents: (Presents.Choice) -> Unit,
     onDone: (Account) -> Unit,
@@ -101,7 +102,7 @@ fun TimerScreen(
     val reveal = rememberReveal(ready = accounts != null)
     val haptics = LocalHapticFeedback.current
     val nextPresent by remember(presents.shift) { derivedStateOf { Presents.next(now.value, presents.shift) } }
-    val expectsNotice = waiting.isNotEmpty() || shopNotices.isNotEmpty() || (nextPresent != null && presents.slots.isNotEmpty())
+    val expectsNotice = waiting.isNotEmpty() || expectsShopNotice || (nextPresent != null && presents.slots.isNotEmpty())
     val showNoticeWarning = expectsNotice && !noticesEnabled()
 
     LazyColumn(
@@ -122,17 +123,7 @@ fun TimerScreen(
         nextPresent?.let { next ->
             item("present") { PresentCard(next, now, presents, onChoosePresents, Modifier.animateItem().reveal(reveal, 0)) }
         }
-        item("shop") {
-            ShopCard(
-                now = now,
-                notices = shopNotices,
-                onChooseNotices = onChooseShopNotices,
-                wishes = wishes,
-                onChooseWishes = onChooseWishes,
-                onOpenFruit = onOpenFruit,
-                modifier = Modifier.animateItem().reveal(reveal, 0),
-            )
-        }
+        item("shop") { ShopCards(now, stock, wishes, onOpenShop, Modifier.animateItem().reveal(reveal, 0)) }
         if (accounts != null && all.isEmpty()) {
             item("empty") {
                 EmptyState(

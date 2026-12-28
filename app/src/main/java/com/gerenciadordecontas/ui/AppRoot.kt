@@ -35,8 +35,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -47,6 +51,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.gerenciadordecontas.MainActivity
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
@@ -69,9 +74,11 @@ import com.gerenciadordecontas.ui.fruits.ValuesScreen
 import com.gerenciadordecontas.ui.fruits.WishListScreen
 import com.gerenciadordecontas.ui.rolls.RollsScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
+import com.gerenciadordecontas.ui.shop.ShopScreen
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.timer.TimerScreen
 import com.gerenciadordecontas.ui.timer.rememberNoticePermission
+import com.gerenciadordecontas.ui.trade.SuggestionsScreen
 import com.gerenciadordecontas.ui.trade.TradePickerScreen
 import com.gerenciadordecontas.ui.trade.TradeSaver
 import com.gerenciadordecontas.ui.trade.TradeScreen
@@ -96,14 +103,22 @@ data class RollFruitRoute(val rollId: Long)
 @Serializable
 data object TradeRoute
 
-/** Chooses fruits for the user's side of the trade ([mine]) or for the other one. */
+/** Chooses fruits for the user's side of the trade ([mine]) or for the other one, and maybe goes on to [suggest] what to give. */
 @Serializable
-data class TradePickerRoute(val mine: Boolean)
+data class TradePickerRoute(val mine: Boolean, val suggest: Boolean = false)
+
+/** What the accounts could give for what is on the other side of the trade. */
+@Serializable
+data object SuggestionsRoute
 
 @Serializable
 data object FruitsRoute
 
-/** Chooses the fruits to look for in the shop. */
+/** What the shops of the game are selling. */
+@Serializable
+data object ShopRoute
+
+/** Chooses the fruits to look for in the shops. */
 @Serializable
 data object WishListRoute
 
@@ -128,12 +143,14 @@ data object ValuesRoute
 data class FruitPickerRoute(val accountId: Long, val rolled: Boolean)
 
 @Composable
-fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
+fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
     val nav = rememberNavController()
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
     val marks by viewModel.marks.collectAsStateWithLifecycle()
     val rolls by viewModel.rolls.collectAsStateWithLifecycle()
+    val stock by viewModel.stock.collectAsStateWithLifecycle()
     val shopNotices by viewModel.shopNotices.collectAsStateWithLifecycle()
+    val wishes = remember(marks) { marks.wishedInShop() }
     val presents by viewModel.presents.collectAsStateWithLifecycle()
     val now = rememberNow()
     val askToNotify = rememberNoticePermission()
@@ -145,10 +162,11 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
     var trade by rememberSaveable(stateSaver = TradeSaver) { mutableStateOf(Trade()) }
     val available by remember { derivedStateOf { accounts.orEmpty().count { Cooldown.isReady(it.readyAt, now.value) } } }
 
-    LaunchedEffect(timerRequests) {
-        timerRequests.collect {
+    LaunchedEffect(requests) {
+        requests.collect { place ->
             nav.closeScreens()
             nav.openTab(Tab.TIMER)
+            if (place == MainActivity.Place.SHOP) nav.navigate(ShopRoute)
         }
     }
     LaunchedEffect(viewModel) {
@@ -196,24 +214,22 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                             marks = marks,
                             now = now,
                             onOpen = { nav.navigate(AccountRoute(it.id)) },
+                            onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
                             onAdd = { nav.navigate(AccountFormRoute()) },
                             onOpenValues = { nav.navigate(ValuesRoute) },
                             onSettings = { nav.navigate(SettingsRoute) },
                         )
                     }
                     screen<TimerRoute> {
+                        FollowStock(viewModel)
                         TimerScreen(
                             accounts = accounts,
                             rolls = rolls,
                             now = now,
-                            shopNotices = shopNotices,
-                            onChooseShopNotices = {
-                                viewModel.chooseShopNotices(it)
-                                if (it.isNotEmpty()) askToNotify()
-                            },
-                            wishes = remember(marks) { marks.wishedInShop() },
-                            onChooseWishes = { nav.navigate(WishListRoute) },
-                            onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
+                            stock = stock,
+                            wishes = wishes,
+                            expectsShopNotice = shopNotices.values.any { it.isNotEmpty() },
+                            onOpenShop = { nav.navigate(ShopRoute) },
                             presents = presents,
                             onChoosePresents = {
                                 viewModel.choosePresents(it)
@@ -273,16 +289,57 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                             onValues = viewModel::setValues,
                             onOpenValues = { nav.navigate(ValuesRoute) },
                             onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
+                            onSuggest = {
+                                nav.navigate(if (trade.theirs.isEmpty()) TradePickerRoute(mine = false, suggest = true) else SuggestionsRoute)
+                            }.takeIf { accounts.orEmpty().any { it.fruits.isNotEmpty() } },
                         )
                     }
                     screen<TradePickerRoute> { entry ->
+                        val route = entry.toRoute<TradePickerRoute>()
                         TradePickerScreen(
-                            side = if (entry.toRoute<TradePickerRoute>().mine) Trade.Side.MINE else Trade.Side.THEIRS,
+                            side = if (route.mine) Trade.Side.MINE else Trade.Side.THEIRS,
                             trade = trade,
                             marks = marks,
                             owned = remember(accounts) { accounts.orEmpty().fruitIds() },
                             onChange = { trade = it },
-                            onClose = { nav.leave(entry) },
+                            onClose = {
+                                val goOn = route.suggest && trade.theirs.isNotEmpty() && nav.isOn(entry)
+                                nav.leave(entry)
+                                if (goOn) nav.navigate(SuggestionsRoute)
+                            },
+                            action = stringResource(if (route.suggest) R.string.suggestions_see else R.string.ready),
+                        )
+                    }
+                    screen<SuggestionsRoute> { entry ->
+                        SuggestionsScreen(
+                            theirs = trade.theirs,
+                            accounts = accounts.orEmpty(),
+                            marks = marks,
+                            onUse = { suggestion ->
+                                val before = trade
+                                trade = trade.copy(mine = suggestion.items)
+                                nav.leave(entry)
+                                viewModel.say(undo = { trade = before }) { it.getString(R.string.suggestions_used, suggestion.account.name) }
+                            },
+                            onBack = { nav.leave(entry) },
+                        )
+                    }
+                    screen<ShopRoute> { entry ->
+                        FollowStock(viewModel)
+                        ShopScreen(
+                            now = now,
+                            stock = stock,
+                            marks = marks,
+                            notices = shopNotices,
+                            onChooseNotices = { shop, changes ->
+                                viewModel.chooseShopNotices(shop, changes)
+                                if (changes.isNotEmpty()) askToNotify()
+                            },
+                            wishes = wishes,
+                            onChooseWishes = { nav.navigate(WishListRoute) },
+                            onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
+                            onRefresh = viewModel::refreshStock,
+                            onBack = { nav.leave(entry) },
                         )
                     }
                     screen<FruitsRoute> {
@@ -423,6 +480,13 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
     }
 }
 
+/** Reads what the shops are selling for as long as the screen is visible. */
+@Composable
+private fun FollowStock(viewModel: AppViewModel) {
+    val lifecycle = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followStock() } }
+}
+
 private fun List<Account>.fruitIds(): Set<String> = flatMap { it.fruits }.mapTo(mutableSetOf()) { it.fruit.id }
 
 /** The last value that was not null. */
@@ -476,5 +540,7 @@ private fun NavHostController.closeScreens() {
 
 /** Goes back only if [screen] is still on top, so that two quick taps do not close two screens. */
 private fun NavHostController.leave(screen: NavBackStackEntry) {
-    if (currentBackStackEntry?.id == screen.id) popBackStack()
+    if (isOn(screen)) popBackStack()
 }
+
+private fun NavHostController.isOn(screen: NavBackStackEntry): Boolean = currentBackStackEntry?.id == screen.id

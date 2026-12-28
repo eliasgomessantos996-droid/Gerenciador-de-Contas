@@ -3,21 +3,26 @@ package com.gerenciadordecontas.ui
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
+import android.content.Context
+import android.content.Intent
 import android.text.format.DateFormat
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -25,12 +30,15 @@ import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.gerenciadordecontas.App
+import com.gerenciadordecontas.Board
 import com.gerenciadordecontas.MainActivity
+import com.gerenciadordecontas.TestApp
+import com.gerenciadordecontas.alarm.ShopNotices
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.domain.ValueList
 import com.gerenciadordecontas.domain.wishedInShop
+import com.gerenciadordecontas.stockPage
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.util.Date
@@ -55,7 +63,7 @@ class AppFlowTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
-    private val app = ApplicationProvider.getApplicationContext<App>()
+    private val app = ApplicationProvider.getApplicationContext<TestApp>()
     private val alarms = shadowOf(app.getSystemService<AlarmManager>()!!)
 
     @Before
@@ -67,6 +75,8 @@ class AppFlowTest {
     private fun account() = runBlocking { app.repository.accounts.first().single() }
 
     private fun mark(fruit: String) = runBlocking { app.marks.marks.first() }.getValue(fruit)
+
+    private fun waitUntilGone(text: String) = compose.waitUntilDoesNotExist(hasText(text), timeoutMillis = 5_000)
 
     private fun waitFor(text: String) = compose.waitUntilAtLeastOneExists(hasText(text), timeoutMillis = 5_000)
 
@@ -239,21 +249,103 @@ class AppFlowTest {
     @Test
     fun `the shop gives notice only at the chosen times`() {
         tap("Contador de tempo")
-        waitFor("Loja atualiza em")
+        tap("Miragem")
+        waitFor("Ilha da Miragem")
         assertTrue(alarms.scheduledAlarms.isEmpty())
 
-        compose.onNodeWithContentDescription("Avisar quando a loja atualizar").performClick()
+        compose.onNodeWithContentDescription("Avisar quando a loja normal mudar").performClick()
         waitFor("Toque nos horários em que você quer ser avisado")
-        val next = alarms.scheduledAlarms.single().triggerAtMs
-        assertEquals(Shop.nextChange(System.currentTimeMillis()), next)
+        val next = alarms.scheduledAlarms.single().triggerAtMs - ShopNotices.DELAY_MS
+        assertEquals(Shop.NORMAL.nextChange(System.currentTimeMillis()), next)
 
         // Leaving out the next change moves the alarm to the one after it.
         val time = DateFormat.getTimeFormat(app).format(Date(next))
         compose.onNodeWithContentDescription("Avisar às $time").performClick()
-        compose.waitUntil(5_000) { alarms.scheduledAlarms.single().triggerAtMs == next + Shop.CYCLE_MS }
+        compose.waitUntil(5_000) { alarms.scheduledAlarms.single().triggerAtMs == next + Shop.NORMAL.cycleMs + ShopNotices.DELAY_MS }
 
-        compose.onNodeWithContentDescription("Avisar quando a loja atualizar").performClick()
+        compose.onNodeWithContentDescription("Avisar quando a loja normal mudar").performClick()
         compose.waitUntil(5_000) { alarms.scheduledAlarms.isEmpty() }
+    }
+
+    @Test
+    fun `the timer shows what the shops are selling as soon as there is internet`() {
+        tap("Contador de tempo")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Sem conexão").fetchSemanticsNodes().size == 2 }
+        tap("Miragem")
+        waitFor("Não deu para ver o estoque")
+
+        val now = System.currentTimeMillis()
+        app.stockPage = {
+            stockPage(
+                mapOf(
+                    Shop.NORMAL to Board(Shop.NORMAL.lastChange(now), listOf("Blade", "Kitsune"), listOf("Quake")),
+                    Shop.MIRAGE to Board(Shop.MIRAGE.lastChange(now), listOf("Bomb", "Dough")),
+                ),
+            )
+        }
+        tap("Tentar de novo")
+        waitFor("Antes: Quake")
+        waitFor("Visto agora mesmo")
+        compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
+        waitFor("Valor de troca")
+
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        waitFor("Antes: Quake")
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Kitsune, Blade"), timeoutMillis = 5_000)
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Dough, Bomb"), timeoutMillis = 5_000)
+    }
+
+    @Test
+    fun `searching for a fruit tells which accounts have it`() {
+        for (name in listOf("farm_01", "farm_02")) addAccount(name)
+        val ids = runBlocking { app.repository.accounts.first() }.associate { it.name to it.id }
+        runBlocking { app.repository.changeFruit(ids.getValue("farm_02"), "kitsune", 1) }
+
+        compose.onNode(hasText("Buscar conta ou fruta")).performTextInput("kits")
+        waitFor("Mítica  ·  1 guardada")
+        waitUntilGone("farm_01")
+        tap("farm_02")
+        waitFor("Marcar como feito")
+        compose.onNodeWithContentDescription("Voltar").performClick()
+
+        compose.onNode(hasSetTextAction()).performTextReplacement("dough")
+        waitFor("Nenhuma conta tem")
+        tap("Dough")
+        waitFor("Valor de troca")
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        compose.onNode(hasSetTextAction()).performTextReplacement("xyz")
+        waitFor("Nenhuma conta ou fruta com “xyz”")
+        compose.onNodeWithContentDescription("Limpar busca").performClick()
+        waitFor("farm_01")
+    }
+
+    @Test
+    fun `the calculator suggests what to give for a fruit`() {
+        addAccount("farm_01")
+        addAccount("farm_02")
+        val ids = runBlocking { app.repository.accounts.first() }.associate { it.name to it.id }
+        runBlocking {
+            for ((fruit, value) in listOf("kitsune" to 200L, "dough" to 100L, "buddha" to 20L)) app.marks.setValues(fruit, value * 1_000_000, null)
+            app.repository.changeFruit(ids.getValue("farm_01"), "buddha", 1)
+            app.repository.changeFruit(ids.getValue("farm_02"), "dough", 2)
+        }
+        tap("Trocas")
+        tap("Sugerir com minhas frutas")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Kitsune, Mítica"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
+        tap("Ver sugestões")
+
+        waitFor("Troca justa")
+        waitFor("Faltam 180M")
+        compose.onAllNodesWithText("Usar").onFirst().performClick()
+        waitFor("Troca montada com as frutas de farm_02")
+        waitFor("Os dois lados valem a mesma coisa.")
+        compose.onAllNodesWithContentDescription("Dough").assertCountEquals(2)
+        tap("Desfazer")
+        waitFor("Agora coloque o que você dá.")
+        tap("Sugerir com minhas frutas")
+        waitFor("Troca justa") // Without asking for the fruit again.
     }
 
     @Test
@@ -263,16 +355,17 @@ class AppFlowTest {
         compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
         waitFor("Valor de troca")
         compose.onNodeWithContentDescription("Quero essa fruta").performClick()
-        waitFor("Kitsune entrou na lista de desejos. Quer um aviso quando a loja atualizar?")
+        waitFor("Kitsune entrou na lista de desejos. Quer um aviso quando chegar na loja?")
         captureScreenRoboImage("build/screens/72-desejo-aviso.png")
         tap("Quero o aviso")
-        compose.waitUntil(5_000) { alarms.scheduledAlarms.isNotEmpty() }
-        assertEquals(Shop.everyChange, app.shop.chosen.value)
+        compose.waitUntil(5_000) { alarms.scheduledAlarms.size == 2 }
+        assertEquals(Shop.entries.associateWith { it.everyChange }, app.shop.chosen.value)
 
         compose.onNodeWithContentDescription("Voltar").performClick()
         tap("Contador de tempo")
-        waitFor("Loja atualiza em")
-        compose.onNodeWithText("Loja atualiza em").performClick()
+        tap("Miragem")
+        waitFor("Ilha da Miragem")
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Mudar a lista"))
         waitFor("Kitsune")
         tap("Mudar a lista")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Dough, Mítica"), timeoutMillis = 5_000)
@@ -285,8 +378,21 @@ class AppFlowTest {
     }
 
     /** What a tap on a notification or on the widget does while the app is open. */
-    private fun openTimerFromOutside() = compose.activityRule.scenario.onActivity { activity ->
-        InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, MainActivity.openTimer(activity))
+    private fun openFromOutside(intent: (Context) -> Intent) = compose.activityRule.scenario.onActivity { activity ->
+        InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, intent(activity))
+    }
+
+    private fun openTimerFromOutside() = openFromOutside(MainActivity::openTimer)
+
+    @Test
+    fun `the notification of the shop leads to what it is selling`() {
+        addAccount("farm_01")
+        tap("farm_01")
+        waitFor("Marcar como feito")
+        openFromOutside(MainActivity::openShop)
+        waitFor("Ilha da Miragem")
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        waitFor("Disponíveis")
     }
 
     @Test
@@ -295,7 +401,7 @@ class AppFlowTest {
         tap("farm_01")
         waitFor("Marcar como feito")
         openTimerFromOutside()
-        waitFor("Loja atualiza em")
+        waitFor("Miragem")
         tap("Contas")
         waitFor("Minhas contas") // And not the account that was open before.
 
@@ -303,14 +409,14 @@ class AppFlowTest {
         tap("farm_01")
         waitFor("Marcar como feito")
         openTimerFromOutside()
-        waitFor("Loja atualiza em")
+        waitFor("Miragem")
 
         // What was being typed is still there.
         tap("Contas")
         tap("Adicionar conta")
         compose.onNode(hasText("Nome da conta") and hasSetTextAction()).performTextInput("farm_02")
         openTimerFromOutside()
-        waitFor("Loja atualiza em")
+        waitFor("Miragem")
         tap("Contas")
         waitFor("farm_02")
     }

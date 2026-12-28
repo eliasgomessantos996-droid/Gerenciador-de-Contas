@@ -21,7 +21,7 @@ object ShopOdds {
             val share: Double? get() = if (times < MIN_TIMES) null else times.toDouble() / changes
 
             /** On average, how long passes between one time and the next. */
-            val everyMs: Long? get() = share?.let { (Shop.CYCLE_MS / it).toLong() }
+            val everyMs: Long? get() = share?.let { (Shop.NORMAL.cycleMs / it).toLong() }
         }
     }
 

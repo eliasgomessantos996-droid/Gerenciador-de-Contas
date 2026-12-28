@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.gerenciadordecontas.App
+import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.domain.wishedInShop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -26,15 +27,22 @@ class CooldownReceiver : BroadcastReceiver() {
     }
 }
 
-/** The shop has just changed. */
+/** One of the shops has just changed. */
 class ShopReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
-        app.shop.deliver(change = intent.getLongExtra(CHANGE, System.currentTimeMillis()), wishes = app.marks.marks.first().wishedInShop())
+        app.shop.deliver(
+            shop = Shop.entries[intent.getIntExtra(SHOP, 0)],
+            change = intent.getLongExtra(CHANGE, System.currentTimeMillis()),
+            wishes = app.marks.marks.first().wishedInShop(),
+            isSecondTry = intent.getBooleanExtra(SECOND_TRY, false),
+        )
     }
 
     companion object {
+        const val SHOP = "loja"
         const val CHANGE = "troca"
+        const val SECOND_TRY = "segunda"
     }
 }
 

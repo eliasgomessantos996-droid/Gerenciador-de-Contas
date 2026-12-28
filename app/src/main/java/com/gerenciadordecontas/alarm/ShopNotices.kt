@@ -18,77 +18,125 @@ import androidx.core.content.getSystemService
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import com.gerenciadordecontas.R
+import com.gerenciadordecontas.data.StockRepository
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.Shop
+import com.gerenciadordecontas.domain.Stock
+import com.gerenciadordecontas.ui.and
 import com.gerenciadordecontas.ui.components.FruitImages
+import com.gerenciadordecontas.ui.either
 import java.util.Date
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
-/** Tells the user, with the app closed, that the shop has new fruits. Silent until the user chooses when. */
-class ShopNotices(private val context: Context, private val now: () -> Long = System::currentTimeMillis) {
-
+/** Tells the user, with the app closed, what the shops have just put on sale. Silent until the user chooses when. */
+class ShopNotices(
+    private val context: Context,
+    private val stock: StockRepository,
+    private val now: () -> Long = System::currentTimeMillis,
+) {
     private val alarms = context.getSystemService<AlarmManager>()!!
     private val notifications = NotificationManagerCompat.from(context)
     private val saved = context.getSharedPreferences("loja", Context.MODE_PRIVATE)
 
     private val mutableChosen = MutableStateFlow(
-        saved.getStringSet(CHOSEN, null).orEmpty().mapNotNullTo(mutableSetOf()) { it.toIntOrNull() }.toSet(),
+        Shop.entries.associateWith { shop -> saved.getStringSet(shop.key, null).orEmpty().mapNotNull { it.toIntOrNull() }.toSet() },
     )
 
-    /** The changes to give notice of, by their [Shop.position]. */
-    val chosen: StateFlow<Set<Int>> = mutableChosen.asStateFlow()
+    /** The changes of each shop to give notice of, by their [Shop.position]. */
+    val chosen: StateFlow<Map<Shop, Set<Int>>> = mutableChosen.asStateFlow()
 
-    fun choose(changes: Set<Int>) {
-        mutableChosen.value = changes
-        saved.edit { putStringSet(CHOSEN, changes.mapTo(mutableSetOf()) { it.toString() }) }
-        schedule()
+    fun choose(shop: Shop, changes: Set<Int>) {
+        mutableChosen.update { it + (shop to changes) }
+        saved.edit { putStringSet(shop.key, changes.mapTo(mutableSetOf()) { it.toString() }) }
+        schedule(shop, after = now())
     }
 
-    /** (Re)sets the alarm. There is only one, always for the next chosen change. */
-    fun schedule(after: Long = now()) {
-        val next = Shop.nextChange(after, chosen.value)
-        if (next == null) alarms.cancel(alarm(0)) else alarms.wakeAt(next, alarm(next))
+    /** (Re)sets the alarms. Each shop has only one, always for the next chosen change. */
+    fun schedule() = Shop.entries.forEach { schedule(it, after = now()) }
+
+    private fun schedule(shop: Shop, after: Long) {
+        val next = shop.nextChange(after, chosen.value.getValue(shop))
+        if (next == null) alarms.cancel(alarm(shop, change = 0)) else alarms.wakeAt(next + DELAY_MS, alarm(shop, next))
     }
 
-    /** The alarm of [change] went off. The [wishes] are the fruits to remind the user of, the rarest first. */
-    fun deliver(change: Long, wishes: List<Fruit> = emptyList()) {
-        if (Shop.position(change) in chosen.value) show(change, wishes)
-        schedule(after = maxOf(change, now()))
+    /**
+     * The alarm of a [change] went off. With [wishes], the fruits the user is looking for, the notice only comes if one
+     * of them is there. When there is no way to know what the shop has, it still says that it has changed.
+     */
+    suspend fun deliver(shop: Shop, change: Long, wishes: List<Fruit> = emptyList(), isSecondTry: Boolean = false) {
+        if (shop.position(change) in chosen.value.getValue(shop)) {
+            val onSale = stock.refresh()?.current(shop, maxOf(change, now()))
+            if (onSale == null && !isSecondTry) {
+                // The site may not have noticed the change yet, or the phone was still connecting after a sleep.
+                alarms.wakeAt(now() + RETRY_MS, alarm(shop, change, isSecondTry = true))
+                return
+            }
+            show(shop, change, onSale, wishes)
+        }
+        schedule(shop, after = maxOf(change, now()))
     }
 
     @SuppressLint("MissingPermission") // areNotificationsEnabled() covers the permission.
-    private fun show(change: Long, wishes: List<Fruit>) {
-        val next = change + Shop.CYCLE_MS
+    private fun show(shop: Shop, change: Long, onSale: Stock?, wishes: List<Fruit>) {
+        val next = change + shop.cycleMs
         val validFor = next - now()
         if (validFor <= 0 || !notifications.areNotificationsEnabled()) return
-        val nextTime = context.getString(R.string.shop_notice_text, DateFormat.getTimeFormat(context).format(Date(next)))
+        val nextTime = DateFormat.getTimeFormat(context).format(Date(next))
+        val (title, text, fruits) = when {
+            onSale == null -> unknown(shop, nextTime, wishes)
+            wishes.isEmpty() -> everything(shop, nextTime, onSale)
+            else -> wished(shop, nextTime, wishes.filter { it in onSale.fruits }) ?: return
+        }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_shop)
-            .setColor(ContextCompat.getColor(context, R.color.notification_shop))
-            .setContentTitle(context.getString(R.string.shop_notice_title))
-            .setContentText(nextTime)
-            .apply {
-                if (wishes.isEmpty()) return@apply
-                val question = context.getString(R.string.shop_notice_wishes, either(wishes.map { it.name }))
-                setContentText(question)
-                setStyle(NotificationCompat.BigTextStyle().bigText("$question\n$nextTime"))
-                setLargeIcon(picture(wishes))
-            }
+            .setSmallIcon(if (shop == Shop.NORMAL) R.drawable.ic_shop else R.drawable.ic_mirage)
+            .setColor(ContextCompat.getColor(context, if (shop == Shop.NORMAL) R.color.notification_shop else R.color.notification_mirage))
+            .setContentTitle(title)
+            .setContentText(text.substringBefore('\n'))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .apply { if (fruits.isNotEmpty()) setLargeIcon(picture(fruits)) }
             .setWhen(change)
             .setShowWhen(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setContentIntent(openTimer(context))
+            .setContentIntent(openShop(context))
             .setAutoCancel(true)
             .setTimeoutAfter(validFor) // By then the shop has changed again.
             .build()
-        notifications.notify(TAG, 0, notification)
+        notifications.notify(TAG, shop.ordinal, notification)
     }
 
-    /** "Kitsune, Dough ou Portal". */
-    private fun either(names: List<String>): String =
-        if (names.size == 1) names.single() else context.getString(R.string.either, names.dropLast(1).joinToString(), names.last())
+    private data class Content(val title: String, val text: String, val fruits: List<Fruit>)
+
+    private fun everything(shop: Shop, nextTime: String, onSale: Stock) = Content(
+        title = context.getString(if (shop == Shop.NORMAL) R.string.shop_notice_title else R.string.mirage_notice_title),
+        text = context.resources.and(onSale.fruits.map { it.name } + onSale.unknown) + ".\n" + context.getString(R.string.shop_notice_next, nextTime),
+        fruits = onSale.fruits,
+    )
+
+    /** Null when there is nothing to tell. */
+    private fun wished(shop: Shop, nextTime: String, fruits: List<Fruit>): Content? {
+        if (fruits.isEmpty()) return null
+        return Content(
+            title = context.resources.getQuantityString(
+                if (shop == Shop.NORMAL) R.plurals.shop_notice_wished else R.plurals.mirage_notice_wished,
+                fruits.size,
+                context.resources.and(fruits.map { it.name }),
+            ),
+            text = context.resources.getQuantityString(R.plurals.shop_notice_until, fruits.size, nextTime),
+            fruits = fruits,
+        )
+    }
+
+    private fun unknown(shop: Shop, nextTime: String, wishes: List<Fruit>): Content {
+        val look = context.getString(R.string.shop_notice_text, nextTime)
+        return Content(
+            title = context.getString(if (shop == Shop.NORMAL) R.string.shop_notice_title else R.string.mirage_notice_title),
+            text = if (wishes.isEmpty()) look else context.getString(R.string.shop_notice_wishes, context.resources.either(wishes.map { it.name })) + "\n" + look,
+            fruits = wishes,
+        )
+    }
 
     /** Up to four [fruits] together, to be recognised at a glance. */
     private fun picture(fruits: List<Fruit>): Bitmap {
@@ -107,21 +155,31 @@ class ShopNotices(private val context: Context, private val now: () -> Long = Sy
         }
     }
 
-    private fun alarm(change: Long): PendingIntent = PendingIntent.getBroadcast(
+    private fun alarm(shop: Shop, change: Long, isSecondTry: Boolean = false): PendingIntent = PendingIntent.getBroadcast(
         context,
-        0,
-        Intent(context, ShopReceiver::class.java).putExtra(ShopReceiver.CHANGE, change),
+        shop.ordinal,
+        Intent(context, ShopReceiver::class.java)
+            .putExtra(ShopReceiver.SHOP, shop.ordinal)
+            .putExtra(ShopReceiver.CHANGE, change)
+            .putExtra(ShopReceiver.SECOND_TRY, isSecondTry),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
     companion object {
         const val CHANNEL_ID = "loja"
 
-        /** Keeps it apart from the notifications of the accounts, which are numbered. */
+        /** Keeps them apart from the notifications of the accounts, which are numbered. */
         private const val TAG = "loja"
-        private const val CHOSEN = "avisos"
+
+        /** The site needs a moment to notice that the shop has changed. */
+        const val DELAY_MS = 45_000L
+
+        const val RETRY_MS = 2 * 60_000L
 
         /** Side of the picture of the notification, in pixels. */
         private const val PICTURE = 256
+
+        /** Where the choice is saved. The normal shop came first and keeps the name it had. */
+        private val Shop.key: String get() = if (this == Shop.NORMAL) "avisos" else "avisos_miragem"
     }
 }

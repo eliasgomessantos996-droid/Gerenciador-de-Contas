@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -78,6 +80,7 @@ import com.gerenciadordecontas.ui.components.ScreenTitle
 import com.gerenciadordecontas.ui.components.SectionTitle
 import com.gerenciadordecontas.ui.components.SoftButton
 import com.gerenciadordecontas.ui.components.StatusLine
+import com.gerenciadordecontas.ui.components.Strip
 import com.gerenciadordecontas.ui.components.Totals
 import com.gerenciadordecontas.ui.components.pressScale
 import com.gerenciadordecontas.ui.components.rememberReveal
@@ -116,6 +119,8 @@ fun TradeScreen(
     onValues: (Fruit, Long?, Long?) -> Unit,
     onOpenValues: () -> Unit,
     onOpenFruit: (Fruit) -> Unit,
+    /** Null when there is no fruit in any account to make a suggestion with. */
+    onSuggest: (() -> Unit)?,
 ) {
     val result = remember(trade, marks) { TradeResult(trade, marks) }
     var open by remember { mutableStateOf<Pair<Trade.Side, Int>?>(null) }
@@ -136,6 +141,14 @@ fun TradeScreen(
         modifier = modifier,
     )
 
+    fun LazyListScope.suggest() {
+        // Without the value of what the user wants there is nothing to reach.
+        if (onSuggest == null || result.theirs.missing.isNotEmpty()) return
+        item("suggest") {
+            Strip(R.drawable.ic_lightbulb, stringResource(R.string.suggest), Palette.Gold, onSuggest, Modifier.animateItem().reveal(reveal, 1)) {}
+        }
+    }
+
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = screenPadding(bottom = DockHeight + 24.dp),
@@ -155,6 +168,8 @@ fun TradeScreen(
         item("answer") {
             Answer(trade, result, onTypeValues = { typing = result.missing.first().fruit }, Modifier.padding(bottom = 8.dp).reveal(reveal, 1))
         }
+        // While the user has nothing to give yet, that is the next step. Afterwards it only stays at hand.
+        if (trade.mine.isEmpty()) suggest()
         if (oneBelowTheOther) {
             for (side in Trade.Side.entries) item(side) { SideOf(side, Modifier.reveal(reveal, 2)) }
         } else {
@@ -165,6 +180,7 @@ fun TradeScreen(
             }
         }
         result.gameRule?.let { rule -> item("rule") { GameRuleCard(rule, Modifier.animateItem()) } }
+        if (trade.mine.isNotEmpty()) suggest()
         item("source") {
             Text(
                 stringResource(R.string.trade_source, listSourceText(now.value)),
@@ -413,12 +429,13 @@ private fun FilledSlot(item: TradeItem, value: Long?) {
             color = if (value == null) Palette.Ember else Palette.Gold,
             maxLines = 1,
             softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = MaterialTheme.typography.labelSmall.fontSize, stepSize = 0.5.sp),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 3.dp)
+                .padding(start = 2.dp, end = 2.dp, bottom = 3.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .background(Palette.Abyss.copy(alpha = 0.78f))
-                .padding(horizontal = 5.dp, vertical = 1.dp),
+                .padding(horizontal = 4.dp, vertical = 1.dp),
         )
     }
 }

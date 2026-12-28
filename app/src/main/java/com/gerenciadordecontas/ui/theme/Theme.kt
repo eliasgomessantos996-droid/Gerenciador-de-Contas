@@ -46,7 +46,7 @@ object Palette {
     /** The fruit shop, and the user's side of a trade. */
     val Tide = Color(0xFF62C8FF)
 
-    /** The other side of a trade. */
+    /** The shop of Mirage Island, and the other side of a trade. */
     val Orchid = Color(0xFFC79BFF)
 
     /** The Christmas presents. */

@@ -28,8 +28,13 @@
     <string name="add_account">Adicionar conta</string>
     <string name="accounts_empty_title">Nenhuma conta por aqui</string>
     <string name="accounts_empty_text">Cadastre suas contas secundárias para guardar nome, senha e frutas de cada uma num lugar só.</string>
-    <string name="accounts_search">Buscar conta</string>
-    <string name="accounts_not_found">Nenhuma conta com “%s”</string>
+    <string name="search_all">Buscar conta ou fruta</string>
+    <string name="search_nothing">Nenhuma conta ou fruta com “%s”</string>
+    <plurals name="search_stored">
+        <item quantity="one">%d guardada</item>
+        <item quantity="other">%d guardadas</item>
+    </plurals>
+    <string name="search_nobody">Nenhuma conta tem</string>
     <string name="settings">Ajustes</string>
 
     <!-- Status -->
@@ -71,6 +76,39 @@
     <string name="start_counting">Contar a partir daqui</string>
     <string name="released">%s está liberada</string>
     <string name="time_adjusted">Tempo de %s ajustado</string>
+
+    <!-- Going to spin -->
+    <string name="spin_go">Ir fazer</string>
+    <string name="spin_going">Rodando agora</string>
+    <string name="spin_started">Vá girar em %s. Depois, puxe as notificações e toque em Marcar feito.</string>
+    <string name="spin_stopped">Tudo bem, %s continua disponível</string>
+    <string name="spin_needs_notices">O “Ir fazer” funciona pelas notificações. Ative para usar.</string>
+    <string name="spin_channel_name">Rodando agora</string>
+    <string name="spin_channel_description">Fica na barra enquanto você está no jogo, para marcar o giro sem abrir o app.</string>
+    <string name="spin_notice_title">Rodando em %s</string>
+    <string name="spin_notice_text">Girou? Toque aqui para marcar feito.</string>
+    <string name="spin_notice_details">Girou? Toque em Marcar feito. As 2 horas começam na hora, e você escolhe qual fruta saiu.</string>
+    <string name="spin_done">Marcar feito</string>
+    <string name="spin_not_yet">Ainda não girei</string>
+    <string name="spin_answered_kept">%1$s guardada em %2$s</string>
+    <string name="spin_answered_thrown_away">%1$s jogada fora</string>
+    <string name="spin_answered_text">As 2 horas já estão contando.</string>
+    <string name="spin_correct">Corrigir</string>
+    <string name="spin_leave_blank">Fechar sem anotar a fruta</string>
+    <string name="window_title">Janelinha por cima do jogo</string>
+    <string name="window_ask">Quando você tocar em Marcar feito, uma janelinha pode abrir no meio do jogo e perguntar qual fruta saiu.</string>
+    <string name="window_step_1">Toque em Permitir e procure o Gerenciador de Contas na lista.</string>
+    <string name="window_step_1_direct">Toque em Permitir. A tela certa dos ajustes vai abrir.</string>
+    <string name="window_step_2">Ative a opção e volte para cá.</string>
+    <string name="window_restricted_title">Apareceu “Configuração restrita”?</string>
+    <string name="window_restricted_text">O Android faz isso com apps instalados por arquivo. Abra as informações do app, toque nos três pontinhos, em “Permitir configurações restritas”, e ative de novo.</string>
+    <string name="window_restricted_open">Abrir informações do app</string>
+    <string name="window_allow">Permitir</string>
+    <string name="window_not_now">Agora não</string>
+    <string name="window_without">Sem isso o Ir fazer também funciona: a pergunta abre na frente do jogo, em vez de flutuar sobre ele.</string>
+    <string name="window_allowed">Pronto! A pergunta vai abrir por cima do jogo.</string>
+    <string name="window_on">Ligada: a pergunta da fruta abre sobre o jogo</string>
+    <string name="window_off">Desligada: toque para ativar</string>
 
     <!-- Rolls -->
     <string name="today">Hoje</string>
@@ -118,18 +156,58 @@
     </plurals>
 
     <!-- Shop -->
-    <string name="shop_changes_in">Loja atualiza em</string>
-    <string name="shop_notice">Avisar quando a loja atualizar</string>
+    <string name="shop_title">Loja de frutas</string>
+    <string name="shop_normal">Loja</string>
+    <string name="shop_mirage">Miragem</string>
+    <string name="shop_normal_section">Loja normal</string>
+    <string name="shop_mirage_section">Ilha da Miragem</string>
+    <string name="shop_changes_in">Muda em</string>
+    <string name="shop_normal_notice">Avisar quando a loja normal mudar</string>
+    <string name="shop_mirage_notice">Avisar quando a loja da Miragem mudar</string>
     <string name="shop_notice_at">Avisar às %s</string>
     <string name="shop_times">Toque nos horários em que você quer ser avisado</string>
     <string name="on">Ligado</string>
     <string name="off">Desligado</string>
+    <plurals name="shop_has_wished">
+        <item quantity="one">%s está à venda!</item>
+        <item quantity="other">%s estão à venda!</item>
+    </plurals>
+    <string name="shop_unknown">Também tem %s, que esta versão do app ainda não conhece.</string>
+    <string name="shop_before">Antes: %s</string>
+    <string name="shop_reading">Vendo o que tem…</string>
+    <string name="shop_offline">Sem conexão</string>
+    <string name="shop_unavailable">Estoque indisponível</string>
+    <string name="shop_waiting">Esperando o estoque novo aparecer no site…</string>
+    <string name="shop_offline_title">Não deu para ver o estoque</string>
+    <string name="shop_offline_text">Você está sem internet ou o site do Vulcan está fora do ar. A contagem continua certa, e o app tenta de novo sozinho.</string>
+    <string name="shop_unavailable_title">O site do Vulcan mudou</string>
+    <string name="shop_unavailable_text">O app não conseguiu ler o estoque. Por enquanto fica só a contagem, que continua certa.</string>
+    <string name="shop_retry">Tentar de novo</string>
+    <string name="shop_refresh">Atualizar o estoque</string>
+    <string name="shop_read">Visto %s</string>
+    <string name="shop_mirage_text">Só dá para comprar quando a Ilha da Miragem aparece no seu servidor.</string>
+    <string name="shop_credit">O estoque vem do site do Vulcan (vulcanvalues.com), um bot feito por fãs. É a única coisa que o app busca na internet.</string>
     <string name="shop_channel_name">Loja de frutas</string>
-    <string name="shop_channel_description">Avisa quando as frutas da loja mudam, nos horários que você escolheu.</string>
+    <string name="shop_channel_description">Avisa o que chegou nas lojas de frutas, nos horários que você escolheu.</string>
     <string name="shop_notice_title">A loja atualizou</string>
+    <string name="mirage_notice_title">A loja da Miragem atualizou</string>
+    <string name="shop_notice_next">A próxima troca é às %s.</string>
+    <plurals name="shop_notice_wished">
+        <item quantity="one">%s está na loja!</item>
+        <item quantity="other">%s estão na loja!</item>
+    </plurals>
+    <plurals name="mirage_notice_wished">
+        <item quantity="one">%s está na Miragem!</item>
+        <item quantity="other">%s estão na Miragem!</item>
+    </plurals>
+    <plurals name="shop_notice_until">
+        <item quantity="one">Fica à venda até as %s.</item>
+        <item quantity="other">Ficam à venda até as %s.</item>
+    </plurals>
     <string name="shop_notice_text">Dá uma olhada no jogo. A próxima troca é às %s.</string>
     <string name="shop_notice_wishes">Tem %s?</string>
     <string name="either">%1$s ou %2$s</string>
+    <string name="and">%1$s e %2$s</string>
 
     <!-- Christmas presents -->
     <string name="present_next">Presente cai em</string>
@@ -228,12 +306,13 @@
     <string name="wish">Quero essa fruta</string>
     <string name="wished">Na lista de desejos</string>
     <string name="wishes">Lista de desejos</string>
-    <string name="wishes_subtitle">O aviso da loja vai lembrar delas</string>
-    <string name="wishes_empty">Escolha as frutas que você procura, e o aviso da loja lembra delas.</string>
+    <string name="wishes_subtitle">O aviso vem quando uma chegar na loja</string>
+    <string name="wishes_empty">Escolha as frutas que você procura, e o aviso só vem quando uma delas chegar na loja.</string>
+    <string name="wishes_text">Com o sino ligado, o aviso só vem quando uma destas chegar na loja.</string>
     <string name="wishes_choose">Escolher frutas</string>
     <string name="wishes_change">Mudar a lista</string>
-    <string name="wish_reminder">O aviso da loja vai lembrar de %s</string>
-    <string name="wish_reminder_off">%s entrou na lista de desejos. Quer um aviso quando a loja atualizar?</string>
+    <string name="wish_reminder">Você vai ser avisado quando %s chegar na loja</string>
+    <string name="wish_reminder_off">%s entrou na lista de desejos. Quer um aviso quando chegar na loja?</string>
     <string name="wish_turn_on">Quero o aviso</string>
     <string name="trade_value">Valor de troca</string>
     <string name="trade_value_permanent">Permanente: %s</string>
@@ -273,7 +352,7 @@
         <item quantity="one">%d digitado por você</item>
         <item quantity="other">%d digitados por você</item>
     </plurals>
-    <string name="values_help">Os valores já vêm no app, que não usa internet. Se algum mudou, toque na fruta e digite o novo.</string>
+    <string name="values_help">Os valores vêm junto com o app e não mudam sozinhos. Se algum mudou, toque na fruta e digite o novo.</string>
     <plurals name="values_help_old">
         <item quantity="one">Esta lista já tem %d dia. Se algum valor mudou, toque na fruta e digite o novo.</item>
         <item quantity="other">Esta lista já tem %d dias. Se algum valor mudou, toque na fruta e digite o novo.</item>
@@ -345,6 +424,20 @@
     <string name="trade_type_values">Digitar valores</string>
     <string name="trade_source">Valores: %s</string>
     <string name="trade_add_to">Colocar fruta: %s</string>
+    <string name="suggest">Sugerir com minhas frutas</string>
+    <string name="suggestions_see">Ver sugestões</string>
+    <string name="suggestions_title">Sugestões</string>
+    <string name="suggestions_wanted">Para receber</string>
+    <string name="suggestions_note">Cada troca sai de uma conta só, com até 4 frutas.</string>
+    <string name="suggestions_fair">Troca justa</string>
+    <string name="suggestions_over">Passa %s do valor</string>
+    <string name="suggestions_short">Faltam %s</string>
+    <string name="suggestions_refused">O jogo deve recusar</string>
+    <string name="suggestions_refused_text">A diferença de preço na loja passa de 40%.</string>
+    <string name="suggestions_use">Usar</string>
+    <string name="suggestions_used">Troca montada com as frutas de %s</string>
+    <string name="suggestions_none">Nada para dar em troca</string>
+    <string name="suggestions_none_text">Nenhuma conta tem outra fruta guardada que tenha valor de troca.</string>
     <string name="trade_count">%1$d de %2$d frutas</string>
     <string name="trade_remove">Tirar da troca</string>
     <string name="trade_remove_one">Tirar %s da troca</string>
@@ -435,6 +528,6 @@
     <string name="backup_nothing_new">Todas as contas da cópia já estavam aqui</string>
     <string name="section_about">Sobre</string>
     <string name="version">Versão %s</string>
-    <string name="about_offline">Funciona sem internet. O app nem tem permissão para se conectar, então nada sai deste celular.</string>
-    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki.\n\nOs preços, os ataques (traduzidos e resumidos) e o histórico da loja são da wiki em inglês (blox-fruits.fandom.com). Os valores de troca são da lista “Тир-Лист” da wiki em russo (blox-fruits.fandom.com/ru), feita por Mirozvorec1 e OswinDeira e adaptada para o app. Esses dados são de dezembro de 2026 e estão sob a licença CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0).</string>
+    <string name="about_offline">Suas contas e senhas ficam só neste celular. O app usa a internet para uma coisa só: ver o estoque da loja no site do Vulcan (vulcanvalues.com). O resto funciona sem internet.</string>
+    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki.\n\nOs preços, os ataques (traduzidos e resumidos) e o histórico da loja são da wiki em inglês (blox-fruits.fandom.com). Os valores de troca são da lista “Тир-Лист” da wiki em russo (blox-fruits.fandom.com/ru), feita por Mirozvorec1 e OswinDeira e adaptada para o app. Esses dados são de dezembro de 2026 e estão sob a licença CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0).\n\nO estoque da loja em tempo real é do Vulcan (vulcanvalues.com).</string>
 </resources>

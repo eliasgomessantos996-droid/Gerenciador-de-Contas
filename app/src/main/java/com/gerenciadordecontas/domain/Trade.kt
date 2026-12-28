@@ -113,10 +113,9 @@ class TradeResult(trade: Trade, marks: Map<String, FruitMark>) {
         mine.unpriced.isNotEmpty() || theirs.unpriced.isNotEmpty() -> GameRule.Unknown((mine.unpriced + theirs.unpriced).distinct())
         else -> {
             val most = maxOf(mine.beli, theirs.beli)
-            val least = minOf(mine.beli, theirs.beli)
             GameRule.Gap(
-                share = (most - least).toDouble() / most,
-                lacking = ((most * (100 - MAX_GAP_PERCENT) + 99) / 100 - least).coerceAtLeast(0),
+                share = abs(mine.beli - theirs.beli).toDouble() / most,
+                lacking = lackingBeli(mine.beli, theirs.beli),
                 side = if (mine.beli < theirs.beli) Trade.Side.MINE else Trade.Side.THEIRS,
             )
         }
@@ -146,5 +145,9 @@ class TradeResult(trade: Trade, marks: Map<String, FruitMark>) {
 
         /** The largest difference in price that the game accepts. */
         const val MAX_GAP_PERCENT = 40
+
+        /** What is missing on the cheaper side for the game to accept a trade between these prices; 0 when it already does. */
+        fun lackingBeli(mine: Long, theirs: Long): Long =
+            ((maxOf(mine, theirs) * (100 - MAX_GAP_PERCENT) + 99) / 100 - minOf(mine, theirs)).coerceAtLeast(0)
     }
 }

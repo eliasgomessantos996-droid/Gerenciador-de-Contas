@@ -130,21 +130,27 @@ fun FruitImage(fruit: Fruit, modifier: Modifier = Modifier, alpha: Float = 1f) {
     if (bitmap == null) Spacer(modifier) else Image(bitmap, contentDescription = null, modifier, alpha = alpha)
 }
 
+/** A small picture on the colour of the rarity. One the user is looking for gets a frame. */
+@Composable
+fun FruitBlock(fruit: Fruit, size: Dp, modifier: Modifier = Modifier, wished: Boolean = false) {
+    val shape = RoundedCornerShape(10.dp)
+    Box(
+        modifier
+            .size(size)
+            .clip(shape)
+            .background(lerp(Palette.Hull, if (wished) Palette.Heart else fruit.rarity.color, 0.2f))
+            .then(if (wished) Modifier.border(1.5.dp, Palette.Heart, shape) else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        FruitImage(fruit, Modifier.fillMaxSize().padding(3.dp))
+    }
+}
+
 /** The first [fruits] in a row, with the number of the ones that did not fit. */
 @Composable
 fun FruitRow(fruits: List<Fruit>, modifier: Modifier = Modifier, max: Int = 5, size: Dp = 34.dp) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        fruits.take(max).forEach { fruit ->
-            Box(
-                Modifier
-                    .size(size)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(lerp(Palette.Hull, fruit.rarity.color, 0.2f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                FruitImage(fruit, Modifier.fillMaxSize().padding(3.dp))
-            }
-        }
+        fruits.take(max).forEach { FruitBlock(it, size) }
         if (fruits.size > max) {
             Text("+${fruits.size - max}", style = MaterialTheme.typography.labelMedium, color = Palette.Mist, maxLines = 1, softWrap = false)
         }

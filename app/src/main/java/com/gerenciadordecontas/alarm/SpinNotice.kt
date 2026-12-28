@@ -68,6 +68,7 @@ class SpinNotice(private val context: Context) {
             .setOngoing(true)
             .setSilent(silent)
             .setShowWhen(false)
+            .setGroup(TAG) // Or Android would fold it together with the ones of the accounts, where its buttons do not show.
             // The buttons are hidden while the notification is folded, so a tap on it does the same as the first one.
             .setContentIntent(done)
             .addAction(R.drawable.ic_check, context.getString(R.string.spin_done), done)

@@ -27,7 +27,8 @@ data class BackupAccount(
  * Turns the accounts into a file that only opens with the password chosen by the user.
  *
  * The passwords in the database are tied to this phone, so the backup is the only way to take the accounts to
- * another one. It is encrypted with AES-GCM and a key derived from the password with PBKDF2.
+ * another one. It is encrypted with AES-GCM and a key derived from the password with PBKDF2, with the number of
+ * iterations that OWASP recommends for each hash.
  */
 object BackupFile {
 
@@ -49,10 +50,13 @@ object BackupFile {
     private data class Content(val accounts: List<BackupAccount>)
 
     private const val APP = "gerenciador-de-contas"
-    private const val VERSION = 1
-    private const val ITERATIONS = 600_000
+    private const val VERSION = 2
+    private const val ITERATIONS = 220_000
     private const val MAX_ITERATIONS = 5_000_000
     private const val TAG_BITS = 128
+
+    /** By version of the file. The first one needed 600,000 iterations, which take three times as long on Android. */
+    private val keyAlgorithms = mapOf(1 to "PBKDF2WithHmacSHA256", 2 to "PBKDF2WithHmacSHA512")
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -64,7 +68,7 @@ object BackupFile {
         val salt = randomBytes(16)
         val iv = randomBytes(12)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
-            init(Cipher.ENCRYPT_MODE, key(password, salt, ITERATIONS), GCMParameterSpec(TAG_BITS, iv))
+            init(Cipher.ENCRYPT_MODE, key(password, salt, ITERATIONS, VERSION), GCMParameterSpec(TAG_BITS, iv))
         }
         val data = cipher.doFinal(json.encodeToString(Content(accounts)).toByteArray())
         val envelope = Envelope(
@@ -82,11 +86,11 @@ object BackupFile {
     fun read(file: ByteArray, password: String): List<BackupAccount> {
         try {
             val envelope = json.decodeFromString<Envelope>(String(file))
-            if (envelope.app != APP || envelope.version > VERSION || envelope.iterations !in 1..MAX_ITERATIONS) {
+            if (envelope.app != APP || envelope.version !in keyAlgorithms || envelope.iterations !in 1..MAX_ITERATIONS) {
                 throw NotABackup()
             }
             val decoder = Base64.getDecoder()
-            val key = key(password, decoder.decode(envelope.salt), envelope.iterations)
+            val key = key(password, decoder.decode(envelope.salt), envelope.iterations, envelope.version)
             val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
                 init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, decoder.decode(envelope.iv)))
             }
@@ -100,9 +104,9 @@ object BackupFile {
         }
     }
 
-    private fun key(password: String, salt: ByteArray, iterations: Int): SecretKeySpec {
+    private fun key(password: String, salt: ByteArray, iterations: Int, version: Int): SecretKeySpec {
         val spec = PBEKeySpec(password.toCharArray(), salt, iterations, 256)
-        return SecretKeySpec(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded, "AES")
+        return SecretKeySpec(SecretKeyFactory.getInstance(keyAlgorithms.getValue(version)).generateSecret(spec).encoded, "AES")
     }
 
     private fun randomBytes(size: Int) = ByteArray(size).also(SecureRandom()::nextBytes)

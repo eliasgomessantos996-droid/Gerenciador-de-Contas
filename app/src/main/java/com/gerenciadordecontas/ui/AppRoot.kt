@@ -223,6 +223,8 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
             }
         }
 
+        SystemBarShades()
+
         SnackbarHost(
             snackbar,
             Modifier

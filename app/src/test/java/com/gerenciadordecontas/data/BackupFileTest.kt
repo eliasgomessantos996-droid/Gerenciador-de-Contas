@@ -37,9 +37,19 @@ class BackupFileTest {
         }
     }
 
+    /** Made on a phone with version 1.0.0, which used another hash. */
+    @Test
+    fun `a copy made by the first version of the app still opens`() {
+        val file = javaClass.getResource("/copia-da-versao-1.0.0.json")!!.readBytes()
+        val account = BackupFile.read(file, "copia123").single()
+        assertEquals("farm_01", account.name)
+        assertEquals("s3nh4Il1v", account.password)
+        assertEquals(mapOf("rocket" to 1), account.fruits)
+    }
+
     @Test
     fun `a file from a newer version of the app is refused`() {
-        val newer = String(BackupFile.write(accounts, "abacaxi")).replace("\"version\":1", "\"version\":2")
+        val newer = String(BackupFile.write(accounts, "abacaxi")).replace("\"version\":2", "\"version\":3")
         assertThrows(BackupFile.NotABackup::class.java) { BackupFile.read(newer.toByteArray(), "abacaxi") }
     }
 

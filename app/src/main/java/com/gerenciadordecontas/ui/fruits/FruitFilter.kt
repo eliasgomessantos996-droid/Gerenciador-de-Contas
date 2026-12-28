@@ -1,0 +1,74 @@
+package com.gerenciadordecontas.ui.fruits
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.gerenciadordecontas.R
+import com.gerenciadordecontas.domain.Fruit
+import com.gerenciadordecontas.domain.FruitCatalog
+import com.gerenciadordecontas.domain.Rarity
+import com.gerenciadordecontas.ui.components.FilterBlock
+import com.gerenciadordecontas.ui.components.label
+import com.gerenciadordecontas.ui.theme.Palette
+import com.gerenciadordecontas.ui.theme.color
+
+/** What the grid shows. An enum so that it survives a rotation without any extra work. */
+enum class FruitFilter(val rarity: Rarity? = null) {
+    ALL,
+    OWNED,
+    MYTHICAL(Rarity.MYTHICAL),
+    LEGENDARY(Rarity.LEGENDARY),
+    RARE(Rarity.RARE),
+    UNCOMMON(Rarity.UNCOMMON),
+    COMMON(Rarity.COMMON),
+}
+
+/** The fruits to show, grouped by rarity. A search looks at everything, whatever the filter. */
+fun fruitGroups(
+    filter: FruitFilter,
+    query: String,
+    order: Comparator<Fruit>,
+    isOwned: (Fruit) -> Boolean,
+): Map<Rarity, List<Fruit>> = FruitCatalog.all
+    .filter { fruit ->
+        when {
+            query.isNotBlank() -> fruit.matches(query)
+            filter == FruitFilter.OWNED -> isOwned(fruit)
+            else -> filter.rarity == null || fruit.rarity == filter.rarity
+        }
+    }
+    .sortedWith(order)
+    .groupBy { it.rarity }
+
+@Composable
+fun FruitFilters(selected: FruitFilter, onSelect: (FruitFilter) -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .horizontalScroll(rememberScrollState())
+            .selectableGroup()
+            .padding(PaddingValues(horizontal = 16.dp)),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FruitFilter.entries.forEach { filter ->
+            val text = when (filter) {
+                FruitFilter.ALL -> R.string.filter_all
+                FruitFilter.OWNED -> R.string.filter_owned
+                else -> filter.rarity!!.label
+            }
+            FilterBlock(
+                stringResource(text),
+                selected = filter == selected,
+                onClick = { onSelect(filter) },
+                color = filter.rarity?.color ?: Palette.Foam,
+            )
+        }
+    }
+}

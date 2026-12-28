@@ -1,0 +1,130 @@
+package com.gerenciadordecontas.ui
+
+import android.Manifest
+import android.app.AlarmManager
+import android.app.Application
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.core.content.getSystemService
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.gerenciadordecontas.App
+import com.gerenciadordecontas.MainActivity
+import com.gerenciadordecontas.domain.Cooldown
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAlarmManager
+
+/** Uses the whole app the way the user does, from the first launch. */
+@OptIn(ExperimentalTestApi::class, ExperimentalRoborazziApi::class)
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "pt-rBR-w360dp-h780dp-xhdpi")
+class AppFlowTest {
+
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    private val app = ApplicationProvider.getApplicationContext<App>()
+    private val alarms = shadowOf(app.getSystemService<AlarmManager>()!!)
+
+    @Before
+    fun allow() {
+        shadowOf(app as Application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+    }
+
+    private fun account() = runBlocking { app.repository.accounts.first().single() }
+
+    private fun waitFor(text: String) = compose.waitUntilAtLeastOneExists(hasText(text), timeoutMillis = 5_000)
+
+    private fun tap(text: String) {
+        compose.waitUntilAtLeastOneExists(hasText(text) and hasClickAction(), timeoutMillis = 5_000)
+        compose.onNode(hasText(text) and hasClickAction()).performClick()
+    }
+
+    private fun addAccount(name: String) {
+        tap("Adicionar conta")
+        compose.onNode(hasText("Nome da conta") and hasSetTextAction()).performTextInput(name)
+        tap("Salvar conta")
+        waitFor("$name foi salva")
+    }
+
+    @Test
+    fun `add an account, mark it as done and register the fruit`() {
+        addAccount("farm_01")
+        tap("Contador de tempo")
+        waitFor("Disponíveis")
+
+        val before = System.currentTimeMillis()
+        tap("Feito")
+        waitFor("2 horas contando em farm_01")
+        waitFor("Bloqueadas")
+        captureScreenRoboImage("build/screens/22-feito.png")
+        val readyAt = account().readyAt!!
+        assertTrue(readyAt in before + Cooldown.DURATION_MS..System.currentTimeMillis() + Cooldown.DURATION_MS)
+        assertEquals(readyAt, alarms.scheduledAlarms.single().triggerAtMs)
+
+        tap("Qual fruta saiu?")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Rocket, Comum"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Rocket, Comum").performClick()
+        waitFor("Rocket guardada em farm_01")
+        assertEquals(1, account().quantityOf("rocket"))
+        tap("Desfazer")
+        compose.waitUntil(5_000) { account().quantityOf("rocket") == 0 }
+    }
+
+    @Test
+    fun `done by mistake can be undone from the message`() {
+        addAccount("farm_01")
+        tap("Contador de tempo")
+        tap("Feito")
+        waitFor("Bloqueadas")
+        tap("Desfazer")
+        waitFor("Disponíveis")
+        assertEquals(null, account().readyAt)
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+    }
+
+    @Test
+    fun `releasing an account by hand and deleting it`() {
+        addAccount("farm_01")
+        tap("farm_01")
+        tap("Marcar como feito")
+        tap("Liberar agora")
+        waitFor("farm_01 está liberada")
+        compose.onNodeWithText("Disponível").assertIsDisplayed()
+
+        compose.onNodeWithContentDescription("Excluir").performClick()
+        tap("Excluir")
+        waitFor("Nenhuma conta por aqui")
+        assertTrue(runBlocking { app.repository.accounts.first() }.isEmpty())
+    }
+
+    @Test
+    fun `a name that is already taken is refused`() {
+        addAccount("farm_01")
+        tap("Adicionar conta")
+        compose.onNode(hasText("Nome da conta") and hasSetTextAction()).performTextInput("FARM_01")
+        tap("Salvar conta")
+        waitFor("Você já tem uma conta com esse nome")
+    }
+}

@@ -1,0 +1,29 @@
+package com.gerenciadordecontas.domain
+
+import androidx.compose.runtime.Immutable
+
+@Immutable
+data class OwnedFruit(val fruit: Fruit, val quantity: Int)
+
+/** A secondary account as the screens see it. The password is left out: it is only decrypted on request. */
+@Immutable
+data class Account(
+    val id: Long,
+    val name: String,
+    val hasPassword: Boolean,
+    val notes: String,
+    /** Index in the avatar palette. */
+    val color: Int,
+    /** When the next roll is allowed; null if a roll was never registered. */
+    val readyAt: Long?,
+    /** Rarest first. */
+    val fruits: List<OwnedFruit>,
+) {
+    val fruitCount: Int get() = fruits.sumOf { it.quantity }
+
+    fun quantityOf(fruitId: String): Int = fruits.firstOrNull { it.fruit.id == fruitId }?.quantity ?: 0
+}
+
+/** Rarest first, then most expensive. Mutations have no price and come right after the other mythical ones. */
+val RarestFirst: Comparator<Fruit> =
+    compareByDescending<Fruit> { it.rarity }.thenByDescending { it.beli ?: 0 }.thenBy { it.name }

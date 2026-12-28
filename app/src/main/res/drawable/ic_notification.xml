@@ -1,0 +1,28 @@
+<!-- Same mark as the launcher icon, cropped to the 24dp status bar grid. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="60"
+    android:viewportHeight="60">
+    <group
+        android:translateX="-24"
+        android:translateY="-22">
+        <path
+            android:pathData="M53.5,42 C53.5,35.5 50,32.5 53,28.2 C56,24 62.6,25 62.4,29.8 C62.2,33.4 57.4,33.6 57.6,30.4"
+            android:strokeWidth="4.8"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M45,39 H63 C71,39 75.2,43.4 75.6,51 L76,65 C76.2,73.6 71.8,78 63.4,78 H44.6 C36.2,78 31.8,73.6 32,65 L32.4,51 C32.8,43.4 37,39 45,39 Z"
+            android:strokeWidth="5"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M54,51 V60 L61,64"
+            android:strokeWidth="5"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

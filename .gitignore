@@ -1,0 +1,16 @@
+# Build
+.gradle/
+.kotlin/
+build/
+captures/
+
+# Local machine
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing key: never commit it (this repository is public)
+keystore.properties
+*.jks
+*.keystore

@@ -1,0 +1,288 @@
+package com.gerenciadordecontas.ui
+
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.gerenciadordecontas.R
+import com.gerenciadordecontas.domain.Cooldown
+import com.gerenciadordecontas.ui.accounts.AccountFormScreen
+import com.gerenciadordecontas.ui.accounts.AccountScreen
+import com.gerenciadordecontas.ui.accounts.AccountsScreen
+import com.gerenciadordecontas.ui.components.LocalScreenTransition
+import com.gerenciadordecontas.ui.components.LocalSharedTransition
+import com.gerenciadordecontas.ui.components.rememberNow
+import com.gerenciadordecontas.ui.fruits.FruitPickerScreen
+import com.gerenciadordecontas.ui.fruits.FruitsScreen
+import com.gerenciadordecontas.ui.settings.SettingsScreen
+import com.gerenciadordecontas.ui.theme.Palette
+import com.gerenciadordecontas.ui.timer.TimerScreen
+import com.gerenciadordecontas.ui.timer.rememberNoticePermission
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object AccountsRoute
+
+@Serializable
+data object TimerRoute
+
+@Serializable
+data object FruitsRoute
+
+@Serializable
+data object SettingsRoute
+
+@Serializable
+data class AccountRoute(val id: Long)
+
+/** Creates an account when there is no [id]. */
+@Serializable
+data class AccountFormRoute(val id: Long? = null)
+
+/** [rolled]: the user is saying which fruit has just come out, so one choice is enough. */
+@Serializable
+data class FruitPickerRoute(val accountId: Long, val rolled: Boolean)
+
+@Composable
+fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
+    val nav = rememberNavController()
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val now = rememberNow()
+    val askToNotify = rememberNoticePermission()
+    val snackbar = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    val current by nav.currentBackStackEntryAsState()
+    val tab = current?.tab()
+    val lastTab = rememberLast(tab) ?: Tab.ACCOUNTS
+    val available by remember { derivedStateOf { accounts.orEmpty().count { Cooldown.isReady(it.readyAt, now.value) } } }
+
+    LaunchedEffect(timerRequests) { timerRequests.collect { nav.openTab(Tab.TIMER) } }
+    LaunchedEffect(viewModel) {
+        // "Latest": a new message takes the place of the one on screen instead of waiting for it.
+        viewModel.messages.collectLatest { message ->
+            val result = snackbar.showSnackbar(
+                MessageVisuals(
+                    message = message.text(resources),
+                    actionLabel = message.undo?.let { resources.getString(R.string.undo) },
+                    next = message.rolled?.let { resources.getString(R.string.which_fruit) },
+                    onNext = { message.rolled?.let { nav.navigate(FruitPickerRoute(it.id, rolled = true)) } },
+                ),
+            )
+            if (result == SnackbarResult.ActionPerformed) message.undo?.invoke()
+        }
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(0f to Palette.Deep, 0.4f to Palette.Abyss)),
+    ) {
+        SharedTransitionLayout {
+            CompositionLocalProvider(LocalSharedTransition provides this) {
+                NavHost(
+                    navController = nav,
+                    startDestination = AccountsRoute,
+                    enterTransition = { enter() },
+                    exitTransition = { exit() },
+                    popEnterTransition = { fadeIn(tween(240)) },
+                    popExitTransition = { fadeOut(tween(180)) + slideOutVertically(tween(240)) { it / 14 } },
+                ) {
+                    screen<AccountsRoute> {
+                        AccountsScreen(
+                            accounts = accounts,
+                            now = now,
+                            onOpen = { nav.navigate(AccountRoute(it.id)) },
+                            onAdd = { nav.navigate(AccountFormRoute()) },
+                            onSettings = { nav.navigate(SettingsRoute) },
+                        )
+                    }
+                    screen<TimerRoute> {
+                        TimerScreen(
+                            accounts = accounts,
+                            now = now,
+                            onDone = {
+                                viewModel.markRolled(it)
+                                askToNotify()
+                            },
+                            onRegisterFruit = { nav.navigate(FruitPickerRoute(it.id, rolled = true)) },
+                            onOpen = { nav.navigate(AccountRoute(it.id)) },
+                            onAdd = { nav.navigate(AccountFormRoute()) },
+                        )
+                    }
+                    screen<FruitsRoute> {
+                        FruitsScreen(accounts = accounts.orEmpty(), onOpenAccount = { nav.navigate(AccountRoute(it.id)) })
+                    }
+                    screen<SettingsRoute> { entry ->
+                        SettingsScreen(viewModel, hasAccounts = !accounts.isNullOrEmpty(), onBack = { nav.leave(entry) })
+                    }
+                    screen<AccountRoute> { entry ->
+                        val id = entry.toRoute<AccountRoute>().id
+                        // Remembered so that the screen does not go blank while it closes after a deletion.
+                        val account = rememberLast(accounts?.firstOrNull { it.id == id })
+                        if (account != null) {
+                            AccountScreen(
+                                account = account,
+                                now = now,
+                                readPassword = { viewModel.password(id) },
+                                onBack = { nav.leave(entry) },
+                                onEdit = { nav.navigate(AccountFormRoute(id)) },
+                                onDelete = {
+                                    viewModel.delete(account)
+                                    nav.leave(entry)
+                                },
+                                onDone = {
+                                    viewModel.markRolled(account)
+                                    askToNotify()
+                                },
+                                onSetRemaining = { viewModel.setRemaining(account, it) },
+                                onRegisterFruit = { nav.navigate(FruitPickerRoute(id, rolled = true)) },
+                                onAddFruits = { nav.navigate(FruitPickerRoute(id, rolled = false)) },
+                                onChangeFruit = { fruit, delta -> viewModel.changeFruit(id, fruit, delta) },
+                            )
+                        }
+                    }
+                    screen<AccountFormRoute> { entry ->
+                        val id = entry.toRoute<AccountFormRoute>().id
+                        val loaded = accounts
+                        val account = rememberLast(loaded?.firstOrNull { it.id == id })
+                        if (loaded != null && (id == null || account != null)) {
+                            AccountFormScreen(
+                                account = account,
+                                nextColor = loaded.size,
+                                readPassword = viewModel::password,
+                                save = viewModel::save,
+                                onClose = { nav.leave(entry) },
+                            )
+                        }
+                    }
+                    screen<FruitPickerRoute> { entry ->
+                        val route = entry.toRoute<FruitPickerRoute>()
+                        val account = rememberLast(accounts?.firstOrNull { it.id == route.accountId })
+                        if (account != null) {
+                            FruitPickerScreen(
+                                account = account,
+                                rolled = route.rolled,
+                                onRolled = {
+                                    viewModel.addRolledFruit(account, it)
+                                    nav.leave(entry)
+                                },
+                                onChange = { fruit, delta -> viewModel.changeFruit(account.id, fruit, delta) },
+                                onClose = { nav.leave(entry) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        SnackbarHost(
+            snackbar,
+            Modifier
+                .align(Alignment.BottomCenter)
+                .imePadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 12.dp)
+                .padding(bottom = if (tab == null) 12.dp else DockHeight + 12.dp),
+        ) { AppSnackbar(it) }
+
+        AnimatedVisibility(
+            visible = tab != null,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = slideInVertically(tween(300, easing = EaseOutCubic)) { it } + fadeIn(),
+            exit = slideOutVertically(tween(220)) { it } + fadeOut(),
+        ) {
+            Dock(selected = lastTab, available = available, onSelect = nav::openTab)
+        }
+    }
+}
+
+/** The last value that was not null. */
+@Composable
+private fun <T : Any> rememberLast(value: T?): T? {
+    val holder = remember { arrayOfNulls<Any>(1) }
+    if (value != null) holder[0] = value
+    @Suppress("UNCHECKED_CAST")
+    return holder[0] as T?
+}
+
+private inline fun <reified T : Any> NavGraphBuilder.screen(
+    crossinline content: @Composable (NavBackStackEntry) -> Unit,
+) = composable<T> { entry ->
+    CompositionLocalProvider(LocalScreenTransition provides this) { content(entry) }
+}
+
+private fun NavBackStackEntry.tab(): Tab? = Tab.entries.firstOrNull { destination.hasRoute(it.route::class) }
+
+/** Tabs slide towards the side they are on; anything else rises over the current screen. */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.enter(): EnterTransition {
+    val from = initialState.tab()
+    val to = targetState.tab()
+    if (from != null && to != null) {
+        val side = if (to > from) 1 else -1
+        return slideInHorizontally(tween(320, easing = EaseOutCubic)) { it / 7 * side } + fadeIn(tween(240, delayMillis = 40))
+    }
+    return fadeIn(tween(260, delayMillis = 40)) + slideInVertically(tween(320, easing = EaseOutCubic)) { it / 14 }
+}
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.exit(): ExitTransition {
+    val from = initialState.tab()
+    val to = targetState.tab()
+    if (from != null && to != null) {
+        val side = if (to > from) -1 else 1
+        return slideOutHorizontally(tween(220)) { it / 10 * side } + fadeOut(tween(120))
+    }
+    return fadeOut(tween(200))
+}
+
+private fun NavHostController.openTab(tab: Tab) = navigate(tab.route) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
+}
+
+/** Goes back only if [screen] is still on top, so that two quick taps do not close two screens. */
+private fun NavHostController.leave(screen: NavBackStackEntry) {
+    if (currentBackStackEntry?.id == screen.id) popBackStack()
+}

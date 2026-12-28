@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gerenciador de Contas</string>
+
+    <!-- Common actions -->
+    <string name="back">Voltar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="undo">Desfazer</string>
+    <string name="save">Salvar</string>
+    <string name="delete">Excluir</string>
+    <string name="search_clear">Limpar busca</string>
+
+    <!-- Tabs -->
+    <string name="tab_accounts">Contas</string>
+    <string name="tab_timer">Contador de tempo</string>
+    <string name="tab_fruits">Frutas</string>
+
+    <!-- Accounts -->
+    <string name="accounts_title">Minhas contas</string>
+    <plurals name="accounts_count">
+        <item quantity="one">%d conta</item>
+        <item quantity="other">%d contas</item>
+    </plurals>
+    <plurals name="available_count">
+        <item quantity="one">%d disponível</item>
+        <item quantity="other">%d disponíveis</item>
+    </plurals>
+    <string name="add_account">Adicionar conta</string>
+    <string name="accounts_empty_title">Nenhuma conta por aqui</string>
+    <string name="accounts_empty_text">Cadastre suas contas secundárias para guardar nome, senha e frutas de cada uma num lugar só.</string>
+    <string name="accounts_search">Buscar conta</string>
+    <string name="accounts_not_found">Nenhuma conta com “%s”</string>
+    <string name="settings">Ajustes</string>
+
+    <!-- Status -->
+    <string name="available">Disponível</string>
+    <string name="ready_in">Libera em %s</string>
+    <string name="ready_at">Libera às %s</string>
+    <string name="until">até %s</string>
+    <string name="ago_now">agora mesmo</string>
+    <string name="ago_minutes">há %d min</string>
+    <string name="ago_hours">há %d h</string>
+    <plurals name="ago_days">
+        <item quantity="one">há %d dia</item>
+        <item quantity="other">há %d dias</item>
+    </plurals>
+
+    <!-- Timer -->
+    <string name="timer_all_available">Todas liberadas para rodar</string>
+    <string name="timer_next">próxima em %s</string>
+    <string name="timer_none_available">Nenhuma disponível</string>
+    <string name="less_than_a_minute">menos de 1 min</string>
+    <string name="minutes">%d min</string>
+    <string name="hours">%dh</string>
+    <string name="hours_minutes">%1$dh %2$02dmin</string>
+    <string name="section_available">Disponíveis</string>
+    <string name="section_blocked">Bloqueadas</string>
+    <string name="done">Feito</string>
+    <string name="mark_as_done">Marcar como feito</string>
+    <string name="counting">2 horas contando em %s</string>
+    <string name="register_fruit">Registrar a fruta que saiu</string>
+    <string name="timer_empty_title">Nada para contar ainda</string>
+    <string name="timer_empty_text">Adicione uma conta. Depois de rodar a fruta no jogo, toque em “Feito” aqui e o app conta as 2 horas, mesmo fechado.</string>
+    <string name="adjust_time">Ajustar tempo</string>
+    <string name="release_now">Liberar agora</string>
+    <string name="adjust_title">Quanto falta para liberar?</string>
+    <string name="adjust_text">Use o tempo que o jogo mostra. Serve para quando você rodou antes de marcar aqui.</string>
+    <string name="less_5">Menos 5 minutos</string>
+    <string name="more_5">Mais 5 minutos</string>
+    <string name="start_counting">Contar a partir daqui</string>
+    <string name="released">%s está liberada</string>
+    <string name="time_adjusted">Tempo de %s ajustado</string>
+
+    <!-- Notices -->
+    <string name="channel_name">Conta disponível</string>
+    <string name="channel_description">Avisa quando as 2 horas de uma conta terminam.</string>
+    <string name="notice_title">%s está disponível</string>
+    <string name="notice_text">As 2 horas passaram. Já pode rodar outra fruta.</string>
+    <string name="notices_off_title">Avisos desligados</string>
+    <string name="notices_off_text">A contagem funciona, mas o celular não vai te avisar quando uma conta liberar.</string>
+    <string name="turn_on">Ativar</string>
+
+    <!-- Account form -->
+    <string name="new_account">Nova conta</string>
+    <string name="edit_account">Editar conta</string>
+    <string name="field_name">Nome da conta</string>
+    <string name="field_password">Senha</string>
+    <string name="field_password_hint">Fica criptografada, só neste celular.</string>
+    <string name="field_notes">Anotações (opcional)</string>
+    <string name="field_color">Cor</string>
+    <string name="color_option">Cor %d</string>
+    <string name="error_name_empty">Dê um nome para a conta</string>
+    <string name="error_name_taken">Você já tem uma conta com esse nome</string>
+    <string name="save_account">Salvar conta</string>
+    <string name="save_and_add">Salvar e adicionar outra</string>
+    <string name="account_saved">%s foi salva</string>
+    <string name="show_password">Mostrar senha</string>
+    <string name="hide_password">Esconder senha</string>
+
+    <!-- Account detail -->
+    <string name="account_name">Nome</string>
+    <string name="copy_name">Copiar nome</string>
+    <string name="copy_password">Copiar senha</string>
+    <string name="copied">Copiado</string>
+    <string name="no_password">Sem senha salva</string>
+    <string name="password_unreadable">Não deu para ler a senha. Edite a conta e digite de novo.</string>
+    <string name="notes">Anotações</string>
+    <string name="fruits">Frutas</string>
+    <string name="add_fruits">Adicionar</string>
+    <string name="no_fruits_title">Nenhuma fruta cadastrada</string>
+    <string name="no_fruits_text">Marque quais frutas estão guardadas nesta conta.</string>
+    <string name="edit">Editar</string>
+    <string name="delete_title">Excluir %s?</string>
+    <string name="delete_text">A senha e as frutas cadastradas nesta conta serão apagadas do app. Não dá para desfazer.</string>
+    <string name="account_deleted">%s foi excluída</string>
+
+    <!-- Fruits -->
+    <string name="fruits_title">Frutas do jogo</string>
+    <plurals name="fruits_count">
+        <item quantity="one">%d fruta</item>
+        <item quantity="other">%d frutas</item>
+    </plurals>
+    <plurals name="fruits_owned">
+        <item quantity="one">%d nas suas contas</item>
+        <item quantity="other">%d nas suas contas</item>
+    </plurals>
+    <string name="fruits_search">Buscar fruta</string>
+    <string name="fruits_not_found">Nenhuma fruta encontrada</string>
+    <string name="filter_all">Todas</string>
+    <string name="filter_owned">Tenho</string>
+    <string name="rarity_common">Comum</string>
+    <string name="rarity_uncommon">Incomum</string>
+    <string name="rarity_rare">Rara</string>
+    <string name="rarity_legendary">Lendária</string>
+    <string name="rarity_mythical">Mítica</string>
+    <string name="type_natural">Natural</string>
+    <string name="type_elemental">Elemental</string>
+    <string name="type_beast">Fera</string>
+    <string name="mutation_of">Mutação de %s</string>
+    <string name="price_beli">$ %s</string>
+    <string name="price_robux">%s Robux</string>
+    <string name="who_has_it">Quem tem</string>
+    <string name="nobody_has_it">Nenhuma das suas contas tem essa fruta ainda.</string>
+    <string name="quantity_in">Quantidade em %s</string>
+    <string name="add_one">Adicionar uma</string>
+    <string name="remove_one">Remover uma</string>
+    <string name="quantity_badge">×%d</string>
+
+    <!-- Fruit picker -->
+    <string name="which_fruit">Qual fruta saiu?</string>
+    <string name="fruits_of">Frutas de %s</string>
+    <string name="fruit_added">%1$s guardada em %2$s</string>
+    <string name="finish">Concluir</string>
+
+    <!-- Settings -->
+    <string name="section_notices">Avisos</string>
+    <string name="notices">Avisar quando liberar</string>
+    <string name="notices_on">Ligado</string>
+    <string name="notices_blocked">Desligado: toque para permitir</string>
+    <string name="battery">Bateria sem restrição</string>
+    <string name="battery_ok">O sistema não vai atrasar os avisos</string>
+    <string name="battery_restricted">Toque para evitar que o sistema atrase os avisos</string>
+    <string name="autostart_hint">Neste celular, ative também “Início automático” nas informações do app. Sem isso, o sistema pode bloquear os avisos.</string>
+    <string name="notice_test">Testar aviso</string>
+    <string name="notice_test_text">Mostra agora uma notificação de exemplo</string>
+    <string name="notice_test_name">Conta de teste</string>
+    <string name="section_backup">Cópia de segurança</string>
+    <string name="backup_text">As contas só existem neste celular. Faça uma cópia antes de trocar de aparelho ou desinstalar o app.</string>
+    <string name="backup_export">Salvar cópia</string>
+    <string name="backup_export_text">Gera um arquivo protegido por senha</string>
+    <string name="backup_import">Restaurar cópia</string>
+    <string name="backup_import_text">Traz as contas de um arquivo salvo</string>
+    <string name="backup_password_new">Crie uma senha para a cópia</string>
+    <string name="backup_password_new_text">Você vai precisar dela para restaurar. Sem essa senha o arquivo não abre.</string>
+    <string name="backup_password_ask">Senha da cópia</string>
+    <string name="backup_password_ask_text">Digite a senha que você criou ao salvar a cópia.</string>
+    <string name="backup_password_short">Use pelo menos 6 caracteres</string>
+    <string name="restore">Restaurar</string>
+    <string name="backup_wrong_password">Senha incorreta</string>
+    <string name="backup_not_valid">Esse arquivo não é uma cópia do app</string>
+    <string name="backup_failed">Não deu para salvar a cópia. Tente em outra pasta.</string>
+    <string name="backup_read_failed">Não deu para abrir o arquivo</string>
+    <string name="backup_nothing">Adicione uma conta antes de salvar uma cópia</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Cópia salva com %d conta</item>
+        <item quantity="other">Cópia salva com %d contas</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">%d conta restaurada</item>
+        <item quantity="other">%d contas restauradas</item>
+    </plurals>
+    <string name="backup_nothing_new">Todas as contas da cópia já estavam aqui</string>
+    <string name="section_about">Sobre</string>
+    <string name="version">Versão %s</string>
+    <string name="about_offline">Funciona sem internet. O app nem tem permissão para se conectar, então nada sai deste celular.</string>
+    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki. Lista de dezembro de 2026.</string>
+</resources>

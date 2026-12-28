@@ -955,8 +955,9 @@ class ScreensTest {
     @Test
     fun `Android does not want to allow the window`() {
         show("103-janela-restrita") { AppSheet({}) { WindowPermission(true, {}, { answers += "details" }, {}) } }
-        compose.onNodeWithText("Abrir informações do app").performScrollTo().performClick()
+        compose.onNodeWithText("O Android não deixou ativar?").assertIsDisplayed()
         photograph("103-janela-restrita")
+        compose.onNodeWithText("Abrir informações do app").performScrollTo().performClick()
         assertEquals(listOf("details"), answers)
     }
 

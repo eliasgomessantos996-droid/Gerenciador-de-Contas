@@ -171,8 +171,8 @@ class ShopNotices(
         /** Keeps them apart from the notifications of the accounts, which are numbered. */
         private const val TAG = "loja"
 
-        /** The site needs a moment to notice that the shop has changed. */
-        const val DELAY_MS = 45_000L
+        /** The site needs up to half a minute to notice that the shop has changed, and as long again to renew its page. */
+        const val DELAY_MS = 75_000L
 
         const val RETRY_MS = 2 * 60_000L
 

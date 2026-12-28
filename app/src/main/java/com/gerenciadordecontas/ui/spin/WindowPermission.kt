@@ -102,7 +102,8 @@ fun WindowPermission(mayBeRestricted: Boolean, onAllow: () -> Unit, onOpenDetail
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        GamePicture(Modifier.widthIn(max = 280.dp).fillMaxWidth().padding(bottom = 8.dp))
+        // By then the user has seen it, and the help needs the room.
+        AnimatedVisibility(!mayBeRestricted) { GamePicture(Modifier.widthIn(max = 280.dp).fillMaxWidth().padding(bottom = 8.dp)) }
         Text(stringResource(R.string.window_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(
             stringResource(R.string.window_ask),
@@ -120,13 +121,19 @@ fun WindowPermission(mayBeRestricted: Boolean, onAllow: () -> Unit, onOpenDetail
         }
         AnimatedVisibility(mayBeRestricted) {
             BlockCard {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.window_restricted_title), style = MaterialTheme.typography.titleSmall, color = Palette.Gold)
-                    Text(stringResource(R.string.window_restricted_text), style = MaterialTheme.typography.bodyMedium, color = Palette.Mist)
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column {
+                        Text(stringResource(R.string.window_restricted_title), style = MaterialTheme.typography.titleSmall, color = Palette.Gold)
+                        Text(stringResource(R.string.window_restricted_text), style = MaterialTheme.typography.bodyMedium, color = Palette.Mist)
+                    }
+                    // The menu of the second step only has that option after the first one.
+                    HowTo(1, stringResource(R.string.window_restricted_step_1))
+                    HowTo(2, stringResource(R.string.window_restricted_step_2))
+                    HowTo(3, stringResource(R.string.window_restricted_step_3))
                     SoftButton(
                         stringResource(R.string.window_restricted_open),
                         onOpenDetails,
-                        Modifier.fillMaxWidth().padding(top = 6.dp),
+                        Modifier.fillMaxWidth(),
                         color = Palette.Gold,
                     )
                 }

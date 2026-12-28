@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.lifecycle.Lifecycle
@@ -84,7 +85,9 @@ class SpinNoticeTest {
         compose.mainClock.advanceTimeBy(500) // A page ignores the touches until it is all there.
     }
 
-    private val notification: Notification get() = notifications.allNotifications.single()
+    /** Those that the phone shows. The summary of a group with a single notification is not one of them. */
+    private val shown: List<Notification> get() = notifications.allNotifications.filterNot(NotificationCompat::isGroupSummary)
+    private val notification: Notification get() = shown.single()
 
     private fun tap(button: String) = notification.actions.first { it.title == button }.actionIntent.send()
 
@@ -117,7 +120,9 @@ class SpinNoticeTest {
         assertEquals(listOf("Marcar feito", "Cancelar"), notification.actions.map { it.title })
         assertEquals("a tap anywhere on it does the same", notification.actions[0].actionIntent, notification.contentIntent)
         assertTrue("it cannot be swept away with the others", notification.flags and Notification.FLAG_ONGOING_EVENT != 0)
-        assertNotNull("nor folded together with the ones of the accounts", notification.group)
+        val summary = notifications.allNotifications.single(NotificationCompat::isGroupSummary)
+        assertEquals("nor folded together with the ones of the accounts", notification.group, summary.group)
+        assertEquals("and only one of the two appears over the screen", Notification.GROUP_ALERT_CHILDREN, summary.groupAlertBehavior)
         val channel = app.getSystemService<NotificationManager>()!!.getNotificationChannel(notification.channelId)
         assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.importance)
         assertNull("it never makes a sound", channel.sound)
@@ -156,7 +161,7 @@ class SpinNoticeTest {
         assertEquals("it is written down", id, SpinNotice(app).accountId.value)
 
         app.sendBroadcast(Intent(Intent.ACTION_BOOT_COMPLETED))
-        waitFor("notification back") { notifications.size() == 1 }
+        waitFor("notification back") { shown.size == 1 }
         assertEquals("Rodando em farm_01", shadowOf(notification).contentTitle)
     }
 
@@ -237,7 +242,7 @@ class SpinNoticeTest {
 
         compose.onNodeWithText("Ainda não girei").performClick()
         waitFor("window closed") { window() == null }
-        waitFor("notification back") { notifications.size() == 1 }
+        waitFor("notification back") { shown.size == 1 }
         assertEquals("Rodando em farm_01", shadowOf(notification).contentTitle)
         assertNull(account().readyAt)
         assertNull(account().lastRoll)

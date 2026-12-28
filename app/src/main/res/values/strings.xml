@@ -88,7 +88,6 @@
     <string name="spin_channel_description">Fica na barra enquanto você está no jogo, para marcar o giro sem abrir o app.</string>
     <string name="spin_notice_title">Rodando em %s</string>
     <string name="spin_notice_text">Girou? Toque aqui para marcar feito.</string>
-    <string name="spin_notice_details">Girou? Toque em Marcar feito. As 2 horas começam na hora, e você escolhe qual fruta saiu.</string>
     <string name="spin_done">Marcar feito</string>
     <string name="spin_not_yet">Ainda não girei</string>
     <string name="spin_answered_kept">%1$s guardada em %2$s</string>
@@ -102,8 +101,11 @@
     <string name="window_step_1">Toque em Permitir e procure o Gerenciador de Contas na lista.</string>
     <string name="window_step_1_direct">Toque em Permitir. A tela certa dos ajustes vai abrir.</string>
     <string name="window_step_2">Ative a opção e volte para cá.</string>
-    <string name="window_restricted_title">Apareceu “Configuração restrita”?</string>
-    <string name="window_restricted_text">O Android faz isso com apps instalados por arquivo. Abra as informações do app, toque nos três pontinhos, em “Permitir configurações restritas”, e ative de novo.</string>
+    <string name="window_restricted_title">O Android não deixou ativar?</string>
+    <string name="window_restricted_text">Ele bloqueia essa opção em apps instalados por arquivo. Para liberar:</string>
+    <string name="window_restricted_step_1">Na lista, toque na opção mesmo se ela estiver cinza, e feche o aviso.</string>
+    <string name="window_restricted_step_2">Abra as informações do app, toque nos três pontinhos e em “Permitir configurações restritas”.</string>
+    <string name="window_restricted_step_3">Volte para cá e toque em Permitir de novo.</string>
     <string name="window_restricted_open">Abrir informações do app</string>
     <string name="window_allow">Permitir</string>
     <string name="window_not_now">Agora não</string>

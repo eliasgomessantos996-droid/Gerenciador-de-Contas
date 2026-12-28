@@ -33,7 +33,7 @@ Suas contas ficam só no seu celular, com as senhas criptografadas por uma chave
 3. No primeiro **Feito** ou **Ir fazer**, aceite as notificações.
 4. Para a pergunta abrir por cima do jogo, aceite a **janelinha** que o app oferece no primeiro **Ir fazer** (ou em **Ajustes → Janelinha por cima do jogo**). Sem ela, a pergunta abre na frente do jogo.
 
-**Apareceu “Configuração restrita” ao ativar a janelinha?** O Android 15 e mais novos bloqueiam essa permissão em apps instalados por arquivo. Abra as informações do app, toque nos três pontinhos, em **Permitir configurações restritas**, e ative de novo. A explicação oficial está na [Ajuda do Android](https://support.google.com/android/answer/12623953?hl=pt-BR).
+**O Android não deixou ativar a janelinha?** O Android 15 e mais novos bloqueiam essa permissão em apps instalados por arquivo: a opção fica cinza e, ao tocar nela, aparece “O app não recebeu a permissão de acesso” ou “Configuração restrita”. Toque na opção mesmo assim e feche o aviso. Depois abra as informações do app, toque nos três pontinhos, em **Permitir configurações restritas**, e ative de novo. A explicação oficial está na [Ajuda do Android](https://support.google.com/android/answer/12623953?hl=pt-BR).
 
 **O celular disse que o desenvolvedor não é verificado?** Desde setembro de 2026 o Android está apertando essa regra no Brasil. Para liberar, ative as opções do desenvolvedor, abra **Configurações → Sistema → Opções do desenvolvedor** e ligue **Permitir apps de desenvolvedores não verificados**. O Google exige uma espera de 24 horas, só na primeira vez; depois é só tocar em **Instalar mesmo assim**. O passo a passo oficial está na [Ajuda do Android](https://support.google.com/android/answer/17588095?hl=pt-BR).
 

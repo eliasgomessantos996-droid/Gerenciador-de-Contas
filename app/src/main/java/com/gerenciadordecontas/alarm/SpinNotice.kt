@@ -43,6 +43,7 @@ class SpinNotice(private val context: Context) {
         if (!mutableAccountId.compareAndSet(accountId, null)) return
         saved.edit { remove(ACCOUNT) }
         notifications.cancel(TAG, ID)
+        notifications.cancel(TAG, SUMMARY)
     }
 
     /** Puts the notification back if the system has dropped it, for example because the phone restarted. */
@@ -57,25 +58,31 @@ class SpinNotice(private val context: Context) {
         if (!notifications.areNotificationsEnabled()) return
         val done = SpinDoneActivity.open(context, accountId)
         val giveUp = giveUp(accountId)
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val text = context.getString(R.string.spin_notice_text)
+        fun builder() = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_gamepad)
             .setColor(ContextCompat.getColor(context, R.color.notification_accent))
             .setContentTitle(context.getString(R.string.spin_notice_title, name))
-            .setContentText(context.getString(R.string.spin_notice_text))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.spin_notice_details)))
-            .setCategory(NotificationCompat.CATEGORY_STATUS)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setOngoing(true)
-            .setSilent(silent)
-            .setShowWhen(false)
-            .setGroup(TAG) // Or Android would fold it together with the ones of the accounts, where its buttons do not show.
+            .setContentText(text)
             // The buttons are hidden while the notification is folded, so a tap on it does the same as the first one.
             .setContentIntent(done)
+            .setOngoing(true)
+            .setShowWhen(false)
+            .setGroup(TAG)
+        val notification = builder()
+            // The same few words, whole. With more of them the buttons do not fit when the phone is lying down.
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setSilent(silent)
             .addAction(R.drawable.ic_check, context.getString(R.string.spin_done), done)
             .addAction(R.drawable.ic_close, context.getString(R.string.cancel), giveUp)
             .setDeleteIntent(giveUp) // Since Android 14 it can be swiped away.
             .build()
         notifications.notify(TAG, ID, notification)
+        // Android folds the notifications of an app together, and the buttons of this one would not show. It leaves alone the
+        // ones with a group of their own and a summary. The summary itself does not appear, because the group has only one.
+        notifications.notify(TAG, SUMMARY, builder().setGroupSummary(true).setSilent(true).build())
     }
 
     private fun giveUp(accountId: Long): PendingIntent = PendingIntent.getBroadcast(
@@ -91,6 +98,7 @@ class SpinNotice(private val context: Context) {
         /** Keeps it apart from the notifications of the accounts, which are numbered. */
         private const val TAG = "giro"
         private const val ID = 0
+        private const val SUMMARY = 1
 
         private const val ACCOUNT = "conta"
 

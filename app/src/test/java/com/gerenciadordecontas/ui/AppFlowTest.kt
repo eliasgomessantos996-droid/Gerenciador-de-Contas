@@ -249,7 +249,7 @@ class AppFlowTest {
 
         // The first time it offers the window over the game.
         waitFor("Janelinha por cima do jogo")
-        assertEquals("Rodando em farm_01", shadowOf(notifications.allNotifications.single()).contentTitle)
+        assertEquals("Rodando em farm_01", shadowOf(notifications.allNotifications.first()).contentTitle)
         tap("Agora não")
         waitFor("Vá girar em farm_01. Depois, puxe as notificações e toque em Marcar feito.")
         waitUntilGone("Janelinha por cima do jogo")

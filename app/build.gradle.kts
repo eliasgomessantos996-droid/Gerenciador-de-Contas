@@ -63,7 +63,10 @@ android {
             isIncludeAndroidResources = true
             // `-Pscreenshots` makes ScreensTest write a picture of every screen to app/build/screens.
             val screenshots = providers.gradleProperty("screenshots").isPresent
-            all { it.systemProperty("roborazzi.test.record", screenshots) }
+            all {
+                it.systemProperty("roborazzi.test.record", screenshots)
+                it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+            }
         }
     }
 

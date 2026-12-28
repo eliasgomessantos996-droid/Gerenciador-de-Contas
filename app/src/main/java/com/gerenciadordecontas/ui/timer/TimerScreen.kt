@@ -68,6 +68,8 @@ import com.gerenciadordecontas.ui.theme.Palette
 fun TimerScreen(
     accounts: List<Account>?,
     now: State<Long>,
+    shopNotices: Set<Int>,
+    onChooseShopNotices: (Set<Int>) -> Unit,
     onDone: (Account) -> Unit,
     onRegisterFruit: (Account) -> Unit,
     onOpen: (Account) -> Unit,
@@ -84,7 +86,7 @@ fun TimerScreen(
     val (ready, waiting) = split
     val reveal = rememberReveal(ready = accounts != null)
     val haptics = LocalHapticFeedback.current
-    val showNoticeWarning = waiting.isNotEmpty() && !noticesEnabled()
+    val showNoticeWarning = (waiting.isNotEmpty() || shopNotices.isNotEmpty()) && !noticesEnabled()
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -98,12 +100,13 @@ fun TimerScreen(
                 modifier = Modifier.padding(bottom = 6.dp),
             )
         }
+        item("shop") { ShopCard(now, shopNotices, onChooseShopNotices, Modifier.animateItem().reveal(reveal, 0)) }
         if (accounts != null && all.isEmpty()) {
             item("empty") {
                 EmptyState(
                     title = stringResource(R.string.timer_empty_title),
                     text = stringResource(R.string.timer_empty_text),
-                    modifier = Modifier.padding(top = 48.dp),
+                    modifier = Modifier.padding(top = 32.dp),
                     picture = { Mascot(Modifier.popIn(Unit)) },
                     action = { BlockButton(stringResource(R.string.add_account), onAdd, icon = R.drawable.ic_add) },
                 )

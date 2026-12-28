@@ -6,13 +6,10 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
-import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
-import com.gerenciadordecontas.MainActivity
 import com.gerenciadordecontas.R
 
 /** Tells the user, with the app closed, that an account can roll again. */
@@ -32,27 +29,12 @@ class SystemReadyNotices(private val context: Context) : ReadyNotices {
     private val notifications = NotificationManagerCompat.from(context)
 
     override fun schedule(accountId: Long, readyAt: Long) {
-        val intent = broadcast(CooldownReceiver.ACTION_READY, accountId)
-        // "AllowWhileIdle" also fires while the phone sleeps in a pocket.
-        if (canBeExact()) {
-            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, readyAt, intent)
-        } else {
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, readyAt, intent)
-        }
+        alarms.wakeAt(readyAt, broadcast(CooldownReceiver.ACTION_READY, accountId))
     }
-
-    /** Only Android 12 lets the user take this away; from 13 on it is granted with the installation. */
-    private fun canBeExact() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
 
     @SuppressLint("MissingPermission") // areNotificationsEnabled() covers the permission.
     override fun show(accountId: Long, name: String, readyAt: Long) {
         if (!notifications.areNotificationsEnabled()) return
-        val open = PendingIntent.getActivity(
-            context,
-            0,
-            MainActivity.openTimer(context),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ContextCompat.getColor(context, R.color.notification_accent))
@@ -62,7 +44,7 @@ class SystemReadyNotices(private val context: Context) : ReadyNotices {
             .setShowWhen(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(open)
+            .setContentIntent(openTimer(context))
             .setAutoCancel(true)
             .addAction(
                 R.drawable.ic_check,
@@ -88,14 +70,5 @@ class SystemReadyNotices(private val context: Context) : ReadyNotices {
 
     companion object {
         const val CHANNEL_ID = "conta_disponivel"
-
-        fun createChannel(context: Context) {
-            val channel = NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_HIGH)
-                .setName(context.getString(R.string.channel_name))
-                .setDescription(context.getString(R.string.channel_description))
-                .setVibrationEnabled(true)
-                .build()
-            NotificationManagerCompat.from(context).createNotificationChannel(channel)
-        }
     }
 }

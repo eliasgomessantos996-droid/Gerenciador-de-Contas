@@ -89,6 +89,7 @@ data class FruitPickerRoute(val accountId: Long, val rolled: Boolean)
 fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
     val nav = rememberNavController()
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val shopNotices by viewModel.shopNotices.collectAsStateWithLifecycle()
     val now = rememberNow()
     val askToNotify = rememberNoticePermission()
     val snackbar = remember { SnackbarHostState() }
@@ -142,6 +143,11 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                         TimerScreen(
                             accounts = accounts,
                             now = now,
+                            shopNotices = shopNotices,
+                            onChooseShopNotices = {
+                                viewModel.chooseShopNotices(it)
+                                if (it.isNotEmpty()) askToNotify()
+                            },
                             onDone = {
                                 viewModel.markRolled(it)
                                 askToNotify()

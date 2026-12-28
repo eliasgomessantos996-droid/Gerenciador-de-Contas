@@ -42,6 +42,9 @@ object Palette {
     /** An account that has just started to wait. */
     val Ember = Color(0xFFFF7A59)
 
+    /** The fruit shop. */
+    val Tide = Color(0xFF62C8FF)
+
     val Danger = Color(0xFFFF7079)
 
     /** Colours the user can give to an account, by index. Only ever append: the index is saved. */

@@ -8,6 +8,7 @@ App Android para cuidar das suas contas secundárias do Roblox no **Blox Fruits*
 
 - **Contas**: nome, senha, anotações e uma cor para cada conta. Dá para copiar o nome e a senha com um toque.
 - **Contador de tempo**: rodou a fruta no jogo? Toque em **Feito**. A conta fica bloqueada por 2 horas e o celular avisa quando ela libera, mesmo com o app fechado ou depois de reiniciar o aparelho.
+- **Loja**: um contador mostra quanto falta para a loja de frutas atualizar, o que acontece a cada 4 horas (1h, 5h, 9h, 13h, 17h e 21h no horário de Brasília). Toque no sino para ser avisado e escolha em quais horários.
 - **Frutas**: as 47 frutas do jogo já vêm cadastradas, com imagem, raridade, tipo e preço. Marque quais estão em cada conta e veja quem tem o quê.
 - **Cópia de segurança**: salva tudo em um arquivo protegido por senha, para trocar de celular.
 

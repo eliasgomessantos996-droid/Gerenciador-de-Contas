@@ -1,7 +1,9 @@
 package com.gerenciadordecontas
 
 import android.app.Application
+import com.gerenciadordecontas.alarm.ShopNotices
 import com.gerenciadordecontas.alarm.SystemReadyNotices
+import com.gerenciadordecontas.alarm.createNoticeChannels
 import com.gerenciadordecontas.data.AccountRepository
 import com.gerenciadordecontas.data.AppDatabase
 import com.gerenciadordecontas.data.KeystoreVault
@@ -18,8 +20,10 @@ class App : Application() {
         AccountRepository(AppDatabase.open(this).accounts(), KeystoreVault(), SystemReadyNotices(this))
     }
 
+    val shop: ShopNotices by lazy { ShopNotices(this) }
+
     override fun onCreate() {
         super.onCreate()
-        SystemReadyNotices.createChannel(this)
+        createNoticeChannels(this)
     }
 }

@@ -8,11 +8,25 @@ import androidx.compose.ui.res.stringResource
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.BrazilianPortuguese
 import java.text.NumberFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Date
 
 /** "16:42" or "4:42 PM", as set on the phone. */
 @Composable
 fun clockText(time: Long): String = DateFormat.getTimeFormat(LocalContext.current).format(Date(time))
+
+/** "13h" or "1 PM", for times that are on the hour. */
+@Composable
+fun hourText(time: Long): String {
+    val local = Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault())
+    return when {
+        local.minute != 0 -> clockText(time) // A few places in the world are half an hour off.
+        DateFormat.is24HourFormat(LocalContext.current) -> stringResource(R.string.hours, local.hour)
+        else -> DateTimeFormatter.ofPattern("h a", BrazilianPortuguese).format(local)
+    }
+}
 
 /** "há 12 min". */
 @Composable

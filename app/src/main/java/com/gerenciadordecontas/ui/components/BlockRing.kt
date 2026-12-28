@@ -57,8 +57,13 @@ private fun blockPath(size: Size, inset: Float, radius: Float) = Path().apply {
     close()
 }
 
-/** The wait of an account drawn around a block. [progress] is only read while drawing, so a tick is cheap. */
-fun Modifier.blockRing(progress: () -> Float, stroke: Dp, radius: Dp): Modifier = drawWithCache {
+/** A wait drawn around a block. [progress] is only read while drawing, so a tick is cheap. */
+fun Modifier.blockRing(
+    progress: () -> Float,
+    stroke: Dp,
+    radius: Dp,
+    color: (Float) -> Color = ::cooldownColor,
+): Modifier = drawWithCache {
     val width = stroke.toPx()
     val outline = blockPath(size, width / 2, radius.toPx() - width / 2)
     val measure = PathMeasure().apply { setPath(outline, false) }
@@ -69,7 +74,7 @@ fun Modifier.blockRing(progress: () -> Float, stroke: Dp, radius: Dp): Modifier 
         if (value > 0f) {
             lit.rewind()
             measure.getSegment(0f, measure.length * value, lit, true)
-            drawPath(lit, cooldownColor(value), style = Stroke(width, cap = StrokeCap.Round))
+            drawPath(lit, color(value), style = Stroke(width, cap = StrokeCap.Round))
         }
     }
 }

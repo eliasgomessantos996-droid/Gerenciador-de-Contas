@@ -1,17 +1,24 @@
 package com.gerenciadordecontas.ui
 
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -40,6 +47,10 @@ import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.timer.TimerScreen
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.TimeZone
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -58,11 +69,16 @@ class ScreensTest {
     val compose = createComposeRule()
 
     private val app = ApplicationProvider.getApplicationContext<App>()
-    private val time = 1_800_000_000_000L
+    private val brasilia = ZoneId.of("America/Sao_Paulo")
+    private val time = LocalDateTime.parse("2026-12-28T19:47").atZone(brasilia).toInstant().toEpochMilli()
     private val minute = 60_000L
 
     @Before
-    fun loadImages() = FruitImages.loadAll(app.resources)
+    fun preparePhone() {
+        TimeZone.setDefault(TimeZone.getTimeZone(brasilia))
+        Settings.System.putString(app.contentResolver, Settings.System.TIME_12_24, "24")
+        FruitImages.loadAll(app.resources)
+    }
 
     private fun account(id: Long, name: String, readyIn: Long?, vararg fruits: Pair<String, Int>, notes: String = "") = Account(
         id = id,
@@ -122,22 +138,37 @@ class ScreensTest {
 
     @Test
     fun timer() {
-        show("03-contador", Tab.TIMER) { TimerScreen(accounts, it, {}, {}, {}, {}) }
+        show("03-contador", Tab.TIMER) { TimerScreen(accounts, it, emptySet(), {}, {}, {}, {}, {}) }
         compose.onNodeWithText("3 disponíveis  ·  próxima em 6 min").assertIsDisplayed()
         compose.onNodeWithText("há 12 min").assertIsDisplayed()
     }
 
     @Test
     fun `timer with everything blocked`() {
-        show("04-contador-bloqueadas", Tab.TIMER) { now -> TimerScreen(accounts.filter { !Cooldown.isReady(it.readyAt, time) }, now, {}, {}, {}, {}) }
+        show("04-contador-bloqueadas", Tab.TIMER) { now -> TimerScreen(accounts.filter { !Cooldown.isReady(it.readyAt, time) }, now, emptySet(), {}, {}, {}, {}, {}) }
         compose.onNodeWithText("0:06:00").assertIsDisplayed()
         compose.onNodeWithText("Nenhuma disponível  ·  próxima em 6 min").assertIsDisplayed()
     }
 
     @Test
     fun `timer without accounts`() {
-        show("05-contador-vazio", Tab.TIMER) { TimerScreen(emptyList(), it, {}, {}, {}, {}) }
+        show("05-contador-vazio", Tab.TIMER) { TimerScreen(emptyList(), it, emptySet(), {}, {}, {}, {}, {}) }
         compose.onNodeWithText("Nada para contar ainda").assertIsDisplayed()
+    }
+
+    @Test
+    fun `clock of the shop`() {
+        var notices by mutableStateOf(emptySet<Int>())
+        show("23-loja", Tab.TIMER) { TimerScreen(accounts, it, notices, { chosen -> notices = chosen }, {}, {}, {}, {}) }
+        compose.onNodeWithText("1:13:00").assertIsDisplayed()
+        compose.onNodeWithText("às 21:00").assertIsDisplayed()
+
+        compose.onNodeWithContentDescription("Avisar quando a loja atualizar").performClick()
+        compose.onNodeWithContentDescription("Avisar às 05:00").performClick()
+        photograph("24-loja-horarios")
+        for (hour in listOf("1h", "9h", "13h", "17h", "21h")) compose.onNode(hasText(hour)).assertIsDisplayed().assertIsOn()
+        compose.onNodeWithText("5h").assertIsDisplayed().assertIsOff()
+        assertEquals(5, notices.size)
     }
 
     @Test
@@ -216,15 +247,23 @@ class ScreensTest {
 
     @Test
     fun settings() {
-        val viewModel = AppViewModel(app.repository, app.contentResolver)
+        val viewModel = AppViewModel(app.repository, app.shop, app.contentResolver)
         show("19-ajustes") { SettingsScreen(viewModel, hasAccounts = true, onBack = {}) }
         compose.onNodeWithText("Salvar cópia").assertIsDisplayed()
     }
 
     @Test
     fun `large text`() {
-        show("20-letra-grande", Tab.TIMER, fontScale = 1.5f) { TimerScreen(accounts, it, {}, {}, {}, {}) }
+        show("20-letra-grande", Tab.TIMER, fontScale = 1.5f) { TimerScreen(accounts, it, emptySet(), {}, {}, {}, {}, {}) }
         compose.onAllNodesWithText("Feito").onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun `large text in the shop`() {
+        show("25-letra-grande-loja", Tab.TIMER, fontScale = 1.5f) { TimerScreen(accounts, it, setOf(0), {}, {}, {}, {}, {}) }
+        compose.onNodeWithText("Loja atualiza em").performClick()
+        photograph("25-letra-grande-loja")
+        compose.onNodeWithText("21h").assertIsDisplayed().assertIsOn()
     }
 
     @Test

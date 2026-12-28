@@ -3,6 +3,7 @@ package com.gerenciadordecontas.ui
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
+import android.text.format.DateFormat
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
@@ -20,8 +21,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.App
 import com.gerenciadordecontas.MainActivity
 import com.gerenciadordecontas.domain.Cooldown
+import com.gerenciadordecontas.domain.Shop
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import java.util.Date
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -117,6 +120,26 @@ class AppFlowTest {
         tap("Excluir")
         waitFor("Nenhuma conta por aqui")
         assertTrue(runBlocking { app.repository.accounts.first() }.isEmpty())
+    }
+
+    @Test
+    fun `the shop gives notice only at the chosen times`() {
+        tap("Contador de tempo")
+        waitFor("Loja atualiza em")
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+
+        compose.onNodeWithContentDescription("Avisar quando a loja atualizar").performClick()
+        waitFor("Toque nos horários em que você quer ser avisado")
+        val next = alarms.scheduledAlarms.single().triggerAtMs
+        assertEquals(Shop.nextChange(System.currentTimeMillis()), next)
+
+        // Leaving out the next change moves the alarm to the one after it.
+        val time = DateFormat.getTimeFormat(app).format(Date(next))
+        compose.onNodeWithContentDescription("Avisar às $time").performClick()
+        compose.waitUntil(5_000) { alarms.scheduledAlarms.single().triggerAtMs == next + Shop.CYCLE_MS }
+
+        compose.onNodeWithContentDescription("Avisar quando a loja atualizar").performClick()
+        compose.waitUntil(5_000) { alarms.scheduledAlarms.isEmpty() }
     }
 
     @Test

@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gerenciadordecontas.R
+import com.gerenciadordecontas.alarm.ShopNotices
 import com.gerenciadordecontas.data.AccountRepository
 import com.gerenciadordecontas.data.BackupAccount
 import com.gerenciadordecontas.data.BackupFile
@@ -34,6 +35,7 @@ class Message(val undo: (() -> Unit)? = null, val rolled: Account? = null, val t
 
 class AppViewModel(
     private val repository: AccountRepository,
+    private val shop: ShopNotices,
     private val files: ContentResolver,
 ) : ViewModel() {
 
@@ -74,6 +76,13 @@ class AppViewModel(
             rolled = account.takeIf { rolled },
         ) { it.getString(text, account.name) }
     }
+
+    // --- Shop
+
+    /** The changes of the shop that the user wants to hear about, by position in the day. */
+    val shopNotices: StateFlow<Set<Int>> = shop.chosen
+
+    fun chooseShopNotices(changes: Set<Int>) = shop.choose(changes)
 
     // --- Accounts
 

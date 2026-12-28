@@ -1,0 +1,43 @@
+package com.gerenciadordecontas.alarm
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.os.Build
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationManagerCompat
+import com.gerenciadordecontas.MainActivity
+import com.gerenciadordecontas.R
+
+/** Fires [intent] at [time], also with the app closed and the phone asleep in a pocket. */
+internal fun AlarmManager.wakeAt(time: Long, intent: PendingIntent) {
+    // Only Android 12 lets the user take exact alarms away; from 13 on they are granted with the installation.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || canScheduleExactAlarms()) {
+        setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, intent)
+    } else {
+        setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, intent)
+    }
+}
+
+/** What a tap on any of the notifications does. */
+internal fun openTimer(context: Context): PendingIntent = PendingIntent.getActivity(
+    context,
+    0,
+    MainActivity.openTimer(context),
+    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+)
+
+/** One channel for each kind of notice, so that the phone's settings can give them different sounds. */
+fun createNoticeChannels(context: Context) {
+    val account = NotificationChannelCompat.Builder(SystemReadyNotices.CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_HIGH)
+        .setName(context.getString(R.string.channel_name))
+        .setDescription(context.getString(R.string.channel_description))
+        .setVibrationEnabled(true)
+        .build()
+    // Less insistent: it can come six times a day and nothing is waiting for it.
+    val shop = NotificationChannelCompat.Builder(ShopNotices.CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+        .setName(context.getString(R.string.shop_channel_name))
+        .setDescription(context.getString(R.string.shop_channel_description))
+        .build()
+    NotificationManagerCompat.from(context).createNotificationChannelsCompat(listOf(account, shop))
+}

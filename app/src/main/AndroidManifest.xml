@@ -10,7 +10,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <!-- Exact alarms: the 2 h notice has to arrive on time. Android 13+ grants USE_EXACT_ALARM at install. -->
+    <!-- Exact alarms: the notices have to arrive on time. Android 13+ grants USE_EXACT_ALARM at install. -->
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
@@ -44,6 +44,11 @@
         <!-- The 2 h alarm of one account, and the "Marcar como feito" button of its notification. -->
         <receiver
             android:name=".alarm.CooldownReceiver"
+            android:exported="false" />
+
+        <!-- The shop has changed, at one of the times the user chose. -->
+        <receiver
+            android:name=".alarm.ShopReceiver"
             android:exported="false" />
 
         <!-- Alarms are lost when the phone restarts, so they are set again here. -->

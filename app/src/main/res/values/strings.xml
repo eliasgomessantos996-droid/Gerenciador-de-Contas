@@ -37,6 +37,7 @@
     <string name="ready_in">Libera em %s</string>
     <string name="ready_at">Libera às %s</string>
     <string name="until">até %s</string>
+    <string name="at_time">às %s</string>
     <string name="ago_now">agora mesmo</string>
     <string name="ago_minutes">há %d min</string>
     <string name="ago_hours">há %d h</string>
@@ -71,13 +72,25 @@
     <string name="released">%s está liberada</string>
     <string name="time_adjusted">Tempo de %s ajustado</string>
 
+    <!-- Shop -->
+    <string name="shop_changes_in">Loja atualiza em</string>
+    <string name="shop_notice">Avisar quando a loja atualizar</string>
+    <string name="shop_notice_at">Avisar às %s</string>
+    <string name="shop_times">Toque nos horários em que você quer ser avisado</string>
+    <string name="on">Ligado</string>
+    <string name="off">Desligado</string>
+    <string name="shop_channel_name">Loja de frutas</string>
+    <string name="shop_channel_description">Avisa quando as frutas da loja mudam, nos horários que você escolheu.</string>
+    <string name="shop_notice_title">A loja de frutas atualizou</string>
+    <string name="shop_notice_text">Dá uma olhada no jogo. A próxima troca é às %s.</string>
+
     <!-- Notices -->
     <string name="channel_name">Conta disponível</string>
     <string name="channel_description">Avisa quando as 2 horas de uma conta terminam.</string>
     <string name="notice_title">%s está disponível</string>
     <string name="notice_text">As 2 horas passaram. Já pode rodar outra fruta.</string>
     <string name="notices_off_title">Avisos desligados</string>
-    <string name="notices_off_text">A contagem funciona, mas o celular não vai te avisar quando uma conta liberar.</string>
+    <string name="notices_off_text">A contagem funciona, mas o celular não vai te avisar quando ela terminar.</string>
     <string name="turn_on">Ativar</string>
 
     <!-- Account form -->
@@ -155,7 +168,6 @@
     <!-- Settings -->
     <string name="section_notices">Avisos</string>
     <string name="notices">Avisar quando liberar</string>
-    <string name="notices_on">Ligado</string>
     <string name="notices_blocked">Desligado: toque para permitir</string>
     <string name="battery">Bateria sem restrição</string>
     <string name="battery_ok">O sistema não vai atrasar os avisos</string>

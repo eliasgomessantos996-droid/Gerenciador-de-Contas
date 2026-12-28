@@ -104,7 +104,7 @@ fun SettingsScreen(viewModel: AppViewModel, hasAccounts: Boolean, onBack: () -> 
             SettingCard(
                 icon = if (noticesOn) R.drawable.ic_notifications else R.drawable.ic_notifications_off,
                 title = stringResource(R.string.notices),
-                text = stringResource(if (noticesOn) R.string.notices_on else R.string.notices_blocked),
+                text = stringResource(if (noticesOn) R.string.on else R.string.notices_blocked),
                 color = if (noticesOn) Palette.Sea else Palette.Gold,
                 onClick = { context.openNoticeSettings() },
             )

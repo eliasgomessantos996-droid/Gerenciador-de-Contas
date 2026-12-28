@@ -4,16 +4,15 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.gerenciadordecontas.App
-import com.gerenciadordecontas.data.AccountRepository
 import kotlinx.coroutines.launch
 
 /** The end of an account's 2 hours, and the "Marcar como feito" button of its notification. */
 class CooldownReceiver : BroadcastReceiver() {
 
-    override fun onReceive(context: Context, intent: Intent) = work(context) { repository ->
+    override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
         when (intent.action) {
-            ACTION_READY -> repository.deliverNotices()
-            ACTION_ROLLED -> intent.data?.schemeSpecificPart?.toLongOrNull()?.let { repository.markRolled(it) }
+            ACTION_READY -> app.repository.deliverNotices()
+            ACTION_ROLLED -> intent.data?.schemeSpecificPart?.toLongOrNull()?.let { app.repository.markRolled(it) }
         }
     }
 
@@ -24,22 +23,37 @@ class CooldownReceiver : BroadcastReceiver() {
     }
 }
 
+/** The shop has just changed. */
+class ShopReceiver : BroadcastReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
+        app.shop.deliver(change = intent.getLongExtra(CHANGE, System.currentTimeMillis()))
+    }
+
+    companion object {
+        const val CHANGE = "troca"
+    }
+}
+
 /**
  * Runs when the phone finishes starting, the app is updated or the clock changes. Alarms do not survive a
  * restart, and an account may have become available while the phone was off.
  */
 class RescheduleReceiver : BroadcastReceiver() {
 
-    override fun onReceive(context: Context, intent: Intent) = work(context) { it.deliverNotices() }
+    override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
+        app.shop.schedule()
+        app.repository.deliverNotices()
+    }
 }
 
-/** Keeps the process alive until the database work is done. */
-private fun BroadcastReceiver.work(context: Context, block: suspend (AccountRepository) -> Unit) {
+/** Keeps the process alive until the work is done. */
+private fun BroadcastReceiver.work(context: Context, block: suspend (App) -> Unit) {
     val app = context.applicationContext as App
     val pending = goAsync()
     app.scope.launch {
         try {
-            block(app.repository)
+            block(app)
         } finally {
             pending.finish()
         }

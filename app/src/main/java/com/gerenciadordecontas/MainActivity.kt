@@ -23,7 +23,8 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val viewModel: AppViewModel by viewModels {
-        viewModelFactory { initializer { AppViewModel((application as App).repository, contentResolver) } }
+        val app = application as App
+        viewModelFactory { initializer { AppViewModel(app.repository, app.shop, contentResolver) } }
     }
 
     /** One event per tap on a notification. */
@@ -39,7 +40,10 @@ class MainActivity : ComponentActivity() {
         app.scope.launch { FruitImages.loadAll(resources) }
         if (savedInstanceState == null) {
             // Recovers the alarms if the system had dropped them, for example after a forced stop.
-            app.scope.launch { app.repository.deliverNotices(show = false) }
+            app.scope.launch {
+                app.shop.schedule()
+                app.repository.deliverNotices(show = false)
+            }
             handle(intent)
         }
 

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.NotificationManagerCompat
@@ -22,17 +23,22 @@ import com.gerenciadordecontas.alarm.SystemReadyNotices
 /**
  * Asks to show notifications, if that is still to be asked. Called when the first countdown starts, which is
  * when the question makes sense; the system itself stops showing it after two refusals.
+ *
+ * [onAnswer] is told, right away when there is nothing to ask, whether the notices of the [channel] can be shown.
  */
 @Composable
-fun rememberNoticePermission(): () -> Unit {
+fun rememberNoticePermission(channel: String = SystemReadyNotices.CHANNEL_ID, onAnswer: (allowed: Boolean) -> Unit = {}): () -> Unit {
     val context = LocalContext.current
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val answer by rememberUpdatedState { onAnswer(context.canShowNotices(channel)) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { answer() }
     return remember(launcher) {
         {
             if (Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) {
                 launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                answer()
             }
         }
     }
@@ -42,18 +48,18 @@ fun rememberNoticePermission(): () -> Unit {
 @Composable
 fun noticesEnabled(): Boolean {
     val context = LocalContext.current
-    var enabled by remember { mutableStateOf(context.canShowNotices()) }
+    var enabled by remember { mutableStateOf(context.canShowNotices(SystemReadyNotices.CHANNEL_ID)) }
     LifecycleResumeEffect(Unit) {
-        enabled = context.canShowNotices()
+        enabled = context.canShowNotices(SystemReadyNotices.CHANNEL_ID)
         onPauseOrDispose { }
     }
     return enabled
 }
 
-private fun Context.canShowNotices(): Boolean {
+private fun Context.canShowNotices(channel: String): Boolean {
     val manager = NotificationManagerCompat.from(this)
-    val channel = manager.getNotificationChannelCompat(SystemReadyNotices.CHANNEL_ID)
-    return manager.areNotificationsEnabled() && channel?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+    return manager.areNotificationsEnabled() &&
+        manager.getNotificationChannelCompat(channel)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
 }
 
 fun Context.openNoticeSettings() = startActivity(

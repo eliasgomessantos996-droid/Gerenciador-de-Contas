@@ -42,8 +42,16 @@ fun createNoticeChannels(context: Context) {
         .setName(context.getString(R.string.shop_channel_name))
         .setDescription(context.getString(R.string.shop_channel_description))
         .build()
+    // Appears over the screen when the user asks for it, and stays at the top of the bar. Never makes a sound.
+    val spin = NotificationChannelCompat.Builder(SpinNotice.CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_HIGH)
+        .setName(context.getString(R.string.spin_channel_name))
+        .setDescription(context.getString(R.string.spin_channel_description))
+        .setSound(null, null)
+        .setVibrationEnabled(false)
+        .setShowBadge(false)
+        .build()
     val notifications = NotificationManagerCompat.from(context)
-    notifications.createNotificationChannelsCompat(listOf(account, shop))
+    notifications.createNotificationChannelsCompat(listOf(account, spin, shop))
 
     if (Presents.next(System.currentTimeMillis()) == null) {
         notifications.deleteNotificationChannel(PresentNotices.CHANNEL_ID) // Christmas is over.

@@ -3,8 +3,10 @@ package com.gerenciadordecontas.ui
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
@@ -27,6 +29,7 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.content.getSystemService
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -53,6 +56,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlarmManager
+import org.robolectric.shadows.ShadowSettings
 
 /** Uses the whole app the way the user does, from the first launch. */
 @OptIn(ExperimentalTestApi::class, ExperimentalRoborazziApi::class)
@@ -229,6 +233,69 @@ class AppFlowTest {
         waitFor("Disponíveis")
         assertEquals(null, account().readyAt)
         assertTrue(alarms.scheduledAlarms.isEmpty())
+    }
+
+    private val notifications = shadowOf(app.getSystemService<NotificationManager>()!!)
+
+    /** What Android opened for the app, such as one of its settings. */
+    private fun opened(): String? = shadowOf(app as Application).nextStartedActivity?.action
+
+    @Test
+    fun `going to roll a fruit in the game`() {
+        ShadowSettings.setCanDrawOverlays(false)
+        addAccount("farm_01")
+        tap("Contador de tempo")
+        tap("Ir fazer")
+
+        // The first time it offers the window over the game.
+        waitFor("Janelinha por cima do jogo")
+        assertEquals("Rodando em farm_01", shadowOf(notifications.allNotifications.single()).contentTitle)
+        tap("Agora não")
+        waitFor("Vá girar em farm_01. Depois, puxe as notificações e toque em Marcar feito.")
+        waitUntilGone("Janelinha por cima do jogo")
+        waitFor("Rodando agora")
+        assertEquals("nothing starts to count yet", null, account().readyAt)
+
+        tap("farm_01")
+        tap("Cancelar")
+        waitFor("Tudo bem, farm_01 continua disponível")
+        assertEquals(0, notifications.size())
+
+        tap("Ir fazer")
+        waitFor("Vá girar em farm_01. Depois, puxe as notificações e toque em Marcar feito.")
+        compose.onNodeWithText("Janelinha por cima do jogo").assertDoesNotExist()
+        tap("Marcar como feito")
+        waitFor("2 horas contando em farm_01")
+        assertEquals(0, notifications.size())
+    }
+
+    @Test
+    fun `turning on the window over the game`() {
+        ShadowSettings.setCanDrawOverlays(false)
+        addAccount("farm_01")
+        tap("Contador de tempo")
+        tap("Ir fazer")
+        tap("Permitir")
+        compose.waitUntil(5_000) { opened() == Settings.ACTION_MANAGE_OVERLAY_PERMISSION }
+
+        ShadowSettings.setCanDrawOverlays(true)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        waitFor("Pronto! A pergunta vai abrir por cima do jogo.")
+        waitUntilGone("Janelinha por cima do jogo")
+        waitFor("Rodando agora")
+    }
+
+    @Test
+    fun `going to roll a fruit needs the notifications`() {
+        shadowOf(app.getSystemService<NotificationManager>()!!).setNotificationsEnabled(false)
+        addAccount("farm_01")
+        tap("Contador de tempo")
+        tap("Ir fazer")
+        waitFor("O “Ir fazer” funciona pelas notificações. Ative para usar.")
+        compose.onNodeWithText("Rodando agora").assertDoesNotExist()
+        compose.onAllNodes(hasText("Ativar") and hasClickAction()).onFirst().performClick()
+        compose.waitUntil(5_000) { opened() == Settings.ACTION_APP_NOTIFICATION_SETTINGS }
     }
 
     @Test

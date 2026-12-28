@@ -22,7 +22,7 @@ data class ListedValue(
 }
 
 /**
- * The trade values that come with the app, which has no internet to look for them. The game has no official ones:
+ * The trade values that come with the app, which does not look for them on the internet. The game has no official ones:
  * these are what the editors of a wiki see players giving.
  *
  * Adapted from the "Тир-Лист" of the Russian Blox Fruits Wiki, kept by Mirozvorec1 and OswinDeira

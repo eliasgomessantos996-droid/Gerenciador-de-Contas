@@ -77,6 +77,7 @@ import com.gerenciadordecontas.ui.components.BackBar
 import com.gerenciadordecontas.ui.components.BlockButton
 import com.gerenciadordecontas.ui.components.BlockCard
 import com.gerenciadordecontas.ui.components.BlockDial
+import com.gerenciadordecontas.ui.components.ButtonPair
 import com.gerenciadordecontas.ui.components.FruitTile
 import com.gerenciadordecontas.ui.components.IconBlock
 import com.gerenciadordecontas.ui.components.RollingText
@@ -91,6 +92,7 @@ import com.gerenciadordecontas.ui.fruits.FruitSheet
 import com.gerenciadordecontas.ui.fruits.ValueSheets
 import com.gerenciadordecontas.ui.rolls.RollImage
 import com.gerenciadordecontas.ui.screenPadding
+import com.gerenciadordecontas.ui.spin.SpinButton
 import com.gerenciadordecontas.ui.theme.CodeStyle
 import com.gerenciadordecontas.ui.theme.CountdownStyle
 import com.gerenciadordecontas.ui.theme.Palette
@@ -106,6 +108,9 @@ fun AccountScreen(
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    isSpinning: Boolean,
+    onSpin: () -> Unit,
+    onStopSpin: () -> Unit,
     onDone: () -> Unit,
     onSetRemaining: (Long) -> Unit,
     onRegisterFruit: () -> Unit,
@@ -136,6 +141,9 @@ fun AccountScreen(
                 Timer(
                     account = account,
                     now = now,
+                    isSpinning = isSpinning,
+                    onSpin = onSpin,
+                    onStopSpin = onStopSpin,
                     onDone = {
                         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                         onDone()
@@ -288,6 +296,9 @@ private fun RolledCard(roll: Roll, fruit: Fruit, onClick: () -> Unit) {
 private fun Timer(
     account: Account,
     now: State<Long>,
+    isSpinning: Boolean,
+    onSpin: () -> Unit,
+    onStopSpin: () -> Unit,
     onDone: () -> Unit,
     onAdjust: () -> Unit,
     onRelease: () -> Unit,
@@ -311,7 +322,7 @@ private fun Timer(
             ) { isReady ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     AccountTile(account.name, account.color, Modifier.size(52.dp), radius = 15.dp, textSize = 21)
-                    if (isReady) ReadyText(account, now) else WaitingText(account, now)
+                    if (isReady) ReadyText(account, isSpinning, now) else WaitingText(account, now)
                 }
             }
         }
@@ -330,7 +341,10 @@ private fun Timer(
                         color = Palette.Sea,
                         ink = Palette.SeaInk,
                     )
-                    SoftButton(stringResource(R.string.adjust_time), onAdjust, Modifier.fillMaxWidth(), icon = R.drawable.ic_tune, color = Palette.Mist)
+                    ButtonPair(
+                        { SpinButton(isSpinning, onSpin, onStopSpin, it) },
+                        { SoftButton(stringResource(R.string.adjust_time), onAdjust, it, color = Palette.Mist) },
+                    )
                 } else {
                     val roll = account.lastRoll
                     if (roll?.fruit == null) {
@@ -338,10 +352,10 @@ private fun Timer(
                     } else {
                         RolledCard(roll, roll.fruit, onRegisterFruit)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SoftButton(stringResource(R.string.adjust_time), onAdjust, Modifier.weight(1f), color = Palette.Mist)
-                        SoftButton(stringResource(R.string.release_now), onRelease, Modifier.weight(1f), color = Palette.Mist)
-                    }
+                    ButtonPair(
+                        { SoftButton(stringResource(R.string.adjust_time), onAdjust, it, color = Palette.Mist) },
+                        { SoftButton(stringResource(R.string.release_now), onRelease, it, color = Palette.Mist) },
+                    )
                 }
             }
         }
@@ -349,11 +363,11 @@ private fun Timer(
 }
 
 @Composable
-private fun ReadyText(account: Account, now: State<Long>) {
+private fun ReadyText(account: Account, isSpinning: Boolean, now: State<Long>) {
     Text(
-        stringResource(R.string.available),
+        stringResource(if (isSpinning) R.string.spin_going else R.string.available),
         style = MaterialTheme.typography.headlineMedium,
-        color = Palette.Sea,
+        color = if (isSpinning) Palette.Gold else Palette.Sea,
         modifier = Modifier.padding(top = 10.dp),
     )
     account.readyAt?.let {

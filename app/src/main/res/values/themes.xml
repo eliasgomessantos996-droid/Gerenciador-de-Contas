@@ -8,6 +8,18 @@
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
+    <!-- In front of the game, which stays in sight behind it. -->
+    <style name="Theme.App.OverGame">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <style name="Animation.SpinWindow" parent="">
+        <item name="android:windowEnterAnimation">@anim/spin_window_in</item>
+        <item name="android:windowExitAnimation">@anim/spin_window_out</item>
+    </style>
+
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/abyss</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>

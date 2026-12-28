@@ -9,13 +9,16 @@ import com.gerenciadordecontas.domain.wishedInShop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** The end of an account's 2 hours, and the "Marcar como feito" button of its notification. */
+/** The end of an account's 2 hours, and the buttons of its notifications that do not open anything. */
 class CooldownReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
+        val id = intent.data?.schemeSpecificPart?.toLongOrNull()
         when (intent.action) {
             ACTION_READY -> app.repository.deliverNotices()
-            ACTION_ROLLED -> intent.data?.schemeSpecificPart?.toLongOrNull()?.let { app.repository.markRolled(it) }
+            // Without the account, which is the case of the notification that the settings show as an example, it just goes away.
+            ACTION_ROLLED -> if (id != null && app.repository.markRolled(id) == null) app.notices.clear(id)
+            ACTION_GAVE_UP -> if (id != null) app.spin.stop(id)
         }
         app.widgets.refresh()
     }
@@ -23,6 +26,7 @@ class CooldownReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_READY = "com.gerenciadordecontas.READY"
         const val ACTION_ROLLED = "com.gerenciadordecontas.ROLLED"
+        const val ACTION_GAVE_UP = "com.gerenciadordecontas.GAVE_UP"
         const val SCHEME = "conta"
     }
 }
@@ -65,7 +69,7 @@ class PresentReceiver : BroadcastReceiver() {
 class RescheduleReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
-        app.scheduleGameNotices()
+        app.restoreNotices()
         app.repository.deliverNotices()
         app.widgets.refresh()
     }

@@ -1,19 +1,15 @@
 package com.gerenciadordecontas.ui
 
-import android.content.ContentResolver
 import android.content.res.Resources
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.gerenciadordecontas.App
 import com.gerenciadordecontas.R
-import com.gerenciadordecontas.alarm.PresentNotices
-import com.gerenciadordecontas.alarm.ShopNotices
 import com.gerenciadordecontas.data.AccountRepository
 import com.gerenciadordecontas.data.Backup
 import com.gerenciadordecontas.data.BackupFile
-import com.gerenciadordecontas.data.FruitMarkRepository
-import com.gerenciadordecontas.data.StockRepository
 import com.gerenciadordecontas.data.StockState
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Fruit
@@ -23,7 +19,7 @@ import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.RollStats
 import com.gerenciadordecontas.domain.Shop
-import com.gerenciadordecontas.widget.AccountWidgets
+import com.gerenciadordecontas.ui.spin.SpinWindow
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -49,18 +45,23 @@ class Message(val undo: (() -> Unit)? = null, val next: Next? = null, val text: 
 
         /** To be told when a fruit gets to one of the shops. */
         class ShopNotice(val turnOn: () -> Unit) : Next
+
+        /** To let the app show notifications. */
+        data object TurnOnNotices : Next
     }
 }
 
-class AppViewModel(
-    private val repository: AccountRepository,
-    private val fruitMarks: FruitMarkRepository,
-    private val stockReader: StockRepository,
-    private val shop: ShopNotices,
-    private val presentNotices: PresentNotices,
-    private val widgets: AccountWidgets,
-    private val files: ContentResolver,
-) : ViewModel() {
+class AppViewModel(app: App) : ViewModel() {
+
+    private val repository = app.repository
+    private val fruitMarks = app.marks
+    private val stockReader = app.stock
+    private val shop = app.shop
+    private val presentNotices = app.presents
+    private val readyNotices = app.notices
+    private val spin = app.spin
+    private val widgets = app.widgets
+    private val files = app.contentResolver
 
     /**
      * Null until the database answers; the splash screen stays until then. It is read right away, without waiting
@@ -95,6 +96,24 @@ class AppViewModel(
     ) {
         if (change == null) return // The account was deleted in the meantime.
         say({ viewModelScope.launch { repository.undo(account.id, change) } }, next) { it.getString(text, account.name) }
+    }
+
+    // --- Rolling a fruit right now
+
+    /** The account that is waiting in the notification bar to be marked as done, by id. */
+    val spinning: StateFlow<Long?> = spin.accountId
+
+    val spinWindow: SpinWindow = app.spinWindow
+
+    fun startSpin(account: Account) = spin.start(account.id, account.name)
+
+    fun saySpinStarted(account: Account) = say { it.getString(R.string.spin_started, account.name) }
+
+    fun sayNoticesNeeded() = say(next = Message.Next.TurnOnNotices) { it.getString(R.string.spin_needs_notices) }
+
+    fun stopSpin(account: Account) {
+        spin.stop(account.id)
+        say { it.getString(R.string.spin_stopped, account.name) }
     }
 
     // --- Rolls
@@ -203,7 +222,10 @@ class AppViewModel(
         }
     }
 
-    // --- Widget
+    // --- Settings
+
+    /** Shows the notification of an account that does not exist. */
+    fun testNotice(name: String) = readyNotices.show(accountId = 0, name, System.currentTimeMillis())
 
     /** Asks the home screen to add the widget. False when it has to be added there by hand. */
     fun addWidget(): Boolean = widgets.requestPin()

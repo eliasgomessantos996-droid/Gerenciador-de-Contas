@@ -30,7 +30,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.App
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.alarm.CooldownReceiver
-import com.gerenciadordecontas.alarm.SystemReadyNotices
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.turns
@@ -153,7 +152,7 @@ class AccountsWidgetTest {
         waitFor(widget, "1", "liberada", "01", "farm_01")
 
         // The button of the notification.
-        SystemReadyNotices(app).show(id, "farm_01", System.currentTimeMillis())
+        app.notices.show(id, "farm_01", System.currentTimeMillis())
         shadowOf(app.getSystemService<NotificationManager>()!!).allNotifications.single().actions.single().actionIntent.send()
         waitFor(widget, "Nenhuma liberada", "h:mm:ss", "01", "farm_01", "h:mm:ss")
         val countdown = shadowOf(manager).getViewFor(widget).findViewById<Chronometer>(R.id.widget_account_countdown)

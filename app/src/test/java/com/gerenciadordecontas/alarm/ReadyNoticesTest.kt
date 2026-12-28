@@ -55,7 +55,7 @@ class ReadyNoticesTest {
 
     @Test
     fun `the alarm is exact, wakes the phone and works while it sleeps`() {
-        SystemReadyNotices(app).schedule(1, 1_900_000_000_000)
+        app.notices.schedule(1, 1_900_000_000_000)
         val alarm = alarms.scheduledAlarms.single()
         assertEquals(1_900_000_000_000, alarm.triggerAtMs)
         assertEquals(AlarmManager.RTC_WAKEUP, alarm.getType())
@@ -65,7 +65,7 @@ class ReadyNoticesTest {
 
     @Test
     fun `there is one alarm for each account`() {
-        val notices = SystemReadyNotices(app)
+        val notices = app.notices
         notices.schedule(1, 1_900_000_000_000)
         notices.schedule(2, 1_900_000_500_000)
         notices.schedule(1, 1_900_000_900_000)
@@ -77,7 +77,7 @@ class ReadyNoticesTest {
     @Test
     fun `without permission for exact alarms it still sets one`() {
         ShadowAlarmManager.setCanScheduleExactAlarms(false)
-        SystemReadyNotices(app).schedule(1, 1_900_000_000_000)
+        app.notices.schedule(1, 1_900_000_000_000)
         assertTrue(alarms.scheduledAlarms.single().isAllowWhileIdle)
     }
 
@@ -106,7 +106,7 @@ class ReadyNoticesTest {
         val id = add("farm_02")
         app.repository.markRolled(id)
         val readyAt = alarms.scheduledAlarms.single().triggerAtMs
-        SystemReadyNotices(app).clear(id) // What the system does when it turns off.
+        app.notices.clear(id) // What the system does when it turns off.
         assertTrue(alarms.scheduledAlarms.isEmpty())
 
         app.sendBroadcast(Intent(Intent.ACTION_BOOT_COMPLETED))

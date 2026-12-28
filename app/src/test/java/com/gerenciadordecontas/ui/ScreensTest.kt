@@ -3,7 +3,9 @@ package com.gerenciadordecontas.ui
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
@@ -14,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -35,6 +38,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.TestApp
@@ -59,6 +63,7 @@ import com.gerenciadordecontas.domain.wishedInShop
 import com.gerenciadordecontas.ui.accounts.AccountFormScreen
 import com.gerenciadordecontas.ui.accounts.AccountScreen
 import com.gerenciadordecontas.ui.accounts.AccountsScreen
+import com.gerenciadordecontas.ui.components.AppSheet
 import com.gerenciadordecontas.ui.components.FruitImages
 import com.gerenciadordecontas.ui.fruits.AccountFruitsScreen
 import com.gerenciadordecontas.ui.fruits.FruitScreen
@@ -70,6 +75,9 @@ import com.gerenciadordecontas.ui.fruits.WishListScreen
 import com.gerenciadordecontas.ui.rolls.RollsScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
 import com.gerenciadordecontas.ui.shop.ShopScreen
+import com.gerenciadordecontas.ui.spin.SpinPanel
+import com.gerenciadordecontas.ui.spin.SpinPanelSize
+import com.gerenciadordecontas.ui.spin.WindowPermission
 import com.gerenciadordecontas.ui.theme.AppTheme
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.timer.TimerScreen
@@ -214,7 +222,8 @@ class ScreensTest {
         presents: Presents.Choice = Presents.Choice(),
         onPresents: (Presents.Choice) -> Unit = {},
         rolls: List<Roll> = this.rolls,
-    ) = TimerScreen(accounts, rolls, now, stock, marks.wishedInShop(), false, {}, presents, onPresents, {}, {}, {}, {}, {})
+        spinning: Long? = null,
+    ) = TimerScreen(accounts, rolls, now, stock, marks.wishedInShop(), false, {}, presents, onPresents, spinning, {}, {}, {}, {}, {}, {}, {})
 
     // --- Tabs
 
@@ -785,12 +794,185 @@ class ScreensTest {
         compose.onNodeWithText("Vale a pena!").assertExists()
     }
 
+    // --- Rolling a fruit right now
+
+    @Test
+    fun `the account that is rolling`() {
+        time = at("2027-01-10T14:20")
+        show("90-ir-fazer", Tab.TIMER) { Timer(accounts, it, spinning = 4) }
+        compose.onNodeWithText("Rodando agora").assertIsDisplayed()
+        compose.onNodeWithText("Cancelar").assertIsDisplayed()
+        compose.onAllNodesWithText("Ir fazer").onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun `the page of the account that is rolling`() {
+        showAccount("91-ir-fazer-conta", accounts[0], isSpinning = true)
+        compose.onNodeWithText("Rodando agora").assertIsDisplayed()
+        compose.onNodeWithText("Cancelar").assertIsDisplayed()
+        compose.onNodeWithText("Marcar como feito").assertIsDisplayed()
+    }
+
+    private val answers = mutableListOf<String>()
+
+    /** The question over something that could be the game. */
+    private fun showPanel(picture: String, account: Account = accounts[0], fontScale: Float = 1f) = show(picture, fontScale = fontScale) {
+        val sky = Brush.verticalGradient(0f to Color(0xFF7CC6F2), 0.55f to Color(0xFFCDEBFA), 0.55f to Color(0xFF1E7FB8), 1f to Color(0xFF0E4B78))
+        BoxWithConstraints(Modifier.fillMaxSize().background(sky), contentAlignment = Alignment.Center) {
+            SpinPanel(
+                account,
+                marks,
+                SpinPanelSize.fitting(maxWidth - 24.dp, maxHeight - 24.dp),
+                onAnswer = { fruit, kept -> answers += "${fruit.id} $kept" },
+                onNotYet = { answers += "not yet" },
+                onClose = { answers += "closed" },
+                canMove = true,
+            )
+        }
+    }
+
+    private fun choosing() {
+        compose.onNodeWithText("Qual fruta saiu?").assertIsDisplayed()
+        compose.onNodeWithText("Ainda não girei").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Blade, Comum").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Fechar sem anotar a fruta").assertIsDisplayed()
+        compose.onNodeWithText("Mítica").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Gravity, Mítica").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Blade, Comum").assertDoesNotExist()
+        compose.onNodeWithText("Todas").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Rocket, Comum").assertIsDisplayed()
+    }
+
+    /** It already has one. */
+    private fun repeated(picture: String) {
+        compose.onNodeWithContentDescription("Rocket, Comum").performClick()
+        photograph(picture)
+        compose.onNodeWithText("Veio repetida?").assertIsDisplayed()
+        compose.onNodeWithText("Joguei fora").assertIsDisplayed()
+        compose.onNodeWithText("Guardei mesmo assim").assertIsDisplayed()
+        assertEquals(emptyList<String>(), answers)
+        compose.onNodeWithText("Foi outra fruta").performClick()
+        compose.onNodeWithText("Qual fruta saiu?").assertIsDisplayed()
+    }
+
+    private fun answered(picture: String) {
+        compose.mainClock.autoAdvance = false // Or it would go on until the panel closes by itself.
+        compose.onNodeWithContentDescription("Blade, Comum").performClick()
+        compose.mainClock.advanceTimeBy(1_500)
+        photograph(picture)
+        compose.onNodeWithText("Blade guardada em farm_01").assertIsDisplayed()
+        compose.onNodeWithText("As 2 horas já estão contando.").assertIsDisplayed()
+        compose.onNodeWithText("Corrigir").assertIsDisplayed()
+        compose.onNodeWithText("Joguei fora").assertIsDisplayed()
+        assertEquals(listOf("blade true"), answers)
+    }
+
+    @Test
+    fun `asking over the game`() {
+        showPanel("92-janela")
+        choosing()
+        repeated("93-janela-repetida")
+        answered("94-janela-pronto")
+        compose.onNodeWithText("Joguei fora").performClick()
+        compose.mainClock.advanceTimeBy(1_500)
+        photograph("95-janela-jogada-fora")
+        compose.onNodeWithText("Blade jogada fora").assertIsDisplayed()
+        compose.onNodeWithText("Joguei fora").assertDoesNotExist()
+        assertEquals(listOf("blade true", "blade false"), answers)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w780dp-h360dp-land-xhdpi")
+    fun `asking over a game that is played lying down`() {
+        showPanel("96-janela-deitada")
+        choosing()
+        repeated("97-janela-deitada-repetida")
+        answered("98-janela-deitada-pronto")
+    }
+
+    @Test
+    fun `the answer stays for a while and then goes away by itself`() {
+        showPanel("92-janela")
+        compose.onNodeWithText("Ainda não girei").performClick()
+        compose.mainClock.advanceTimeBy(60_000)
+        assertEquals("nothing goes away while the question is open", listOf("not yet"), answers)
+
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithContentDescription("Blade, Comum").performClick()
+        compose.mainClock.advanceTimeBy(4_000)
+        assertEquals(listOf("not yet", "blade true"), answers)
+        compose.onNodeWithText("Corrigir").performClick()
+        compose.mainClock.advanceTimeBy(10_000)
+        assertEquals("the user went back to correct it", listOf("not yet", "blade true"), answers)
+        compose.onNodeWithContentDescription("Spin, Comum").performClick()
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithText("Guardei mesmo assim").performClick()
+        compose.mainClock.advanceTimeBy(5_500)
+        assertEquals(listOf("not yet", "blade true", "spin true", "closed"), answers)
+    }
+
+    @Test
+    fun `a double tap does not press what has just appeared under the finger`() {
+        showPanel("92-janela")
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithContentDescription("Blade, Comum").performClick()
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("Joguei fora").performClick()
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals(listOf("blade true"), answers)
+        compose.onNodeWithText("Joguei fora").performClick()
+        compose.mainClock.advanceTimeBy(100)
+        assertEquals("but it works as soon as the page is there", listOf("blade true", "blade false"), answers)
+    }
+
+    @Test
+    fun `large text over the game`() {
+        showPanel("99-letra-grande-janela", fontScale = 1.5f)
+        compose.onNodeWithText("Qual fruta saiu?").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Blade, Comum").performClick()
+        photograph("100-letra-grande-janela-pronto")
+        compose.onNodeWithText("Corrigir").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w640dp-h340dp-land-xhdpi")
+    fun `large text over the game on a small phone lying down`() {
+        showPanel("101-letra-grande-janela-deitada", fontScale = 1.5f)
+        compose.onNodeWithText("Qual fruta saiu?").assertIsDisplayed()
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test
+    fun `offering the window over the game`() {
+        show("102-janela-permitir") { AppSheet({}) { WindowPermission(false, { answers += "allow" }, {}, { answers += "no" }) } }
+        compose.onNodeWithText("Janelinha por cima do jogo").assertIsDisplayed()
+        compose.onNodeWithText("Permitir").performClick()
+        compose.onNodeWithText("Agora não").performClick()
+        assertEquals(listOf("allow", "no"), answers)
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test
+    fun `Android does not want to allow the window`() {
+        show("103-janela-restrita") { AppSheet({}) { WindowPermission(true, {}, { answers += "details" }, {}) } }
+        compose.onNodeWithText("Abrir informações do app").performScrollTo().performClick()
+        photograph("103-janela-restrita")
+        assertEquals(listOf("details"), answers)
+    }
+
     // --- One account
 
-    private fun showAccount(picture: String, account: Account, fontScale: Float = 1f, marks: Map<String, FruitMark> = this.marks) =
-        show(picture, fontScale = fontScale) {
-            AccountScreen(account, marks, it, { Password.Known("Il1O0-s3nh@") }, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _, _ -> }, {})
-        }
+    private fun showAccount(
+        picture: String,
+        account: Account,
+        fontScale: Float = 1f,
+        marks: Map<String, FruitMark> = this.marks,
+        isSpinning: Boolean = false,
+    ) = show(picture, fontScale = fontScale) {
+        AccountScreen(
+            account, marks, it, { Password.Known("Il1O0-s3nh@") }, {}, {}, {}, isSpinning, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _, _ -> }, {},
+        )
+    }
 
     @Test
     fun `available account`() {
@@ -890,7 +1072,7 @@ class ScreensTest {
 
     @Test
     fun settings() {
-        val viewModel = AppViewModel(app.repository, app.marks, app.stock, app.shop, app.presents, app.widgets, app.contentResolver)
+        val viewModel = AppViewModel(app)
         show("19-ajustes") { SettingsScreen(viewModel, hasAccounts = true, onBack = {}) }
         compose.onNodeWithText("Salvar cópia").assertIsDisplayed()
 
@@ -907,7 +1089,11 @@ class ScreensTest {
     @Test
     fun `large text`() {
         show("20-letra-grande", Tab.TIMER, fontScale = 1.5f) { Timer(accounts, it) }
-        compose.onAllNodesWithText("Feito").onFirst().assertIsDisplayed()
+        scrollTo("Bloqueadas")
+        photograph("20-letra-grande-contas")
+        compose.onNodeWithText("farm_10").assertExists()
+        compose.onAllNodesWithText("Feito").onFirst().assertExists()
+        compose.onAllNodesWithText("Ir fazer").onFirst().assertExists()
     }
 
     @Test

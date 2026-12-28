@@ -27,7 +27,7 @@ import com.gerenciadordecontas.ui.components.Stepper
 import com.gerenciadordecontas.ui.theme.color
 
 /** A roll usually gives an ordinary fruit, so those come first when registering one. */
-private val MostLikelyFirst: Comparator<Fruit> =
+internal val MostLikelyFirst: Comparator<Fruit> =
     compareBy<Fruit> { it.rarity }.thenBy { it.beli ?: Int.MAX_VALUE }.thenBy { it.name }
 
 /** "Which fruit came out?" of a [roll]: one tap answers it. The [account] is null when it no longer exists. */

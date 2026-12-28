@@ -6,6 +6,7 @@
     <string name="back">Voltar</string>
     <string name="cancel">Cancelar</string>
     <string name="undo">Desfazer</string>
+    <string name="close">Fechar</string>
     <string name="save">Salvar</string>
     <string name="delete">Excluir</string>
     <string name="search_clear">Limpar busca</string>
@@ -94,6 +95,7 @@
     <string name="spin_answered_thrown_away">%1$s jogada fora</string>
     <string name="spin_answered_text">As 2 horas já estão contando.</string>
     <string name="spin_correct">Corrigir</string>
+    <string name="spin_other_fruit">Foi outra fruta</string>
     <string name="spin_leave_blank">Fechar sem anotar a fruta</string>
     <string name="window_title">Janelinha por cima do jogo</string>
     <string name="window_ask">Quando você tocar em Marcar feito, uma janelinha pode abrir no meio do jogo e perguntar qual fruta saiu.</string>

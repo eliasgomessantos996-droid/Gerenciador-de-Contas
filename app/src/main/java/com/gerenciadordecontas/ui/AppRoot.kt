@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -75,8 +76,10 @@ import com.gerenciadordecontas.ui.fruits.WishListScreen
 import com.gerenciadordecontas.ui.rolls.RollsScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
 import com.gerenciadordecontas.ui.shop.ShopScreen
+import com.gerenciadordecontas.ui.spin.rememberGoSpin
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.timer.TimerScreen
+import com.gerenciadordecontas.ui.timer.openNoticeSettings
 import com.gerenciadordecontas.ui.timer.rememberNoticePermission
 import com.gerenciadordecontas.ui.trade.SuggestionsScreen
 import com.gerenciadordecontas.ui.trade.TradePickerScreen
@@ -153,9 +156,12 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
     val wishes = remember(marks) { marks.wishedInShop() }
     val presents by viewModel.presents.collectAsStateWithLifecycle()
     val now = rememberNow()
+    val spinning by viewModel.spinning.collectAsStateWithLifecycle()
     val askToNotify = rememberNoticePermission()
+    val goSpin = rememberGoSpin(viewModel, accounts.orEmpty())
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
+    val context = LocalContext.current
     val current by nav.currentBackStackEntryAsState()
     val tab = current?.tab()
     val lastTab = rememberLast(tab) ?: Tab.ACCOUNTS
@@ -184,6 +190,9 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                         is Next.ShopNotice -> MessageVisuals.Next(resources.getString(R.string.wish_turn_on), R.drawable.ic_notifications) {
                             next.turnOn()
                             askToNotify()
+                        }
+                        Next.TurnOnNotices -> MessageVisuals.Next(resources.getString(R.string.turn_on), R.drawable.ic_notifications) {
+                            context.openNoticeSettings()
                         }
                         null -> null
                     },
@@ -235,6 +244,9 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                                 viewModel.choosePresents(it)
                                 if (it.slots.isNotEmpty()) askToNotify()
                             },
+                            spinning = spinning,
+                            onSpin = goSpin,
+                            onStopSpin = viewModel::stopSpin,
                             onDone = {
                                 viewModel.markRolled(it)
                                 askToNotify()
@@ -377,6 +389,9 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                                     viewModel.delete(account)
                                     nav.leave(entry)
                                 },
+                                isSpinning = spinning == id,
+                                onSpin = { goSpin(account) },
+                                onStopSpin = { viewModel.stopSpin(account) },
                                 onDone = {
                                     viewModel.markRolled(account)
                                     askToNotify()

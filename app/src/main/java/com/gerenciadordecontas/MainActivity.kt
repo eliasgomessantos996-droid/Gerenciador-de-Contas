@@ -22,10 +22,7 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
-    private val viewModel: AppViewModel by viewModels {
-        val app = application as App
-        viewModelFactory { initializer { AppViewModel(app.repository, app.marks, app.stock, app.shop, app.presents, app.widgets, contentResolver) } }
-    }
+    private val viewModel: AppViewModel by viewModels { viewModelFactory { initializer { AppViewModel(application as App) } } }
 
     /** Where a notification can lead to. */
     enum class Place { TIMER, SHOP }
@@ -45,7 +42,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             // Recovers the alarms if the system had dropped them, for example after a forced stop.
             app.scope.launch {
-                app.scheduleGameNotices()
+                app.restoreNotices()
                 app.repository.deliverNotices(show = false)
             }
             handle(intent)
@@ -54,6 +51,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             AppTheme { AppRoot(viewModel, requests.receiveAsFlow()) }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        (application as App).spinWindow.close() // The app itself asks the same, and the window would be in the way.
     }
 
     override fun onNewIntent(intent: Intent) {

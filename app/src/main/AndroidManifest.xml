@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- To ask which fruit came out in a small window over the game, if the user turns it on. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Exact alarms: the notices have to arrive on time. Android 13+ grants USE_EXACT_ALARM at install. -->
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
@@ -39,7 +41,20 @@
             </intent-filter>
         </activity>
 
-        <!-- The 2 h alarm of one account, and the "Marcar como feito" button of its notification. -->
+        <!-- "Marcar feito" in a notification. It is on its own, so that it does not bring the rest of the app in front of the game,
+             and it stays the way the game is: lying down or not. -->
+        <activity
+            android:name=".ui.spin.SpinDoneActivity"
+            android:configChanges="colorMode|density|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="behind"
+            android:taskAffinity=""
+            android:theme="@style/Theme.App.OverGame"
+            tools:ignore="DiscouragedApi" />
+
+        <!-- The 2 h alarm of one account, and the buttons of its notifications that do not open anything. -->
         <receiver
             android:name=".alarm.CooldownReceiver"
             android:exported="false" />

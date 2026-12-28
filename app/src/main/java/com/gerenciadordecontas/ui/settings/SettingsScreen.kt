@@ -63,13 +63,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gerenciadordecontas.BuildConfig
 import com.gerenciadordecontas.R
-import com.gerenciadordecontas.alarm.SystemReadyNotices
 import com.gerenciadordecontas.ui.AppViewModel
 import com.gerenciadordecontas.ui.AppViewModel.BackupState
 import com.gerenciadordecontas.ui.components.BackBar
 import com.gerenciadordecontas.ui.components.BlockCard
 import com.gerenciadordecontas.ui.components.SectionTitle
 import com.gerenciadordecontas.ui.screenPadding
+import com.gerenciadordecontas.ui.spin.WindowPermissionSheet
+import com.gerenciadordecontas.ui.spin.isAllowed
+import com.gerenciadordecontas.ui.spin.openWindowSettings
 import com.gerenciadordecontas.ui.theme.CodeStyle
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.timer.noticesEnabled
@@ -86,6 +88,8 @@ fun SettingsScreen(viewModel: AppViewModel, hasAccounts: Boolean, onBack: () -> 
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val noticesOn = noticesEnabled()
+    val windowOn = isAllowed(viewModel.spinWindow)
+    var offeringWindow by rememberSaveable { mutableStateOf(false) }
     var unrestricted by remember { mutableStateOf(context.isBatteryUnrestricted()) }
     LifecycleResumeEffect(Unit) {
         unrestricted = context.isBatteryUnrestricted()
@@ -128,7 +132,16 @@ fun SettingsScreen(viewModel: AppViewModel, hasAccounts: Boolean, onBack: () -> 
                     icon = R.drawable.ic_timer_fill,
                     title = stringResource(R.string.notice_test),
                     text = stringResource(R.string.notice_test_text),
-                    onClick = { SystemReadyNotices(context).show(accountId = 0, testName, System.currentTimeMillis()) },
+                    onClick = { viewModel.testNotice(testName) },
+                )
+            }
+            if (viewModel.spinWindow.isPossible) {
+                SettingCard(
+                    icon = R.drawable.ic_window,
+                    title = stringResource(R.string.window_title),
+                    text = stringResource(if (windowOn) R.string.window_on else R.string.window_off),
+                    color = if (windowOn) Palette.Sea else Palette.Foam,
+                    onClick = { if (windowOn) context.openWindowSettings() else offeringWindow = true },
                 )
             }
             SettingCard(
@@ -195,6 +208,17 @@ fun SettingsScreen(viewModel: AppViewModel, hasAccounts: Boolean, onBack: () -> 
                 }
             }
         }
+    }
+
+    if (offeringWindow) {
+        WindowPermissionSheet(
+            viewModel.spinWindow,
+            onAllowed = {
+                offeringWindow = false
+                viewModel.say { it.getString(R.string.window_allowed) }
+            },
+            onDismiss = { offeringWindow = false },
+        )
     }
 
     val state by viewModel.backupState.collectAsStateWithLifecycle()

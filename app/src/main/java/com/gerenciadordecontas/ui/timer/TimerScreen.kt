@@ -59,6 +59,7 @@ import com.gerenciadordecontas.ui.clockText
 import com.gerenciadordecontas.ui.components.AccountBadge
 import com.gerenciadordecontas.ui.components.BlockButton
 import com.gerenciadordecontas.ui.components.BlockCard
+import com.gerenciadordecontas.ui.components.ButtonPair
 import com.gerenciadordecontas.ui.components.EmptyState
 import com.gerenciadordecontas.ui.components.IconBlock
 import com.gerenciadordecontas.ui.components.ScreenTitle
@@ -75,6 +76,7 @@ import com.gerenciadordecontas.ui.rolls.RollImage
 import com.gerenciadordecontas.ui.rolls.TodayStrip
 import com.gerenciadordecontas.ui.screenPadding
 import com.gerenciadordecontas.ui.shop.ShopCards
+import com.gerenciadordecontas.ui.spin.SpinButton
 import com.gerenciadordecontas.ui.theme.CountdownStyle
 import com.gerenciadordecontas.ui.theme.Palette
 
@@ -89,6 +91,9 @@ fun TimerScreen(
     onOpenShop: () -> Unit,
     presents: Presents.Choice,
     onChoosePresents: (Presents.Choice) -> Unit,
+    spinning: Long?,
+    onSpin: (Account) -> Unit,
+    onStopSpin: (Account) -> Unit,
     onDone: (Account) -> Unit,
     onRegisterFruit: (Account) -> Unit,
     onOpen: (Account) -> Unit,
@@ -140,27 +145,33 @@ fun TimerScreen(
         section("available", R.string.section_available, Palette.Sea, ready) { index, account ->
             TimerCard(
                 account = account,
-                isReady = true,
                 now = now,
-                onDone = {
-                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                    onDone(account)
-                },
-                onRegisterFruit = { onRegisterFruit(account) },
                 onOpen = { onOpen(account) },
+                status = { if (spinning == account.id) StatusLine(stringResource(R.string.spin_going), Palette.Gold) else Ready(account, now) },
                 modifier = Modifier.animateItem().reveal(reveal, index + 1),
-            )
+                actionBelow = true,
+            ) {
+                ReadyActions(
+                    isSpinning = spinning == account.id,
+                    onSpin = { onSpin(account) },
+                    onStopSpin = { onStopSpin(account) },
+                    onDone = {
+                        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                        onDone(account)
+                    },
+                )
+            }
         }
         section("blocked", R.string.section_blocked, Palette.Ember, waiting) { index, account ->
             TimerCard(
                 account = account,
-                isReady = false,
                 now = now,
-                onDone = {},
-                onRegisterFruit = { onRegisterFruit(account) },
                 onOpen = { onOpen(account) },
+                status = { Waiting(account, now) },
                 modifier = Modifier.animateItem().reveal(reveal, ready.size + index + 2),
-            )
+                // With large text the button would leave no room for the name.
+                actionBelow = LocalDensity.current.fontScale > 1.25f,
+            ) { RolledFruit(account.lastRoll) { onRegisterFruit(account) } }
         }
     }
 }
@@ -206,20 +217,19 @@ private fun NoticeWarning(modifier: Modifier = Modifier) {
     }
 }
 
+/** An account, its [status] and what can be done with it, at the side or below. */
 @Composable
 private fun TimerCard(
     account: Account,
-    isReady: Boolean,
     now: State<Long>,
-    onDone: () -> Unit,
-    onRegisterFruit: () -> Unit,
     onOpen: () -> Unit,
+    status: @Composable () -> Unit,
+    actionBelow: Boolean,
     modifier: Modifier = Modifier,
+    action: @Composable () -> Unit,
 ) {
-    // With large text the button would leave no room for the name, so it goes below.
-    val actionBelow = LocalDensity.current.fontScale > 1.25f
     BlockCard(modifier, onOpen) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 AccountBadge(
                     name = account.name,
@@ -229,31 +239,43 @@ private fun TimerCard(
                 )
                 Column(Modifier.weight(1f)) {
                     Text(account.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (isReady) Ready(account, now) else Waiting(account, now)
+                    status()
                 }
-                if (!actionBelow) Action(isReady, account.lastRoll, onDone, onRegisterFruit)
+                if (!actionBelow) action()
             }
-            if (actionBelow) Action(isReady, account.lastRoll, onDone, onRegisterFruit, Modifier.align(Alignment.End))
+            if (actionBelow) action()
         }
     }
 }
 
-/** "Feito" when the account can roll. While it waits, the fruit that came out, or a button to say which one it was. */
+/** "Ir fazer", which the user taps on the way to the game, and "Feito". */
 @Composable
-private fun Action(
-    isReady: Boolean,
-    lastRoll: Roll?,
-    onDone: () -> Unit,
-    onRegisterFruit: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun ReadyActions(isSpinning: Boolean, onSpin: () -> Unit, onStopSpin: () -> Unit, onDone: () -> Unit) {
+    ButtonPair(
+        { SpinButton(isSpinning, onSpin, onStopSpin, it) },
+        {
+            BlockButton(
+                stringResource(R.string.done),
+                onDone,
+                it,
+                icon = R.drawable.ic_check,
+                color = Palette.Sea,
+                ink = Palette.SeaInk,
+                compact = true,
+            )
+        },
+    )
+}
+
+/** The fruit that came out of the last roll, or a button to say which one it was. */
+@Composable
+private fun RolledFruit(lastRoll: Roll?, onRegisterFruit: () -> Unit) {
     AnimatedContent(
-        targetState = isReady to lastRoll?.takeIf { !isReady && it.fruit != null },
+        targetState = lastRoll?.takeIf { it.fruit != null },
         transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.6f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.6f)) },
         contentAlignment = Alignment.CenterEnd,
-        label = "action",
-        modifier = modifier,
-    ) { (ready, roll) ->
+        label = "fruit",
+    ) { roll ->
         if (roll?.fruit != null) {
             val description = stringResource(R.string.rolled_correct, roll.fruit.name)
             RollImage(
@@ -263,15 +285,6 @@ private fun Action(
                     .clip(RoundedCornerShape(15.dp))
                     .clickable(role = Role.Button, onClick = onRegisterFruit)
                     .semantics { contentDescription = description },
-            )
-        } else if (ready) {
-            BlockButton(
-                stringResource(R.string.done),
-                onDone,
-                icon = R.drawable.ic_check,
-                color = Palette.Sea,
-                ink = Palette.SeaInk,
-                compact = true,
             )
         } else {
             IconBlock(R.drawable.ic_fruit, stringResource(R.string.register_fruit), onRegisterFruit, tint = Palette.Gold)

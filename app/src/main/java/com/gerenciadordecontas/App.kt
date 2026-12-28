@@ -3,6 +3,7 @@ package com.gerenciadordecontas
 import android.app.Application
 import com.gerenciadordecontas.alarm.PresentNotices
 import com.gerenciadordecontas.alarm.ShopNotices
+import com.gerenciadordecontas.alarm.SpinNotice
 import com.gerenciadordecontas.alarm.SystemReadyNotices
 import com.gerenciadordecontas.alarm.createNoticeChannels
 import com.gerenciadordecontas.data.AccountRepository
@@ -11,11 +12,13 @@ import com.gerenciadordecontas.data.FruitMarkRepository
 import com.gerenciadordecontas.data.KeystoreVault
 import com.gerenciadordecontas.data.StockPage
 import com.gerenciadordecontas.data.StockRepository
+import com.gerenciadordecontas.ui.spin.SpinWindow
 import com.gerenciadordecontas.widget.AccountWidgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 open class App : Application() {
@@ -25,9 +28,14 @@ open class App : Application() {
 
     private val database by lazy { AppDatabase.open(this) }
 
-    val repository: AccountRepository by lazy {
-        AccountRepository(database.accounts(), KeystoreVault(), SystemReadyNotices(this))
-    }
+    val spin: SpinNotice by lazy { SpinNotice(this) }
+
+    /** Asks over the game which fruit came out. */
+    val spinWindow: SpinWindow by lazy { SpinWindow(this) }
+
+    val notices: SystemReadyNotices by lazy { SystemReadyNotices(this, spin) }
+
+    val repository: AccountRepository by lazy { AccountRepository(database.accounts(), KeystoreVault(), notices) }
 
     val marks: FruitMarkRepository by lazy { FruitMarkRepository(database.fruitMarks()) }
 
@@ -54,9 +62,10 @@ open class App : Application() {
         widgetUpdates.start()
     }
 
-    /** Sets again the alarms of what happens in the game at fixed hours. The ones of the accounts are up to [repository]. */
-    fun scheduleGameNotices() {
+    /** Puts back what the system may have dropped. The alarms of the accounts are up to [repository]. */
+    suspend fun restoreNotices() {
         shop.schedule()
         presents.schedule()
+        spin.restore(repository.accounts.first())
     }
 }

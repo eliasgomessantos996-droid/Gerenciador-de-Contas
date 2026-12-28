@@ -3,4 +3,5 @@
     <color name="abyss">#FF07101A</color>
     <color name="notification_accent">#FF35E0A1</color>
     <color name="notification_shop">#FF62C8FF</color>
+    <color name="notification_present">#FFFF6F7D</color>
 </resources>

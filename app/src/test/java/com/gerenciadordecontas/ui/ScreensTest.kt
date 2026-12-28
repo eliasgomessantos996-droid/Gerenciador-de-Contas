@@ -16,15 +16,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -33,14 +39,21 @@ import com.gerenciadordecontas.data.AccountRepository.Password
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.FruitCatalog
+import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.OwnedFruit
+import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.RarestFirst
+import com.gerenciadordecontas.domain.Roll
+import com.gerenciadordecontas.domain.RollStats
 import com.gerenciadordecontas.ui.accounts.AccountFormScreen
 import com.gerenciadordecontas.ui.accounts.AccountScreen
 import com.gerenciadordecontas.ui.accounts.AccountsScreen
 import com.gerenciadordecontas.ui.components.FruitImages
 import com.gerenciadordecontas.ui.fruits.FruitPickerScreen
+import com.gerenciadordecontas.ui.fruits.FruitScreen
 import com.gerenciadordecontas.ui.fruits.FruitsScreen
+import com.gerenciadordecontas.ui.fruits.ValueSheet
+import com.gerenciadordecontas.ui.fruits.ValuesScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
 import com.gerenciadordecontas.ui.theme.AppTheme
 import com.gerenciadordecontas.ui.theme.Palette
@@ -70,8 +83,10 @@ class ScreensTest {
 
     private val app = ApplicationProvider.getApplicationContext<App>()
     private val brasilia = ZoneId.of("America/Sao_Paulo")
-    private val time = LocalDateTime.parse("2026-12-28T19:47").atZone(brasilia).toInstant().toEpochMilli()
+    private var time = at("2026-12-28T19:47")
     private val minute = 60_000L
+
+    private fun at(time: String) = LocalDateTime.parse(time).atZone(brasilia).toInstant().toEpochMilli()
 
     @Before
     fun preparePhone() {
@@ -100,6 +115,19 @@ class ScreensTest {
         account(7, "zz", 83, "magma" to 1),
     )
 
+    /** Made up, only to fill the screens. */
+    private val marks = mapOf(
+        "kitsune" to FruitMark(200_000_000, 3_500_000_000, at("2026-12-28T09:00"), wished = true),
+        "dragon_east" to FruitMark(1_000_000_000, null, at("2026-12-01T12:00")),
+        "dough" to FruitMark(30_000_000, 500_000_000, at("2026-12-25T10:00")),
+        "buddha" to FruitMark(10_000_000, null, at("2026-12-28T09:00")),
+        "light" to FruitMark(800_000, null, at("2026-12-28T09:00"), wished = true),
+        "rocket" to FruitMark(5_000, null, at("2026-12-28T09:00")),
+        "portal" to FruitMark(wished = true),
+    )
+
+    private val stats = RollStats(total = 42, times = mapOf("rocket" to 11, "spin" to 9, "dough" to 1, "flame" to 7, "ice" to 5))
+
     private fun show(picture: String, tab: Tab? = null, fontScale: Float = 1f, content: @Composable (State<Long>) -> Unit) {
         val now = mutableLongStateOf(time)
         compose.setContent {
@@ -121,6 +149,16 @@ class ScreensTest {
         captureScreenRoboImage("build/screens/$name.png")
     }
 
+    @Composable
+    private fun Timer(
+        accounts: List<Account>,
+        now: State<Long>,
+        shop: Set<Int> = emptySet(),
+        onShop: (Set<Int>) -> Unit = {},
+        presents: Presents.Choice = Presents.Choice(),
+        onPresents: (Presents.Choice) -> Unit = {},
+    ) = TimerScreen(accounts, now, shop, onShop, presents, onPresents, {}, {}, {}, {})
+
     // --- Tabs
 
     @Test
@@ -138,28 +176,28 @@ class ScreensTest {
 
     @Test
     fun timer() {
-        show("03-contador", Tab.TIMER) { TimerScreen(accounts, it, emptySet(), {}, {}, {}, {}, {}) }
+        show("03-contador", Tab.TIMER) { Timer(accounts, it) }
         compose.onNodeWithText("3 disponíveis  ·  próxima em 6 min").assertIsDisplayed()
         compose.onNodeWithText("há 12 min").assertIsDisplayed()
     }
 
     @Test
     fun `timer with everything blocked`() {
-        show("04-contador-bloqueadas", Tab.TIMER) { now -> TimerScreen(accounts.filter { !Cooldown.isReady(it.readyAt, time) }, now, emptySet(), {}, {}, {}, {}, {}) }
+        show("04-contador-bloqueadas", Tab.TIMER) { now -> Timer(accounts.filter { !Cooldown.isReady(it.readyAt, time) }, now) }
         compose.onNodeWithText("0:06:00").assertIsDisplayed()
         compose.onNodeWithText("Nenhuma disponível  ·  próxima em 6 min").assertIsDisplayed()
     }
 
     @Test
     fun `timer without accounts`() {
-        show("05-contador-vazio", Tab.TIMER) { TimerScreen(emptyList(), it, emptySet(), {}, {}, {}, {}, {}) }
+        show("05-contador-vazio", Tab.TIMER) { Timer(emptyList(), it) }
         compose.onNodeWithText("Nada para contar ainda").assertIsDisplayed()
     }
 
     @Test
     fun `clock of the shop`() {
         var notices by mutableStateOf(emptySet<Int>())
-        show("23-loja", Tab.TIMER) { TimerScreen(accounts, it, notices, { chosen -> notices = chosen }, {}, {}, {}, {}) }
+        show("23-loja", Tab.TIMER) { Timer(accounts, it, notices, { chosen -> notices = chosen }) }
         compose.onNodeWithText("1:13:00").assertIsDisplayed()
         compose.onNodeWithText("às 21:00").assertIsDisplayed()
 
@@ -172,19 +210,134 @@ class ScreensTest {
     }
 
     @Test
+    fun `Christmas presents`() {
+        var choice by mutableStateOf(Presents.Choice())
+        show("26-presentes", Tab.TIMER) { Timer(accounts, it, presents = choice, onPresents = { chosen -> choice = chosen }) }
+        compose.onNodeWithText("0:13:00").assertIsDisplayed()
+        compose.onNodeWithText("às 20:00").assertIsDisplayed()
+
+        compose.onNodeWithContentDescription("Avisar antes dos presentes").performClick()
+        compose.onNodeWithContentDescription("Avisar antes do presente das 02:00").performClick()
+        photograph("27-presentes-horarios")
+        compose.onNodeWithText("0h").assertIsDisplayed().assertIsOn()
+        compose.onNodeWithText("2h").assertIsDisplayed().assertIsOff()
+        assertEquals(11, choice.slots.size)
+        compose.onNodeWithText("Cai um a cada 2 horas até 30/12 às 2h. Depois, um a cada 4 horas até o evento acabar, em 4/1.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `Christmas presents in the second part`() {
+        time = at("2026-12-31T17:55")
+        var choice by mutableStateOf(Presents.Choice(Presents.everySlot))
+        show("28-presentes-ajuste", Tab.TIMER) { Timer(accounts, it, presents = choice, onPresents = { chosen -> choice = chosen }) }
+        compose.onNodeWithText("Hora de ir para o Polo Norte!").assertIsDisplayed()
+        compose.onNodeWithText("Presente cai em").performClick()
+        compose.onNodeWithText("18h").assertIsDisplayed().assertIsOn()
+        compose.onNodeWithText("1 h depois").performClick()
+        photograph("28-presentes-ajuste")
+        compose.onNodeWithText("às 19:00").assertIsDisplayed()
+        compose.onNodeWithText("19h").assertIsDisplayed().assertIsOn()
+        assertEquals(1, choice.shift)
+    }
+
+    @Test
+    fun `Christmas is over`() {
+        time = at("2027-01-04T08:00")
+        show("29-sem-presentes", Tab.TIMER) { Timer(accounts, it, presents = Presents.Choice(Presents.everySlot)) }
+        compose.onNodeWithText("Presente cai em").assertDoesNotExist()
+        compose.onNodeWithText("Loja atualiza em").assertIsDisplayed()
+    }
+
+    @Test
     fun fruits() {
-        show("06-frutas", Tab.FRUITS) { FruitsScreen(accounts) {} }
+        show("06-frutas", Tab.FRUITS) { FruitsScreen(accounts, marks, {}, {}) }
         compose.onNodeWithText("47 frutas  ·  20 nas suas contas").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Dragon (East), Mítica").performClick()
-        photograph("07-fruta")
-        compose.onNodeWithText("Dragão do Leste").assertIsDisplayed()
-        compose.onNodeWithText("Quem tem").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Dragon (East), Mítica").assertIsDisplayed()
+        compose.onNodeWithText("Quero").performClick()
+        photograph("07-frutas-desejos")
+        compose.onNodeWithContentDescription("Kitsune, Mítica").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Dragon (East), Mítica").assertDoesNotExist()
+    }
+
+    // --- One fruit
+
+    private fun showFruit(picture: String, id: String, mark: FruitMark = marks[id] ?: FruitMark(), fontScale: Float = 1f) =
+        show(picture, fontScale = fontScale) {
+            FruitScreen(FruitCatalog.find(id)!!, mark, accounts, stats, it, {}, {}, { _, _ -> }, {}, {})
+        }
+
+    private fun scrollTo(text: String) = compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
+
+    @Test
+    fun `everything about a fruit`() {
+        showFruit("30-ficha", "dough")
+        compose.onNodeWithText("Massa").assertIsDisplayed()
+        compose.onNodeWithText("30M").assertIsDisplayed()
+        compose.onNodeWithText("anotado há 3 dias").assertIsDisplayed()
+        compose.onNodeWithText("$\u00A02.800.000").assertIsDisplayed()
+        compose.onNodeWithText("2.400 Robux").assertIsDisplayed()
+
+        scrollTo("Ataques")
+        photograph("31-ficha-ataques")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Desperta").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Desperta").performClick()
+        scrollTo("farm_01")
+        photograph("32-ficha-desperta")
+        compose.onNodeWithText("Missile Jab").assertExists()
+        compose.onNodeWithText("Despertar tudo custa 18.500 fragmentos nas raids.").assertExists()
+        compose.onNodeWithText("farm_01").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a fruit without a value`() {
+        showFruit("33-ficha-sem-valor", "werewolf")
+        compose.onNodeWithText("Sem valor ainda").assertIsDisplayed()
+        compose.onNodeWithText("Mutação de Tiger").assertIsDisplayed()
+        compose.onNodeWithText("Na loja do jogo").assertDoesNotExist()
+    }
+
+    @Test
+    fun `typing the value of a fruit`() {
+        var saved: Pair<Long?, Long?>? = null
+        show("34-valor") {
+            ValueSheet(FruitCatalog.find("dough")!!, FruitMark(), { value, permanent -> saved = value to permanent }, {}, FruitCatalog.find("t_rex"))
+        }
+        compose.onNodeWithContentDescription("Fruta normal").performTextInput("1,25")
+        compose.onNodeWithText("= 1.250.000").assertExists()
+        compose.onAllNodesWithContentDescription("Bilhões").onFirst().performClick()
+        compose.onNodeWithText("= 1.250.000.000").assertExists()
+        compose.onNodeWithContentDescription("Fruta permanente (opcional)").performTextInput("7,5x")
+        compose.onNodeWithText("Digite só o número, como 7,5, e escolha K, M ou B").assertExists()
+        photograph("35-valor-errado")
+        compose.onNodeWithText("Salvar e ir para T-Rex").assertIsNotEnabled()
+
+        compose.onNodeWithContentDescription("Fruta permanente (opcional)").performTextReplacement("")
+        compose.onNodeWithText("Salvar e ir para T-Rex").performClick()
+        assertEquals(1_250_000_000L to null, saved)
+    }
+
+    @Test
+    fun `list of values`() {
+        show("36-valores") { ValuesScreen(marks, it, { _, _, _ -> }, {}) }
+        compose.onNodeWithText("6 de 47 com valor").assertIsDisplayed()
+        compose.onNodeWithText("Preencher em sequência").assertIsDisplayed()
+        compose.onNodeWithText("Sem valor").performClick()
+        photograph("37-valores-faltando")
+        compose.onNodeWithText("Kitsune").assertDoesNotExist()
+    }
+
+    @Test
+    fun `large text in the page of a fruit`() {
+        showFruit("38-letra-grande-ficha", "dough", fontScale = 1.5f)
+        compose.onNodeWithText("30M").assertExists()
     }
 
     // --- One account
 
     private fun showAccount(picture: String, account: Account, fontScale: Float = 1f) =
-        show(picture, fontScale = fontScale) { AccountScreen(account, it, { Password.Known("Il1O0-s3nh@") }, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }) }
+        show(picture, fontScale = fontScale) {
+            AccountScreen(account, marks, it, { Password.Known("Il1O0-s3nh@") }, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {})
+        }
 
     @Test
     fun `available account`() {
@@ -232,14 +385,37 @@ class ScreensTest {
 
     @Test
     fun `which fruit came out`() {
-        show("17-qual-fruta") { FruitPickerScreen(accounts[0], rolled = true, {}, { _, _ -> }, {}) }
+        var answer: Pair<String, Boolean>? = null
+        show("17-qual-fruta") {
+            FruitPickerScreen(accounts[0], marks, rolled = true, { fruit, kept -> answer = fruit.id to kept }, { _, _ -> }, {})
+        }
         compose.onNodeWithText("Qual fruta saiu?").assertIsDisplayed()
-        compose.onNodeWithText("Rocket").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Blade, Comum").performClick()
+        assertEquals("blade" to true, answer)
+
+        // It already has this one.
+        compose.onNodeWithContentDescription("Rocket, Comum").performClick()
+        photograph("39-repetida")
+        compose.onNodeWithText("Veio repetida?").assertIsDisplayed()
+        compose.onNodeWithText("Joguei fora").performClick()
+        assertEquals("rocket" to false, answer)
+    }
+
+    @Test
+    fun `correcting the fruit of the last roll does not make it a repeated one`() {
+        var answer: Pair<String, Boolean>? = null
+        val rocket = FruitCatalog.find("rocket")!!
+        val account = account(1, "farm_01", 118, "rocket" to 1).copy(lastRoll = Roll(1, 1, time - 2 * minute, rocket, kept = true))
+        show("40-corrigir-fruta") {
+            FruitPickerScreen(account, marks, rolled = true, { fruit, kept -> answer = fruit.id to kept }, { _, _ -> }, {})
+        }
+        compose.onNodeWithContentDescription("Rocket, Comum").performClick()
+        assertEquals("rocket" to true, answer)
     }
 
     @Test
     fun `fruits of an account`() {
-        show("18-frutas-da-conta") { FruitPickerScreen(accounts[0], rolled = false, {}, { _, _ -> }, {}) }
+        show("18-frutas-da-conta") { FruitPickerScreen(accounts[0], marks, rolled = false, { _, _ -> }, { _, _ -> }, {}) }
         compose.onNodeWithText("Concluir").assertIsDisplayed()
     }
 
@@ -247,20 +423,20 @@ class ScreensTest {
 
     @Test
     fun settings() {
-        val viewModel = AppViewModel(app.repository, app.shop, app.contentResolver)
+        val viewModel = AppViewModel(app.repository, app.marks, app.shop, app.presents, app.contentResolver)
         show("19-ajustes") { SettingsScreen(viewModel, hasAccounts = true, onBack = {}) }
         compose.onNodeWithText("Salvar cópia").assertIsDisplayed()
     }
 
     @Test
     fun `large text`() {
-        show("20-letra-grande", Tab.TIMER, fontScale = 1.5f) { TimerScreen(accounts, it, emptySet(), {}, {}, {}, {}, {}) }
+        show("20-letra-grande", Tab.TIMER, fontScale = 1.5f) { Timer(accounts, it) }
         compose.onAllNodesWithText("Feito").onFirst().assertIsDisplayed()
     }
 
     @Test
     fun `large text in the shop`() {
-        show("25-letra-grande-loja", Tab.TIMER, fontScale = 1.5f) { TimerScreen(accounts, it, setOf(0), {}, {}, {}, {}, {}) }
+        show("25-letra-grande-loja", Tab.TIMER, fontScale = 1.5f) { Timer(accounts, it, setOf(0)) }
         compose.onNodeWithText("Loja atualiza em").performClick()
         photograph("25-letra-grande-loja")
         compose.onNodeWithText("21h").assertIsDisplayed().assertIsOn()

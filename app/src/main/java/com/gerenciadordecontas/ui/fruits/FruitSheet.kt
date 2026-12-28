@@ -25,22 +25,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Fruit
-import com.gerenciadordecontas.domain.FruitCatalog
-import com.gerenciadordecontas.ui.components.AccountTile
+import com.gerenciadordecontas.domain.FruitMark
+import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.ui.components.AppSheet
+import com.gerenciadordecontas.ui.components.BlockButton
 import com.gerenciadordecontas.ui.components.BlockCard
 import com.gerenciadordecontas.ui.components.FruitImage
-import com.gerenciadordecontas.ui.components.SectionTitle
+import com.gerenciadordecontas.ui.components.SoftButton
 import com.gerenciadordecontas.ui.components.Stepper
 import com.gerenciadordecontas.ui.components.glow
 import com.gerenciadordecontas.ui.components.label
 import com.gerenciadordecontas.ui.components.popIn
-import com.gerenciadordecontas.ui.groupedNumber
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.theme.color
 import kotlinx.coroutines.launch
@@ -48,10 +47,18 @@ import kotlinx.coroutines.launch
 /** A fruit of one account, to change how many there are. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FruitSheet(fruit: Fruit, account: Account, onChange: (Int) -> Unit, onDismiss: () -> Unit) {
-    AppSheet(onDismiss) {
+fun FruitSheet(
+    fruit: Fruit,
+    mark: FruitMark,
+    account: Account,
+    onChange: (Int) -> Unit,
+    onOpenFruit: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    AppSheet(onDismiss) { sheet ->
         SheetColumn {
-            FruitPortrait(fruit)
+            FruitPortrait(fruit, mark)
             BlockCard(Modifier.padding(top = 20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -62,61 +69,48 @@ fun FruitSheet(fruit: Fruit, account: Account, onChange: (Int) -> Unit, onDismis
                     Stepper(account.quantityOf(fruit.id), onChange, Modifier.width(148.dp), color = fruit.rarity.color)
                 }
             }
+            SoftButton(
+                stringResource(R.string.see_fruit),
+                {
+                    scope.launch { sheet.hide() }.invokeOnCompletion {
+                        onDismiss()
+                        onOpenFruit()
+                    }
+                },
+                Modifier.fillMaxWidth().padding(top = 10.dp),
+                icon = R.drawable.ic_swords,
+            )
         }
     }
 }
 
-/** A fruit of the catalogue, with the accounts that have it. */
+/** After a roll, when the account already has the fruit that came out. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FruitOwnersSheet(fruit: Fruit, accounts: List<Account>, onOpenAccount: (Account) -> Unit, onDismiss: () -> Unit) {
-    val owners = accounts.filter { it.quantityOf(fruit.id) > 0 }
-    val scope = rememberCoroutineScope()
-    AppSheet(onDismiss) { sheet ->
+fun RepeatedSheet(fruit: Fruit, mark: FruitMark, account: Account, onAnswer: (kept: Boolean) -> Unit, onDismiss: () -> Unit) {
+    AppSheet(onDismiss) {
         SheetColumn {
-            FruitPortrait(fruit)
-            SectionTitle(
-                stringResource(R.string.who_has_it),
-                Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 10.dp),
-                count = owners.size.takeIf { it > 0 },
-                color = fruit.rarity.color,
+            FruitPortrait(fruit, mark)
+            Text(
+                stringResource(R.string.repeated_title),
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 18.dp),
             )
-            if (owners.isEmpty()) {
-                Text(
-                    stringResource(R.string.nobody_has_it),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Palette.Mist,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                owners.forEach { account ->
-                    BlockCard(
-                        onClick = {
-                            scope.launch { sheet.hide() }.invokeOnCompletion {
-                                onDismiss()
-                                onOpenAccount(account)
-                            }
-                        },
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            AccountTile(account.name, account.color, Modifier.size(40.dp), radius = 12.dp, textSize = 15)
-                            Text(
-                                account.name,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                stringResource(R.string.quantity_badge, account.quantityOf(fruit.id)),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = fruit.rarity.color,
-                            )
-                        }
-                    }
-                }
-            }
+            Text(
+                stringResource(R.string.repeated_text, account.name, fruit.name),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Palette.Mist,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
+            )
+            BlockButton(stringResource(R.string.threw_away), { onAnswer(false) }, Modifier.fillMaxWidth(), icon = R.drawable.ic_delete)
+            SoftButton(
+                stringResource(R.string.kept_anyway),
+                { onAnswer(true) },
+                Modifier.fillMaxWidth().padding(top = 10.dp),
+                icon = R.drawable.ic_check,
+            )
         }
     }
 }
@@ -136,7 +130,7 @@ private fun SheetColumn(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun FruitPortrait(fruit: Fruit) {
+private fun FruitPortrait(fruit: Fruit, mark: FruitMark) {
     val color = fruit.rarity.color
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(196.dp).glow(color, strength = 0.45f, spread = 0.5f), contentAlignment = Alignment.Center) {
@@ -150,22 +144,19 @@ private fun FruitPortrait(fruit: Fruit) {
             Tag(stringResource(fruit.rarity.label), background = color, ink = Palette.Abyss)
             Tag(stringResource(fruit.type.label))
         }
-        val original = fruit.mutationOf?.let(FruitCatalog::find)
-        val details = when {
-            original != null -> stringResource(R.string.mutation_of, original.name)
-            fruit.beli != null && fruit.robux != null ->
-                stringResource(R.string.price_beli, groupedNumber(fruit.beli)) + "  ·  " +
-                    stringResource(R.string.price_robux, groupedNumber(fruit.robux))
-            else -> null
-        }
-        if (details != null) {
-            Text(details, style = MaterialTheme.typography.titleSmall, color = Palette.Mist, modifier = Modifier.padding(top = 12.dp))
+        if (mark.value != null) {
+            Text(
+                stringResource(R.string.trade_value) + "  " + TradeValue.compact(mark.value),
+                style = MaterialTheme.typography.titleMedium,
+                color = Palette.Gold,
+                modifier = Modifier.padding(top = 12.dp),
+            )
         }
     }
 }
 
 @Composable
-private fun Tag(text: String, background: Color = Palette.HullHigh, ink: Color = Palette.Foam) {
+internal fun Tag(text: String, background: Color = Palette.HullHigh, ink: Color = Palette.Foam) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,

@@ -1,0 +1,648 @@
+# rocket
+= Normal
+Z|1|Missile Fist|Dispara um foguete do braço, que explode ao acertar.
+X|20|Air Strike|Marca 5 alvos no chão e faz cair um foguete em cada um.
+C|50|Rocket Crash|Salta bem alto e cai com força onde você mira.
+F|75|Blast Off|Voa devagar, deixando explosões pelo caminho.
+
+# spin
+= Normal
+Z|1|Razor Wind|Gira os braços e solta cortes de vento que atordoam. Segurar aumenta o dano.
+X|50|Tornado Assault|Vira um redemoinho que segue a mira e prende quem estiver no caminho.
+C|90|Air Slasher|Solta vários cortes no ar e termina com um mais forte, que empurra.
+F|25|Helicopter Flight|Usa as mãos como hélice para voar devagar.
+
+# blade
+* Espadas não acertam você, nem com Aura, exceto as dos chefes.
+= Normal
+M1||Ataque normal|Cortes roxos rápidos que vão longe.
+Z|1|Razor Cyclone|Avança girando com lâminas nos braços e corta várias vezes.
+X|20|Blade Dance|Gira no lugar, corta tudo em volta e joga os inimigos longe.
+C|50|Saw Shredder|Avança com as lâminas girando e corta em X, atordoando de leve.
+F|80|Turbine Flight|Gira as lâminas para o alto e voa. Fica mais rápido com pouca vida.
+
+# spring
+= Normal
+Z|1|Knock|Soco de mola que empurra o inimigo.
+X|20|Spring Snipe|Salta na direção da mira e acerta quem estiver no caminho.
+C|50|Spring Cannon|Estica as pernas, cai e abre uma cratera que joga os inimigos para cima.
+V|125|Spring Emperor|Quica por uma área quadrada, causando dano.
+F|75|Spring Leap|Salta para a frente e quica nas paredes, ganhando velocidade.
+
+# bomb
+= Normal
+M1||Ataque normal|Joga uma bomba pequena. Segurar aumenta o dano.
+Z|1|Targeted Bomb|Cria uma bomba na mira, que explode ao soltar o botão.
+X|50|Bomb Grab|Avança com explosões e prende uma bomba em quem acertar.
+C|75|Land Mines|Toque: bombas em círculo à sua volta. Segurar: minas no chão.
+V|125|Self Destruct|Explode a própria cabeça. Quanto mais segura, maior o dano, gastando até 25% da sua vida.
+F|25|Explosive Jump|Explode os pés para pular. Usar muitas vezes seguidas machuca você.
+
+# smoke
+* Reflexo elemental: golpes físicos sem Aura não acertam você.
+= Normal
+Z|1|Smoke Slam|Bate o braço de fumaça no chão e joga os inimigos para cima.
+X|20|Smoke Blast|Lança uma nuvem que corta o inimigo várias vezes.
+C|50|Smoke Liberation|Cria um tornado de fumaça que cresce e atordoa.
+F|10|Smoke Bomber|Voa e solta bombas de fumaça embaixo.
+
+# spike
+= Normal
+Z|1|Spike Summon|Faz um espinho sair do chão na mira. Segurar cria um maior, com vários menores em volta.
+X|25|Whirlwind|Gira os braços e sobe, atordoando quem encostar.
+C|50|Spiky Ball|Vira uma bola de espinhos e rola por 3 segundos, arrastando inimigos.
+V|75|Spike Barrage|Fileira de espinhos cada vez maiores. Segurar aumenta a quantidade e o dano.
+
+# flame
+* Reflexo elemental: golpes físicos sem Aura não acertam você.
+= Normal
+Z|1|Fire Bullets|Várias balas de fogo que explodem na direção da mira.
+X|25|Burning Blast|Um punho de fogo rápido que explode onde cai.
+C|50|Fire Column|Bate no chão e levanta uma coluna de fogo à sua volta.
+V|100|Flame Destroyer|Joga uma grande esfera de fogo. Segurar aumenta o tamanho e o dano.
+F|10|Fire Flight|As pernas viram fogo e você voa.
+= Despertada|14500
+Z|1|Blue Fire Bullets|Sete faíscas azuis que seguem a mira e atordoam.
+X|25|Prominence Burst|Raio de fogo muito rápido, que explode e deixa chamas no chão.
+C|50|Flaming Vortex|Espiral de fogo que leva você e os inimigos para o alto.
+V|100|Hell's Core|Bola de fogo gigante que explode e deixa a área queimando.
+F|10|Rocket Flight|Voo rápido e livre, que ainda deixa usar o ataque normal.
+
+# ice
+* Reflexo elemental, e o mar congela quando você pisa: dá para andar sobre a água.
+= Normal
+M1||Ataque normal|Golpes com o tridente de gelo.
+Z|1|Ice Spears|Rajada de estacas de gelo em zigue-zague até o inimigo.
+X|25|Ice Surge|Pisa no chão e faz surgir gelo que empurra.
+C|50|Ice Bird|Um pássaro de gelo que congela quem acertar.
+V|100|Glacial Epoch|Congela uma área enorme à sua volta. Bom para começar combos.
+= Despertada|14500
+M1||Ataque normal|Golpes com o tridente de gelo.
+Z|1|Cold Storm|Cinco tridentes de gelo rápidos, em leque.
+X|25|Glacial Surge|Um iceberg enorme que joga os inimigos longe.
+C|50|Frozen Dragon|Um dragão de gelo sobe e cai na mira, congelando uma área grande.
+V|100|Absolute Zero|Onda de gelo gigante que congela todos por perto.
+F||Ice Skating|Patina em alta velocidade, até sobre a água.
+
+# sand
+* Reflexo elemental, mas a água causa o dobro de dano em você.
+= Normal
+Z|1|Desert Sword|Rajada de areia em linha reta que joga para cima.
+X|40|Desert Funeral|Areia movediça que prende, levanta e esmaga quem pisar.
+C|80|Sand Tornado|Tornado de areia que puxa e carrega os inimigos.
+V|120|Heavy Sand|Joga uma bola de areia que explode e empurra bastante.
+F|15|Sand Flight|As pernas viram areia e você voa devagar.
+= Despertada|14500
+Z|1|Desert Blade|Rajada de areia longa e rápida, que atordoa de leve.
+X|40|Sand Coffin|Dois montes de areia que prendem o inimigo no ar por 3 segundos e esmagam.
+C|80|Sandstorm|Tornado enorme que avança devagar e carrega quem encostar.
+V|120|Deep Sand|Esfera de areia com raios, que explode numa área grande.
+F|15|Tornado Flight|Voa sobre um tornado, mais rápido que na versão normal.
+
+# dark
+* Reflexo elemental: golpes físicos sem Aura não acertam você.
+= Normal
+Z|1|Dark Rocks|Arranca pedras do chão e atira com aura negra.
+X|40|Black Spiral|Buraco negro na mira que prende e depois joga longe. Segurar aumenta o dano.
+C|80|Black Hole|Abre um buraco negro à sua volta que levanta os inimigos.
+V|110|Dark Bomb|Esfera de escuridão que arrasta quem estiver no caminho.
+F|10|Teleport|Teletransporta para onde você mira.
+= Despertada|14500
+Z|1|Dimensional Slash|Corte com uma foice sombria, que joga longe.
+X|40|Abyssal Darkness|Tentáculos que puxam e atordoam enquanto você segura.
+C|80|Endless Hole|Buraco que cresce enquanto você segura e causa dano rápido.
+V|110|World of Darkness|Esfera de espinhos que puxa os inimigos, implode e joga longe.
+F|10|Ghastly Step|Teletransporte que desvia de ataques. Segurar deixa você invisível por alguns segundos.
+
+# eagle
+* O voo gasta o medidor de penas, que enche sozinho em segundos.
+= Normal
+M1||Ataque normal|Penas que seguem o alvo e explodem. Dá para carregar por 1 segundo.
+Z|1|Wind Burst|Sopra um redemoinho de penas explosivas.
+X|35|Feather Storm|Corre por uma área cortando e atordoando todo mundo.
+C|80|Bone Crusher|Agarra o inimigo, sobe com ele e joga no chão.
+V|110|Soaring Talon|Avança atravessando o inimigo e deixa penas que explodem.
+F|150|Flight|Bate as asas e voa, soltando penas em volta.
+
+# diamond
+* Com a pele de diamante, você recebe 23% menos dano.
+= Normal
+M1||Ataque normal|Investida que abre uma cratera com diamantes.
+Z|1|Encrust|Cobre o corpo de diamante: 23% menos dano e um clarão em volta.
+X|1|Shard Storm|Rajada de estilhaços, terminando com um grande que explode.
+C|80|Shimmering Disruption|Clarão que cega por 3 segundos e atordoa por 1.
+V|110|Prismatic Reflection|Espelhos flutuantes disparam raios em quem estiver na área.
+
+# light
+* Reflexo elemental. O medidor de luz cheio libera a transformação Lightspeed, comprada na árvore de habilidades.
+= Normal
+M1||Ataque normal|Golpes com a lança de luz.
+Z|1|Light Ray|Raio de luz rápido, disparado da perna.
+X|40|Barrage of Light|Teletransporta para cima e atira uns 15 raios que explodem.
+C|80|Reflection Kick|Vai de espelho em espelho até a mira e chuta um raio para baixo.
+V|110|Sky Beam Barrage|Chuva de raios do céu na área marcada.
+F|10|Light Flight|Voa muito rápido em linha reta, e só muda de direção ao bater em algo.
+= Despertada|14500
+M1||Ataque normal|Golpes com a lança de luz.
+Z|1|Divine Arrow|Arco e flecha de luz, com longo alcance. Segurar cria mais flechas.
+X|40|Hand of the Emperor|Feixe contínuo que atordoa enquanto dura.
+C|80|Lightspeed Destroyer|Avança virando luz, chuta o inimigo várias vezes e joga no chão.
+V|110|Wrath of God|Chuva enorme de raios na mira.
+F|10|Shining Flight|Voa ainda mais rápido e pode mudar de direção no ar.
+
+# rubber
+* Armas de fogo e ataques elétricos não acertam você, nem com Aura, com poucas exceções.
+= Normal
+M1||Ataque normal|Soco com o braço esticado.
+Z|25|Cannon|Estica os dois braços e solta um golpe que empurra.
+X|50|Smash|Estica a perna para o alto e desce com força.
+C|125|Rush|Sequência de socos. Segurar faz durar mais.
+V|225|Transformation|Solta vapor: tudo fica mais rápido e mais forte.
+F|80|Slingshot|Agarra um objeto distante e se lança até ele.
+= Transformada
+M1||Ataque normal|Soco esticado, mais rápido.
+Z|25|Cannon|O mesmo golpe duplo, mais rápido.
+X|50|Smash|Teletransporta para cima da mira e dá um soco pesado que quebra o chão.
+C|125|Rush|Socos em alta velocidade enquanto você segura.
+F|80|Slingshot|Agarra um objeto distante e se lança até ele.
+
+# ghost
+* Ao morrer, você volta com metade da vida.
+= Normal
+Z|1|Shivering Possession|Avança e congela o inimigo em ectoplasma por 1,3 segundo.
+X|50|Spectral Release|Grita e cria um redemoinho de fantasmas à sua volta.
+C|100|Cries of the Underworld|Solta fantasmas pela boca, que atordoam e empurram. Segurar faz durar mais.
+V|150|Ghost Busters|Cria dois clones fantasmas que copiam seus ataques.
+F|75|Wandering Soul|Vira fantasma e voa.
+
+# magma
+* Reflexo elemental e imunidade à lava. Quase todos os golpes deixam poças que queimam. Desperta, você anda sobre a água.
+= Normal
+Z|1|Magma Clap|Bate duas mãos de magma. Pega mais longe do que parece.
+X|45|Magma Eruption|Erupção na mira que joga para cima e deixa lava.
+C|95|Magma Fist|Punho de magma que explode com dano alto.
+V|140|Magma Meteors|Lança 4 ou 5 meteoros que se partem em pedaços.
+F|10|Magma Floor|Vira lava e desliza, deixando poças que queimam.
+= Despertada|14500
+Z|1|Magma Shower|Chuva de pedras de magma, com muito dano se todas acertarem.
+X|45|Volcanic Assault|Avança e dispara jatos de magma em quem encostar.
+C|95|Great Magma Hound|Um cão de magma que arrasta e atordoa.
+V|140|Volcanic Storm|Tempestade de magma que cobre a área de lava.
+F|10|Beast Ride|Monta uma fera de magma que deixa lava por onde passa.
+
+# quake
+= Normal
+Z|1|Quake Punch|Soco que racha o ar e joga longe, com alcance curto.
+X|50|Quake Wave|Lança uma onda de choque grande até o alvo.
+C|100|Quake Erupt|Bate no chão e causa muito dano à sua volta.
+V|150|Dual Tsunami|Dois tsunamis vêm dos lados e varrem tudo.
+= Despertada|17000
+Z|1|Fatal Demolisher|Puxa o inimigo, dá um soco que racha a tela e joga longe.
+X|50|Air Crusher|Esfera de energia grande, com dano médio para alto.
+C|100|Spatial Shockwave|Onda de choque enorme à sua volta, com muito dano.
+V|150|Seaquake|Bate no chão, atordoa e chama quatro tsunamis, um de cada lado.
+
+# buddha
+* Transformado, você fica gigante, recebe 35% menos dano e bate muito mais longe com espada e estilo de luta.
+= Normal
+Z|1|Transform|Vira o Buda gigante.
+X|1|Impact|Carrega luz na mão e explode no chão.
+C|100|Buddha Leap|Pula até a mira e cai com uma onda de choque.
+V|200|Buddha Explosion|Grande explosão à sua volta, que joga os inimigos longe.
+= Despertada|14500
+Z|1|Shift|Vira um Buda dourado, ainda mais forte. Um raio cai na transformação.
+X|1|Heavenly Impact|Soco no chão com uma explosão de luz dourada.
+C|100|Light of Annihilation|Raio de luz concentrado que explode ao acertar.
+V|200|Twilight of the Gods|Sobe e faz chover raios dourados numa área grande.
+F||Retribution Dash|Avança, agarra o inimigo, joga no chão e lança longe.
+
+# love
+* Quem leva os golpes de amor fica encantado e causa 25% menos dano em você por 6 segundos.
+= Normal
+Z|1|Heart Shot|Flecha de coração que carrega o inimigo e explode.
+X|50|Cupid's Zone|Nuvem de perfume na mira, com chuva de flechas de coração.
+C|150|Irresistible Attraction|Um coração gigante cresce acima de você e explode.
+V|200|Besto Friendo|Explosão de coração que cria um amigo com espada para lutar ao seu lado.
+F|100|Flamingo Ride|Voa montado num flamingo e pode usar os outros golpes.
+
+# creation
+* Você constrói paredes, pisos e rampas, até 40 peças nos servidores públicos.
+= Normal
+M1||Ataque normal|Parede de cartas que sobe ou desce.
+Z|1|Batter Up|Sai de um canhão e rebate o inimigo com um bastão contra uma parede.
+X|45|Sleight of Hand|Uma mão gigante esmaga, soca para cima ou empurra, conforme a direção.
+C|90|Sword Box|Caixa enorme onde espadas acertam todos que estão dentro.
+V|130|Magic City|Caem 15 pilares gigantes, e você teletransporta entre eles.
+F|10|Fortify|Cria uma rampa ou um piso. Segurar abre o modo de construção.
+= Construção
+Z||Wall|Cria uma parede. Usar de novo troca o modelo.
+X||Floor|Cria um piso. Usar de novo troca o modelo.
+C||Ramp|Cria uma rampa. Usar de novo troca o modelo.
+V||Erase|Apaga a peça mais próxima. Segurar apaga todas.
+F||Exit|Sai do modo de construção.
+
+# spider
+= Normal
+Z|1|Spider Wraith|Golpe de garra com alcance curto.
+X|50|Multi-string Attack|Cinco fios caem do alto e atordoam.
+C|100|Over-heated Sniper|Fio grosso com dano alto, que muda com a distância.
+V|225|Ultimate Thread|Lança de fios trançados que perfura e atordoa.
+F|15|Spider Path|Cria fios sob os pés e flutua.
+= Despertada|17300
+Z|1|Thermal Laceration|Até quatro lâminas de fio quente. Segurar aumenta a quantidade.
+X|50|Silk Prison|Jaula de fios que prende e corta quem estiver dentro.
+C|100|Eternal White|Lanças brancas saem do chão na mira e buscam quem estiver perto.
+V|225|Heavenly Punishment|Centenas de fios vermelhos, com dano enorme.
+F|15|Spider Highway|Balança com a teia pelo mapa.
+
+# sound
+* O medidor de tempo enche ao acertar golpes. Cheio, seus ataques ficam dourados e mais fortes.
+= Normal
+Z|1|Rhapsody Notes|Notas musicais: três no primeiro uso, cinco nos dois seguintes.
+X|50|Fortissimo|Cone de notas que empurra os inimigos.
+C|100|Symphonic Radiance|Globo de luz que atira sozinho em quem está perto e depois explode na mira.
+V|250|Glorious Harmony|Cinco projéteis pequenos e um grande, que vira buraco negro.
+F|175|Tempo: Prestissimo|Voa sobre uma pauta musical e enche o medidor.
+= Tempo cheio
+Z|1|Rhapsody Notes|As mesmas notas, douradas e mais fortes.
+X|50|Fortissimo|Cone de notas dourado, mais forte.
+C|100|Symphonic Radiance|O globo atira lasers mais longe antes de explodir.
+V|250|Glorious Harmony|A versão dourada do buraco negro, mais forte.
+F|175|Tempo: Prestissimo|Voa sobre uma pauta musical e enche o medidor.
+
+# phoenix
+* Transformada, você recebe 15% menos dano, mas gasta 10 de energia por segundo.
+= Normal
+Z|1|Cannon|Sopro de fogo de média distância que joga longe.
+X|90|Regeneration Flames|Chamas que curam você e quem estiver perto, gastando energia.
+C|160|Fast Kick|Chute rápido para a frente. Volta depressa.
+V|250|Full Transformation|Vira uma fênix azul e amarela.
+F|30|Hybrid Flight|Voa com asas de fogo enquanto você segura.
+= Fênix
+Z|1|Cannon|Tiro de longo alcance, com explosão grande.
+X|90|Regeneration Flames|Bolha maior de chamas que curam.
+C|160|Fast Kick|Chute rápido em um alvo.
+= Desperta|18500
+M1||Ataque normal|Investida que atordoa e termina em explosão.
+Z|1|Cremation Cannon|Jato de chamas que explode e deixa o chão queimando.
+X|90|Blue Flames|Bolha que cura você, causa dano e empurra.
+C|160|Flame Exodus|Avança em chamas, leva o inimigo para o alto e joga no chão.
+V|250|Blazing Plumage|Vira a fênix desperta, com golpes bem melhores.
+F|30|Swift Flight|Voa livre e pode parar no ar.
+= Fênix desperta
+M1||Ataque normal|Investida girando, com uma pequena explosão.
+Z|1|Cremation Cannon|Três jatos de chamas que explodem e deixam fogo até no ar.
+X|90|Blue Flames|Bolha enorme que cura, causa dano e empurra.
+C|160|Flame Exodus|Avança em chamas, leva o inimigo para o alto e joga no chão.
+F|30|Swift Flight|Avança e rasga o inimigo com as garras, queimando.
+
+# portal
+= Normal
+M1||Portal Leap|Salto para a frente que aproveita paredes. Não causa dano.
+Z|1|Portal Dash|Avança num portal e joga o inimigo por vários outros até o chão.
+X|50|Parallel Escape|Entra em outra dimensão por alguns segundos: invisível e invencível.
+C|200|World Warp|Abre um portal para outra ilha à sua escolha.
+V|300|Dimensional Rift|Leva você e os inimigos próximos para uma dimensão separada.
+F|100|Quantum Leap|Dois portais curtos que levam você até a mira.
+
+# lightning
+* Reflexo elemental, e quatro orbes elétricos que alguns golpes gastam.
+= Normal
+M1||Ataque normal|Raios curtos e contínuos, que passam de um inimigo para outro.
+Z|1|Lightning Orb|Toque: atira um orbe. Segurar: esfera que puxa os inimigos. Segurar tudo: um dragão elétrico.
+X|90|Thunderstorm|Nuvem de tempestade. Use o Z nela para prolongar ou soltar um dragão.
+C|160|Sky Judgement|Raio do céu, com um aviso antes de cair.
+V|250|Thunderball Destruction|Junta nuvens numa bola de raios que cai como bomba.
+F|30|Electric Flash|Avanço elétrico que gasta um orbe. Segurar salta entre vários inimigos.
+
+# pain
+* O medidor de dor enche quando você apanha. Se a vida acaba, você ainda luta um pouco em fúria. Golpes que erram deixam fantasmas de dor para recolher.
+= Normal
+M1||Ataque normal|Dois ganchos, um golpe para cima e um combo no ar.
+Z|1|Fury Jab|Atira um fantasma de dor que explode.
+X|100|Rage Release|Agarra o inimigo e faz um combo curto, com explosão de energia.
+C|200|Agony Nuke|Esfera de energia que arrasta os inimigos e se expande.
+V|300|Torturing Pulse|Bola de energia densa que causa dano por alguns segundos.
+F|50|Torment Warp|Avanço longo, que pode ser repetido se você pegar um fantasma de dor.
+
+# blizzard
+* Reflexo elemental: golpes físicos sem Aura não acertam você.
+= Normal
+Z|1|Snowflake Shuriken|Estrelas de neve que explodem ao acertar.
+X|90|White Out|Tornado de neve que cresce e joga os inimigos para o alto.
+C|160|Howling Wind|Redemoinho forte que você controla com a mira.
+V|250|Blizzard Domain|Puxa os inimigos e cria um domo de neve, com dano alto dentro dele.
+F|40|Tornado Flight|Voa num tornado de neve que machuca quem encosta.
+
+# gravity
+* Melhorias liberam um medidor de força gravitacional e deixam seus teletransportes com um campo que machuca.
+= Normal
+M1||Ataque normal|Puxa os inimigos para a mira ou solta um pulso, conforme a altura em que você está.
+Z|1|Singularity|Distorce o espaço na mão, puxa e atordoa por 1,5 segundo.
+X|100|Orbital Chain|Uma esfera acima de você arranca pedras e atira na mira.
+C|200|Gravitational Prison|Esfera que puxa quem estiver no caminho e explode.
+V|300|Asteroid Crash|Puxa um asteroide do céu até a mira.
+F|50|Shooting Star|Três meteoros caem na mira. Segurar serve para voar.
+
+# mammoth
+* Transformado, você recebe 50% menos dano e seus saltos abrem crateras.
+= Normal
+Z|1|Ancient Cutter|Um mamute de fumaça aparece e corta com as presas.
+X|50|True Prehistoric Punt|Avança com a sombra do mamute e joga o inimigo para cima.
+C|100|Colossal Crusher|Avança e esmaga o inimigo no chão.
+V|300|Transformation|Vira um mamute de armadura.
+F|200|Stampede|Salta e abre uma cratera. Segurar aumenta a distância.
+= Transformado
+M1||Ataque normal|Combo de quatro golpes: tromba, pisão e rugido.
+Z|1|Ancient Cutter|Três cortes grandes, seguidos de outros três mais abertos.
+X|50|True Prehistoric Punt|Avança e joga o alvo muito alto.
+C|100|Colossal Crusher|Avança e esmaga o alvo com dano enorme.
+F|200|Stampede|Estouro da manada: corre arrastando até 5 inimigos.
+
+# t_rex
+* Precisa do medidor de fúria cheio para transformar. Transformado, recebe uns 43% menos dano e corre 20% mais rápido.
+= Normal
+M1||Ataque normal|Combo de quatro golpes com as garras.
+Z|1|Tail Swipe|Golpe de cauda que lança um corte verde.
+X|50|Predatory Screech|Puxa os inimigos da frente e ruge, jogando longe.
+C|100|Hunter's Rage|Avança com a sombra do T-Rex e rasga com as garras.
+V|300|Reptilian Scales|Ruge e vira um T-Rex, enquanto caem meteoritos.
+F|200|Gigantic Leap|Salta alto e esmaga onde cair.
+= Transformado
+M1||Ataque normal|Mordidas para os lados e um rugido em área.
+Z|1|Tail Swipe|Cauda com cinco cortes, mais dois de longo alcance.
+X|50|Predatory Screech|Redemoinho que engole os inimigos e depois empurra com um grito.
+C|100|Hunter's Rage|Morde, sacode e joga o inimigo no chão.
+F|200|Gigantic Leap|Salta e cai com um anel de magma em volta.
+
+# dough
+* Reflexo elemental: golpes físicos sem Aura não acertam você.
+= Normal
+Z|1|Fried Dough|Punho de massa quente que explode no chão.
+X|100|Sticky Dough|Laço de massa que agarra, levanta e joga no chão.
+C|200|Carved Dough|Rola como uma rosquinha e termina com um golpe pesado.
+V|300|Restless Dough Barrage|Vários anéis na mira soltam socos com Aura, que atordoam.
+F|50|Roller Donut|Vira rosquinha e rola por até 30 segundos.
+= Desperta|18500
+M1||Ataque normal|Socos com massa que sai do chão.
+Z|1|Missile Jab|Míssil de massa quente que arrasta o inimigo.
+X|100|Pastry River|Estátua de massa com espinhos sai do chão e perfura.
+C|200|Piercing Clothesline|Rosquinha de espinhos que prende o inimigo e termina com um golpe pesado.
+V|300|Dough Fist Fusillade|Chuva de socos de massa na mira, bem mais rápida.
+F|50|Scorching Donut|Rosquinha rápida que anda na água, na lava e nas paredes.
+
+# shadow
+* O medidor Umbra enche com dano e também sozinho à noite.
+= Normal
+Z|1|Somber Rebellion|Avança como uma esfera de sombra e vira um bando de corvos ao acertar.
+X|100|Shade Nest|Bando de corvos que explode e persegue quem estiver perto.
+C|200|Nightmare Leech|Agarra o inimigo e recupera 20% da sua vida.
+V|300|Corvus Torment|Explosão gigante que gasta todo o medidor e deixa uma nuvem sombria.
+F|50|Umbrage|Vira corvos e voa, atacando quem passar perto.
+
+# gas
+* Reflexo elemental. Transformado, recebe 50% menos dano e corre mais.
+= Normal
+M1||Ataque normal|Espada de gás com cortes em sequência.
+Z|1|Suffocating Fumes|Avança num jato roxo e segura o inimigo.
+X|100|Bursting Vapor|Jaula de gás que gira, sufoca e joga longe.
+C|200|Smog Demons|Demônios de fumaça em duas ondas até o alvo.
+V|300|Vapor Condensation|Vira um cavaleiro de gás e puxa quem estiver perto.
+F|50|Traveling Gas|As pernas viram gás e você voa.
+= Transformado
+M1||Ataque normal|Cortes de espada que terminam numa explosão de gás.
+Z|1|Suffocating Fumes|Enche uma área de gás que impede pular, correr e usar golpes.
+X|100|Bursting Vapor|Raio de gás que varre a frente e explode.
+C|200|Smog Demons|Ergue a espada e lança demônios de fumaça na mira.
+F|50|Traveling Gas|Avança, espeta o inimigo e joga longe.
+
+# spirit
+* Um anjo (Shu) e um demônio (Ra) acompanham você. Os espíritos que você junta chamam ajudantes.
+= Normal
+M1||Summon Buddies|Chama um ajudante: do céu, que apoia, ou do inferno, que ataca.
+Z|1|Frostfire Grasp|Voa no anjo até a mira e cria um bloco de gelo que explode em calor.
+X|150|Wrath of Ra|O demônio vira uma coluna de fogo e solta quatro bolas de fogo.
+C|250|Wrath of Shu|O anjo leva você até a mira e pisa, criando gelo em volta.
+V|350|End of Times|Os dois disparam juntos um raio de gelo e um de fogo.
+F|75|Sky Ruler|Voa montado no anjo ou no demônio, o último que você usou.
+
+# tiger
+* Transformado, você corre uns 80% mais rápido e recebe 20% menos dano. O medidor de fogo cheio libera a forma flamejante.
+= Normal
+Z|1|Finger Revolver|Bola de fogo do dedo. Segurar solta uma rajada antes.
+X|50|Spiraling Kick|Chute que lança uma lâmina de ar em espiral.
+C|100|Afterimage Assault|Teletransporta em sequência e solta um rugido.
+V|300|Transformation|Vira um tigre humano e ruge.
+F|200|Body Flicker|Avança rápido e chuta quem estiver na frente.
+= Transformado
+M1||Ataque normal|Duas garras, um chute e um rugido.
+Z|1|Finger Revolver|Tiro de fogo que explode depois de um tempo.
+X|50|Spiraling Kick|Lâmina de vento que corta várias vezes.
+C|100|Afterimage Assault|Teletransporta até a mira e solta um rugido furioso.
+F|200|Body Flicker|Some e reaparece à frente, segurando quem acertar.
+= Flamejante
+M1||Ataque normal|Três garras e um rugido, com mais alcance e dano.
+Z|1|Finger Revolver|Rajada de golpes, com um tiro no final.
+X|50|Spiraling Kick|Tigre de fogo com longo alcance.
+C|100|Afterimage Assault|Teletransporta até a mira e esmaga o chão com um rugido.
+F|200|Body Flicker|Avança em zigue-zague e derruba o inimigo com vários golpes.
+
+# yeti
+* Transformado, recebe 46,5% menos dano, corre 25% mais rápido, anda sobre a água e deixa clones de gelo que explodem.
+= Normal
+Z|1|Arctic Clap|Bate as mãos cheias de neve no chão.
+X|50|Frostbite Boulder|Joga uma bola de neve enorme que explode.
+C|100|Glacial Execution|Congela o inimigo com um sopro e termina com um golpe pelas costas.
+V|300|Transformation|Vira um yeti gigante, com espinhos de gelo em volta.
+F|200|Tundra Rush|Agarra o inimigo e bate com ele no chão duas vezes.
+= Transformado
+M1||Ataque normal|Duas garras de gelo, um pisão e um rugido.
+Z|1|Arctic Clap|Explosão de gelo maior, em linha reta.
+X|50|Frostbite Boulder|Bola de neve gigante que se divide em outras menores.
+C|100|Glacial Execution|Congela o inimigo e dá um soco de vento gelado.
+F|200|Tundra Rush|Agarra, bate no chão duas vezes e joga longe.
+
+# magnet
+* Sucata no chão enche o medidor de magnetismo e aumenta seus braços de metal. Você puxa os inimigos próximos. Transformado, recebe mais de 60% menos dano.
+= Normal
+M1||Ataque normal|Socos com os braços de metal, que crescem com o medidor.
+Z|1|Scrap Arsenal|Quatro sucatas que seguem e puxam o inimigo.
+X|100|Magnetic Overcharge|Jaula de metal que prende o alvo.
+C|225|Polarizing Drop|Agarra, levanta e bate o inimigo no chão.
+V|300|Maximum Overdrive|Junta a sucata e monta um robô para você pilotar.
+F|75|Polarity Drive|Avança e empurra com os braços, tirando a espada da mão do inimigo.
+= Robô
+M1||Ataque normal|Dois cortes de energia e um pisão.
+Z|1|Scrap Arsenal|Mísseis com mira automática. Segurar dispara um canhão.
+X|100|Magnetic Overcharge|Bola de sucata que puxa os inimigos e causa dano em área.
+C|225|Polarizing Drop|Junta sucata e bate no chão, com dano pesado em área.
+F|75|Polarity Drive|Avança, agarra e solta uma explosão de energia.
+
+# venom
+* Quase todo golpe deixa veneno, que continua causando dano. O medidor de fúria cheio libera a transformação.
+= Normal
+M1||Ataque normal|Três cabeças de hidra mordem na mira.
+Z|1|Poison Daggers|Tiros de veneno que viram uma poça, de onde saem criaturas que perseguem o alvo.
+X|100|Noxious Shot|Serpente roxa que enrola o inimigo e explode.
+C|200|Toxic Fog|Nuvem tóxica que anda com você. Perto de um inimigo, engole e cospe.
+V|300|Transformation|Vira a hidra de três cabeças. Segurar deixa escolher a forma rastejante.
+F|50|Serpent's Wrath|Avança com uma serpente que explode. Segurar faz você voar como ela.
+= Hidra
+M1||Ataque normal|Três cortes no ar e um golpe que joga longe.
+Z|1|Poison Daggers|Três tiros que deixam uma poça grande. Segurar solta vários.
+X|100|Noxious Shot|Mergulha no chão e sai de uma poça com as cabeças da hidra.
+C|200|Toxic Fog|Nuvem tóxica gigante, com cabeças de hidra em volta que depois atacam.
+F|50|Serpent's Wrath|Vira uma serpente rosa, com três cabeças que atacam quando você solta.
+
+# kitsune
+* As caudas enchem com o tempo e com dano. Com três, você pode se transformar: 20% menos dano, mais velocidade e corrida sobre a água.
+= Normal
+M1||Ataque normal|Cortes de fogo azul em sequência.
+Z|1|Accursed Enchantment|Chamas azuis cercam o inimigo e acertam várias vezes.
+X|50|Tails of Burning Agony|Golpe em zigue-zague que atordoa.
+C|100|Fox Fire Disruption|Bola de fogo azul que explode e deixa chamas.
+V|300|Transformation|Vira a raposa completa.
+F|200|Wild Assault|Avança e rasga o alvo com as garras.
+= Transformada
+M1||Ataque normal|Os mesmos cortes, com mais alcance e dano.
+Z|1|Accursed Enchantment|Três bolas de fogo azul e um avanço, em até três alvos.
+X|50|Tails of Burning Agony|Avança em zigue-zague, agarra, sobe e joga no chão.
+C|100|Fox Fire Disruption|Bola de fogo azul com muito dano ao longo do tempo.
+F|200|Wild Assault|Avança e golpeia com as caudas.
+
+# control
+* Seus golpes mudam dentro do domínio. Você também anda sobre a água, em plataformas.
+= Fora do domínio
+M1||Ataque normal|Cortes com as adagas, avançando um pouco.
+Z|1|Domain Control|Cria o domínio, uma área enorme onde você luta melhor.
+X|150|Slice N' Dice|Avança, aparece atrás do inimigo e o corta em pedaços.
+C|250|Gamma Blade|Joga uma adaga que corta na horizontal e puxa os inimigos.
+F|75|Transmutation|Joga uma adaga e teletransporta até ela.
+= Adagas
+M1||Ataque normal|Cortes com as adagas, avançando um pouco.
+Z|1|Domain Control|Toque: troca para os punhos. Segurar: desfaz o domínio.
+X|150|Slice N' Dice|Usa cubos como apoio, avança em zigue-zague e joga o inimigo.
+C|250|Gamma Blade|Três cortes no espaço, que juntos viram um círculo grande.
+V|350|Total Concentration|O domínio fica roxo, cubos sobem do chão e um golpe final vem depois.
+F|75|Transmutation|Joga uma adaga e teletransporta até ela.
+= Punhos
+M1||Ataque normal|Arranca cubos do chão e joga onde você quiser.
+Z|1|Domain Control|Toque: troca para as adagas. Segurar: desfaz o domínio.
+X|150|Slice N' Dice|Onda de choque que joga o inimigo entre oito cubos.
+C|250|Gamma Blade|Solta quatro prismas da barreira e atira na mira.
+V|350|Total Concentration|O domínio fica roxo, cubos sobem do chão e um golpe final vem depois.
+F|75|Transmutation|Joga uma adaga e teletransporta até ela.
+
+# dragon_east
+* O medidor de fúria libera a forma híbrida, com 20% menos dano, e depois o dragão, com 60% menos dano, voo e imunidade a atordoamento.
+= Normal
+M1||Ataque normal|Três arranhões de fogo.
+Z|1|Heatwave Cannon|Raio de energia quente que empurra.
+X|150|Infernal Pincer|Avança, arrasta o inimigo e termina com uma explosão.
+C|250|Scorching Downfall|Salta e atira bolas de fogo no chão.
+V|350|Imperial Evolution|Evolui para a forma híbrida, ou direto para o dragão com a fúria vermelha cheia.
+F|75|Draconic Soar|Abre as asas, avança e voa.
+= Híbrido
+M1||Ataque normal|Cinco arranhões que queimam, com mais alcance.
+Z|1|Heatwave Cannon|Raio de energia mais violento.
+X|150|Infernal Pincer|Avança em chamas e joga o inimigo na mira.
+C|250|Scorching Downfall|Bombardeio maior, que dá para segurar por mais tempo.
+V|350|Imperial Evolution|Vira o dragão com a fúria cheia, ou volta ao normal.
+F|75|Draconic Soar|Abre as asas, avança e voa.
+= Dragão do Leste
+M1||Ataque normal|Sopro de fogo por uns 2 segundos.
+Z|1|Heatwave Cannon|Raio enorme pela boca, com alcance muito grande.
+X|150|Infernal Pincer|Sobe em espiral, agarra os inimigos e mergulha numa explosão.
+C|250|Scorching Downfall|Esfera de plasma que espalha raios roxos e deixa magma no chão.
+F|75|Draconic Soar|Voa girando e explode ao bater no chão.
+
+# dragon_west
+* O medidor de fúria libera a forma híbrida, com 20% menos dano, e depois o dragão, com 60% menos dano, voo e imunidade a atordoamento.
+= Normal
+M1||Ataque normal|Três arranhões de fogo.
+Z|1|Heatwave Cannon|Raio de energia quente que empurra.
+X|150|Infernal Pincer|Avança, arrasta o inimigo e termina com uma explosão.
+C|250|Scorching Downfall|Salta e atira bolas de fogo no chão.
+V|350|Imperial Evolution|Evolui para a forma híbrida, ou direto para o dragão com a fúria vermelha cheia.
+F|75|Draconic Soar|Abre as asas, avança e voa.
+= Híbrido
+M1||Ataque normal|Cinco arranhões que queimam, com mais alcance.
+Z|1|Heatwave Cannon|Raio de energia mais violento.
+X|150|Infernal Pincer|Avança em chamas e joga o inimigo na mira.
+C|250|Scorching Downfall|Bombardeio maior, que dá para segurar por mais tempo.
+V|350|Imperial Evolution|Vira o dragão com a fúria cheia, ou volta ao normal.
+F|75|Draconic Soar|Abre as asas, avança e voa.
+= Dragão do Oeste
+M1||Ataque normal|Sopro de fogo por uns 2 segundos.
+Z|1|Heatwave Cannon|Raio de fogo enorme pela boca.
+X|150|Infernal Pincer|Seis cortes de fogo e plasma com as garras.
+C|250|Scorching Downfall|Eclipse de fogo que faz chover meteoros, com dano altíssimo.
+F|75|Draconic Soar|Agarra o inimigo, corta com a cauda e mergulha com ele até o chão.
+
+# empyrean
+* As caudas enchem com o tempo e com dano. Transformada, recebe 20% menos dano e corre sobre a água.
+= Normal
+M1||Ataque normal|Cortes de fogo vermelho que voam para a frente. O quarto puxa os inimigos.
+Z|1|Sweeping Firestorm|Raio de fogo vermelho. Segurar causa muito mais dano.
+X|50|Tails of Burning Agony|Golpe em zigue-zague que atordoa.
+C|100|Burstfire Cannon|Bola de fogo que explode numa área enorme.
+V|300|Transformation|Vira a raposa vermelha completa.
+F|200|Wild Assault|Avança e rasga o alvo com as garras.
+= Transformada
+M1||Ataque normal|Os mesmos cortes, com mais alcance e dano.
+Z|1|Sweeping Firestorm|Três bolas de fogo vermelho e um avanço.
+X|50|Tails of Burning Agony|Avança em zigue-zague, agarra, sobe e joga no chão.
+C|100|Burstfire Cannon|Bola de fogo com muito dano ao longo do tempo.
+F|200|Wild Assault|Avança e golpeia com a cauda.
+
+# fiend
+* Transformado, recebe 34% menos dano, corre 25% mais rápido e anda sobre a água.
+= Normal
+Z|1|Incinerating Blaze|Onda rápida de fogo roxo que empurra.
+X|50|Hellburst Impact|Junta fogo roxo nas mãos e lança uma esfera grande.
+C|100|Infernal Execution|Prende o inimigo em energia e aparece atrás dele.
+V|300|Transformation|Vira um yeti demoníaco, com espinhos em volta.
+F|200|Abyssal Rush|Agarra o inimigo e bate com ele no chão duas vezes.
+= Transformado
+M1||Ataque normal|Garras de energia, um golpe para cima e outro contra o chão.
+Z|1|Incinerating Blaze|Onda de fogo roxo mais rápida e mais forte.
+X|50|Hellburst Impact|Esfera de fogo roxo com dano alto.
+C|100|Infernal Execution|Prende o inimigo em energia e termina pelas costas.
+F|200|Abyssal Rush|Agarra em alta velocidade e bate no chão duas vezes.
+
+# hellfire
+* Reflexo elemental. Transformado, recebe 50% menos dano e corre mais.
+= Normal
+M1||Ataque normal|Motosserra de fogo com cortes longos.
+Z|1|Infernal Rupture|Tiro de fogo que se divide em quatro, e cada um explode.
+X|100|Hellfire Onslaught|Bate a motosserra no chão e solta uma onda de fogo.
+C|200|Hellspawn Legion|Demônios de fogo em duas ondas até o alvo.
+V|300|Infernal Ascension|Vira uma criatura de fogo com motosserra.
+F|50|Phantom Inferno|Teletransporta até a mira e solta chamas que perseguem.
+= Transformado
+M1||Ataque normal|Cortes flamejantes que terminam com a motosserra no chão.
+Z|1|Infernal Rupture|Joga a motosserra, que explode e puxa o inimigo.
+X|100|Hellfire Onslaught|Corte vertical de fogo que explode e rasga o chão.
+C|200|Hellspawn Legion|Ergue a motosserra e lança demônios de fogo na mira.
+F|50|Phantom Inferno|Teletransporta e chama uma caveira de fogo que atira sozinha.
+
+# werewolf
+* Transformado, você recupera vida com o dano que causa. O medidor de fogo cheio libera a forma flamejante.
+= Normal
+Z|1|Finger Revolver|Cabeça de lobo fantasma que explode.
+X|50|Spiraling Kick|Chute giratório com uma serra de ar que arrasta os inimigos.
+C|100|Afterimage Assault|Teletransporta para a frente e esmaga o chão com fogo roxo.
+V|300|Transformation|Vira um lobisomem sob a lua cheia.
+F|200|Body Flicker|Aparece atrás do inimigo e chuta para longe.
+= Transformado
+M1||Ataque normal|Duas garras, um chute e um rugido.
+Z|1|Finger Revolver|Cabeça de lobo maior, com mais área e alcance.
+X|50|Spiraling Kick|Serra de ar mais forte, que explode no fim.
+C|100|Afterimage Assault|Avança rasgando tudo e esmaga o chão com fogo roxo.
+F|200|Body Flicker|Aparece atrás do inimigo e chuta para longe.
+= Flamejante
+M1||Ataque normal|Garras rápidas e um rugido intenso.
+Z|1|Finger Revolver|Cabeça de lobo fantasma que explode.
+X|50|Spiraling Kick|Cabeça de lobo grande e veloz, com chamas roxas e verdes.
+C|100|Afterimage Assault|Investida ainda mais rápida, que esmaga o chão em chamas.
+F|200|Body Flicker|Golpes seguidos para o alto e um soco para baixo.

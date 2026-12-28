@@ -24,6 +24,7 @@ import com.gerenciadordecontas.ui.theme.color
 enum class FruitFilter(val rarity: Rarity? = null) {
     ALL,
     OWNED,
+    WISHED,
     MYTHICAL(Rarity.MYTHICAL),
     LEGENDARY(Rarity.LEGENDARY),
     RARE(Rarity.RARE),
@@ -37,11 +38,13 @@ fun fruitGroups(
     query: String,
     order: Comparator<Fruit>,
     isOwned: (Fruit) -> Boolean,
+    isWished: (Fruit) -> Boolean,
 ): Map<Rarity, List<Fruit>> = FruitCatalog.all
     .filter { fruit ->
         when {
             query.isNotBlank() -> fruit.matches(query)
             filter == FruitFilter.OWNED -> isOwned(fruit)
+            filter == FruitFilter.WISHED -> isWished(fruit)
             else -> filter.rarity == null || fruit.rarity == filter.rarity
         }
     }
@@ -61,13 +64,14 @@ fun FruitFilters(selected: FruitFilter, onSelect: (FruitFilter) -> Unit, modifie
             val text = when (filter) {
                 FruitFilter.ALL -> R.string.filter_all
                 FruitFilter.OWNED -> R.string.filter_owned
+                FruitFilter.WISHED -> R.string.filter_wished
                 else -> filter.rarity!!.label
             }
             FilterBlock(
                 stringResource(text),
                 selected = filter == selected,
                 onClick = { onSelect(filter) },
-                color = filter.rarity?.color ?: Palette.Foam,
+                color = filter.rarity?.color ?: if (filter == FruitFilter.WISHED) Palette.Heart else Palette.Foam,
             )
         }
     }

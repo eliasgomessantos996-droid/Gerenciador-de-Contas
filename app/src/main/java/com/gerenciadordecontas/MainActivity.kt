@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: AppViewModel by viewModels {
         val app = application as App
-        viewModelFactory { initializer { AppViewModel(app.repository, app.shop, contentResolver) } }
+        viewModelFactory { initializer { AppViewModel(app.repository, app.marks, app.shop, app.presents, contentResolver) } }
     }
 
     /** One event per tap on a notification. */
@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             // Recovers the alarms if the system had dropped them, for example after a forced stop.
             app.scope.launch {
-                app.shop.schedule()
+                app.scheduleGameNotices()
                 app.repository.deliverNotices(show = false)
             }
             handle(intent)

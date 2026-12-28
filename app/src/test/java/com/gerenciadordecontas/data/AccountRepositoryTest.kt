@@ -8,6 +8,7 @@ import com.gerenciadordecontas.alarm.ReadyNotices
 import com.gerenciadordecontas.data.AccountRepository.Password
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
+import com.gerenciadordecontas.domain.RollStats
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -164,7 +165,7 @@ class AccountRepositoryTest {
     fun `done can be undone`() = runTest {
         val id = add("farm_01")
         val never = repository.markRolled(id)!!
-        repository.setCooldown(id, never)
+        repository.undo(id, never)
         assertNull(account(id).readyAt)
         assertTrue(notices.alarms.isEmpty())
 
@@ -173,7 +174,7 @@ class AccountRepositoryTest {
         clock += HOUR
         val waiting = repository.markRolled(id)!!
         assertEquals(clock + 2 * HOUR, account(id).readyAt)
-        repository.setCooldown(id, waiting)
+        repository.undo(id, waiting)
         assertEquals(first, account(id).readyAt)
         assertEquals(mapOf(id to first), notices.alarms)
     }
@@ -258,9 +259,106 @@ class AccountRepositoryTest {
         val id = add("farm_01")
         repository.markRolled(id)
         val readyAt = clock + 2 * HOUR
-        repository.setCooldown(id, repository.setRemaining(id, 0)!!)
+        repository.undo(id, repository.setRemaining(id, 0)!!)
         assertEquals(readyAt, account(id).readyAt)
         assertEquals(mapOf(id to readyAt), notices.alarms)
+    }
+
+    // --- Rolls
+
+    private suspend fun rolls() = repository.rolls(from = 0).first()
+
+    @Test
+    fun `done writes the roll down, and undoing takes it out`() = runTest {
+        val id = add("farm_01")
+        val done = repository.markRolled(id)!!
+        assertEquals(clock, rolls().single().at)
+        assertEquals(id, rolls().single().accountId)
+        assertNull(rolls().single().fruit)
+        repository.undo(id, done)
+        assertTrue(rolls().isEmpty())
+    }
+
+    @Test
+    fun `a roll registered late counts from when it happened`() = runTest {
+        val id = add("farm_01")
+        repository.setRemaining(id, HOUR / 2)
+        assertEquals(clock - 3 * HOUR / 2, rolls().single().at)
+
+        // Now it is waiting, so another adjustment only corrects the time.
+        repository.setRemaining(id, HOUR)
+        repository.setRemaining(id, 0)
+        assertEquals(1, rolls().size)
+    }
+
+    @Test
+    fun `the fruit that came out is stored in the account`() = runTest {
+        val id = add("farm_01")
+        repository.markRolled(id)
+        val change = repository.registerFruit(id, "flame", kept = true)!!
+        assertEquals("flame", account(id).lastRoll!!.fruit!!.id)
+        assertEquals(1, account(id).quantityOf("flame"))
+
+        change.undo()
+        assertNull(account(id).lastRoll!!.fruit)
+        assertEquals(0, account(id).quantityOf("flame"))
+    }
+
+    @Test
+    fun `a fruit thrown away counts as a roll but is not stored`() = runTest {
+        val id = add("farm_01")
+        repository.changeFruit(id, "rocket", +1)
+        repository.markRolled(id)
+        repository.registerFruit(id, "rocket", kept = false)
+        assertEquals(1, account(id).quantityOf("rocket"))
+        assertEquals(RollStats(total = 1, times = mapOf("rocket" to 1)), repository.rollStats.first())
+        assertEquals(false, rolls().single().kept)
+    }
+
+    @Test
+    fun `saying it again corrects the same roll`() = runTest {
+        val id = add("farm_01")
+        repository.markRolled(id)
+        repository.registerFruit(id, "flame", kept = true)
+        repository.registerFruit(id, "ice", kept = true)
+        assertEquals(listOf("ice" to 1), account(id).fruits.map { it.fruit.id to it.quantity })
+        repository.registerFruit(id, "ice", kept = false)
+        assertTrue(account(id).fruits.isEmpty())
+        assertEquals("ice", rolls().single().fruit!!.id)
+    }
+
+    @Test
+    fun `an account blocked before the rolls existed gets one when the fruit is registered`() = runTest {
+        val id = add("farm_01")
+        phone.database.accounts().setReadyAt(id, clock + HOUR, notified = false)
+        repository.registerFruit(id, "spin", kept = true)
+        assertEquals(clock - HOUR, rolls().single().at)
+        assertEquals(1, account(id).quantityOf("spin"))
+    }
+
+    @Test
+    fun `a roll can be deleted and brought back`() = runTest {
+        val id = add("farm_01")
+        repository.markRolled(id)
+        repository.registerFruit(id, "dough", kept = true)
+        val roll = rolls().single()
+        val change = repository.deleteRoll(roll.id)!!
+        assertTrue(rolls().isEmpty())
+        assertEquals(0, account(id).quantityOf("dough"))
+        change.undo()
+        assertEquals(roll, rolls().single())
+        assertEquals(1, account(id).quantityOf("dough"))
+    }
+
+    @Test
+    fun `the rolls stay when the account goes`() = runTest {
+        val id = add("farm_01")
+        repository.markRolled(id)
+        repository.registerFruit(id, "dough", kept = true)
+        repository.delete(id)
+        assertNull(rolls().single().accountId)
+        assertEquals(1, repository.rollStats.first().registered)
+        assertNotNull("changing it later must not fail", repository.setFruit(rolls().single().id, "ice", kept = true))
     }
 
     // --- Backup
@@ -270,13 +368,15 @@ class AccountRepositoryTest {
         val id = add("farm_01", "s3nha")
         repository.changeFruit(id, "kitsune", +2)
         repository.markRolled(id)
+        repository.registerFruit(id, "rocket", kept = false)
         val old = add("farm_02")
         repository.markRolled(old)
         repository.setRemaining(old, 60_000)
         clock += HOUR
 
         val other = Phone(key = 11)
-        val result = other.repository.import(BackupFile.read(BackupFile.write(repository.export(), "abacaxi"), "abacaxi"))
+        val file = BackupFile.write(Backup(repository.export()), "abacaxi")
+        val result = other.repository.import(BackupFile.read(file, "abacaxi").accounts)
         assertEquals(AccountRepository.ImportResult(added = 2, alreadyHere = 0), result)
 
         val (restored, second) = other.repository.accounts.first()
@@ -287,6 +387,11 @@ class AccountRepositoryTest {
         assertEquals("only the one still waiting needs an alarm", mapOf(restored.id to clock + HOUR), other.notices.alarms)
         assertNotNull(second.readyAt)
         assertTrue(other.notices.shown.isEmpty())
+        assertEquals(RollStats(total = 2, times = mapOf("rocket" to 1)), other.repository.rollStats.first())
+        assertEquals("rocket", restored.lastRoll!!.fruit!!.id)
+        assertEquals(clock - HOUR, restored.lastRoll.at)
+        assertEquals(false, restored.lastRoll.kept)
+        assertEquals(0, restored.quantityOf("rocket"))
         other.database.close()
     }
 

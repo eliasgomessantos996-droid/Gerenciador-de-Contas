@@ -7,12 +7,18 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gerenciadordecontas.R
+import com.gerenciadordecontas.alarm.PresentNotices
 import com.gerenciadordecontas.alarm.ShopNotices
 import com.gerenciadordecontas.data.AccountRepository
-import com.gerenciadordecontas.data.BackupAccount
+import com.gerenciadordecontas.data.Backup
 import com.gerenciadordecontas.data.BackupFile
+import com.gerenciadordecontas.data.FruitMarkRepository
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Fruit
+import com.gerenciadordecontas.domain.FruitMark
+import com.gerenciadordecontas.domain.Presents
+import com.gerenciadordecontas.domain.Roll
+import com.gerenciadordecontas.domain.RollStats
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -26,16 +32,23 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * A short text at the bottom of the screen, with "Desfazer" when there is an [undo].
- *
- * @param rolled the account that has just rolled, to offer registering the fruit that came out.
- */
-class Message(val undo: (() -> Unit)? = null, val rolled: Account? = null, val text: (Resources) -> String)
+/** A short text at the bottom of the screen, with "Desfazer" when there is an [undo], and maybe what to do [next]. */
+class Message(val undo: (() -> Unit)? = null, val next: Next? = null, val text: (Resources) -> String) {
+
+    sealed interface Next {
+        /** To say which fruit the account got. */
+        data class WhichFruit(val account: Account) : Next
+
+        /** To say that the fruit was not stored after all. */
+        class ThrewAway(val confirm: () -> Unit) : Next
+    }
+}
 
 class AppViewModel(
     private val repository: AccountRepository,
+    private val fruitMarks: FruitMarkRepository,
     private val shop: ShopNotices,
+    private val presentNotices: PresentNotices,
     private val files: ContentResolver,
 ) : ViewModel() {
 
@@ -52,29 +65,63 @@ class AppViewModel(
 
     fun markRolled(account: Account) {
         viewModelScope.launch {
-            val before = repository.markRolled(account.id)
-            sayCooldownChanged(account, before, R.string.counting, rolled = true)
+            val change = repository.markRolled(account.id)
+            sayCooldownChanged(account, change, R.string.counting, Message.Next.WhichFruit(account))
         }
     }
 
     fun setRemaining(account: Account, remainingMs: Long) {
         viewModelScope.launch {
-            val before = repository.setRemaining(account.id, remainingMs)
-            sayCooldownChanged(account, before, if (remainingMs == 0L) R.string.released else R.string.time_adjusted)
+            val change = repository.setRemaining(account.id, remainingMs)
+            sayCooldownChanged(account, change, if (remainingMs == 0L) R.string.released else R.string.time_adjusted)
         }
     }
 
     private fun sayCooldownChanged(
         account: Account,
-        before: AccountRepository.CooldownState?,
+        change: AccountRepository.CooldownChange?,
         @StringRes text: Int,
-        rolled: Boolean = false,
+        next: Message.Next? = null,
     ) {
-        if (before == null) return // The account was deleted in the meantime.
-        say(
-            undo = { viewModelScope.launch { repository.setCooldown(account.id, before) } },
-            rolled = account.takeIf { rolled },
-        ) { it.getString(text, account.name) }
+        if (change == null) return // The account was deleted in the meantime.
+        say({ viewModelScope.launch { repository.undo(account.id, change) } }, next) { it.getString(text, account.name) }
+    }
+
+    // --- Rolls
+
+    val rollStats: StateFlow<RollStats> = repository.rollStats.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RollStats())
+
+    /** The rolls of the last [ROLL_DAYS] days, the latest first. */
+    val rolls: StateFlow<List<Roll>> = repository.rolls(from = System.currentTimeMillis() - ROLL_DAYS * DAY_MS)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** The answer to "which fruit came out?" for the last roll of the account. */
+    fun registerFruit(account: Account, fruit: Fruit, kept: Boolean) {
+        viewModelScope.launch {
+            val change = repository.registerFruit(account.id, fruit.id, kept) ?: return@launch
+            val next = Message.Next.ThrewAway { registerFruit(account, fruit, kept = false) }.takeIf { kept }
+            say({ undo(change) }, next) {
+                it.getString(if (kept) R.string.fruit_added else R.string.fruit_thrown_away, fruit.name, account.name)
+            }
+        }
+    }
+
+    fun setFruit(roll: Roll, fruit: Fruit, kept: Boolean) {
+        viewModelScope.launch {
+            val change = repository.setFruit(roll.id, fruit.id, kept) ?: return@launch
+            say({ undo(change) }) { it.getString(R.string.roll_changed) }
+        }
+    }
+
+    fun delete(roll: Roll) {
+        viewModelScope.launch {
+            val change = repository.deleteRoll(roll.id) ?: return@launch
+            say({ undo(change) }) { it.getString(R.string.roll_deleted) }
+        }
+    }
+
+    private fun undo(change: AccountRepository.RollChange) {
+        viewModelScope.launch { change.undo() }
     }
 
     // --- Shop
@@ -83,6 +130,12 @@ class AppViewModel(
     val shopNotices: StateFlow<Set<Int>> = shop.chosen
 
     fun chooseShopNotices(changes: Set<Int>) = shop.choose(changes)
+
+    // --- Christmas presents
+
+    val presents: StateFlow<Presents.Choice> = presentNotices.choice
+
+    fun choosePresents(choice: Presents.Choice) = presentNotices.choose(choice)
 
     // --- Accounts
 
@@ -108,9 +161,15 @@ class AppViewModel(
         viewModelScope.launch { repository.changeFruit(accountId, fruit.id, delta) }
     }
 
-    fun addRolledFruit(account: Account, fruit: Fruit) {
-        changeFruit(account.id, fruit, +1)
-        say(undo = { changeFruit(account.id, fruit, -1) }) { it.getString(R.string.fruit_added, fruit.name, account.name) }
+    /** What the user wrote down about each fruit, by id. */
+    val marks: StateFlow<Map<String, FruitMark>> = fruitMarks.marks.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    fun setValues(fruit: Fruit, value: Long?, permanentValue: Long?) {
+        viewModelScope.launch { fruitMarks.setValues(fruit.id, value, permanentValue) }
+    }
+
+    fun setWished(fruit: Fruit, wished: Boolean) {
+        viewModelScope.launch { fruitMarks.setWished(fruit.id, wished) }
     }
 
     // --- Backup
@@ -131,10 +190,11 @@ class AppViewModel(
 
     fun exportBackup(target: Uri, password: String) = backup {
         val accounts = repository.export()
+        val content = Backup(accounts, fruitMarks.export())
         val done = withContext(Dispatchers.IO) {
             try {
                 // "wt" cuts what was in the file before, in case the user chose to overwrite one.
-                files.openOutputStream(target, "wt")?.use { it.write(BackupFile.write(accounts, password)) } != null
+                files.openOutputStream(target, "wt")?.use { it.write(BackupFile.write(content, password)) } != null
             } catch (_: IOException) {
                 false
             } catch (_: SecurityException) {
@@ -150,7 +210,7 @@ class AppViewModel(
     }
 
     fun importBackup(source: Uri, password: String) = backup {
-        val accounts: List<BackupAccount> = try {
+        val content = try {
             withContext(Dispatchers.IO) {
                 val file = files.openInputStream(source)?.use { it.readBytes() } ?: throw IOException()
                 BackupFile.read(file, password)
@@ -167,7 +227,8 @@ class AppViewModel(
             say { it.getString(R.string.backup_read_failed) }
             return@backup BackupState.Done
         }
-        val added = repository.import(accounts).added
+        fruitMarks.import(content.marks)
+        val added = repository.import(content.accounts).added
         say {
             if (added == 0) it.getString(R.string.backup_nothing_new)
             else it.getQuantityString(R.plurals.backup_restored, added, added)
@@ -181,7 +242,12 @@ class AppViewModel(
         viewModelScope.launch { mutableBackupState.value = work() }
     }
 
-    fun say(undo: (() -> Unit)? = null, rolled: Account? = null, text: (Resources) -> String) {
-        messageQueue.trySend(Message(undo, rolled, text))
+    fun say(undo: (() -> Unit)? = null, next: Message.Next? = null, text: (Resources) -> String) {
+        messageQueue.trySend(Message(undo, next, text))
+    }
+
+    private companion object {
+        const val DAY_MS = 24 * 60 * 60 * 1000L
+        const val ROLL_DAYS = 31
     }
 }

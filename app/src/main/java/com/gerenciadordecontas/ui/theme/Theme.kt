@@ -45,6 +45,12 @@ object Palette {
     /** The fruit shop. */
     val Tide = Color(0xFF62C8FF)
 
+    /** The Christmas presents. */
+    val Holly = Color(0xFFFF6F7D)
+
+    /** The fruits the user wants. */
+    val Heart = Color(0xFFFF5C8D)
+
     val Danger = Color(0xFFFF7079)
 
     /** Colours the user can give to an account, by index. Only ever append: the index is saved. */

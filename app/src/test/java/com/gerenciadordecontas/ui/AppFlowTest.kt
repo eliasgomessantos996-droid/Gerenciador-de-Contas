@@ -91,8 +91,33 @@ class AppFlowTest {
         compose.onNodeWithContentDescription("Rocket, Comum").performClick()
         waitFor("Rocket guardada em farm_01")
         assertEquals(1, account().quantityOf("rocket"))
+        tap("Joguei fora")
+        waitFor("Giro anotado: Rocket jogada fora em farm_01")
+        assertEquals(0, account().quantityOf("rocket"))
         tap("Desfazer")
-        compose.waitUntil(5_000) { account().quantityOf("rocket") == 0 }
+        compose.waitUntil(5_000) { account().quantityOf("rocket") == 1 }
+    }
+
+    @Test
+    fun `the value typed for a fruit shows up everywhere`() {
+        tap("Frutas")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Kitsune, Mítica"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
+        waitFor("Sem valor ainda")
+        compose.onNodeWithContentDescription("Quero essa fruta").performClick()
+        tap("Sem valor ainda")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Fruta normal"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Fruta normal").performTextInput("215")
+        tap("Salvar")
+        waitFor("anotado hoje")
+        val mark = runBlocking { app.marks.marks.first() }.getValue("kitsune")
+        assertEquals(215_000_000L, mark.value)
+        assertTrue(mark.wished)
+
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        waitFor("215M")
+        compose.onNodeWithContentDescription("Valores de troca").performClick()
+        waitFor("1 de 47 com valor")
     }
 
     @Test

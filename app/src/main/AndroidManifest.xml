@@ -51,6 +51,11 @@
             android:name=".alarm.ShopReceiver"
             android:exported="false" />
 
+        <!-- A Christmas present is about to fall, at one of the times the user chose. -->
+        <receiver
+            android:name=".alarm.PresentReceiver"
+            android:exported="false" />
+
         <!-- Alarms are lost when the phone restarts, so they are set again here. -->
         <receiver
             android:name=".alarm.RescheduleReceiver"

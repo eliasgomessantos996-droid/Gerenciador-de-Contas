@@ -84,6 +84,25 @@
     <string name="shop_notice_title">A loja de frutas atualizou</string>
     <string name="shop_notice_text">Dá uma olhada no jogo. A próxima troca é às %s.</string>
 
+    <!-- Christmas presents -->
+    <string name="present_next">Presente cai em</string>
+    <string name="present_go">Hora de ir para o Polo Norte!</string>
+    <string name="present_notice">Avisar antes dos presentes</string>
+    <string name="present_notice_at">Avisar antes do presente das %s</string>
+    <string name="present_times">O aviso chega 10 minutos antes. Toque nos horários que você quer.</string>
+    <string name="present_first_part">Cai um a cada 2 horas até %1$s às %2$s. Depois, um a cada 4 horas até o evento acabar, em %3$s.</string>
+    <string name="present_second_part">São os horários previstos, porque o jogo não divulgou os desta fase. Se a placa do Polo Norte marcar outro tempo, acerte aqui. O evento acaba em %s.</string>
+    <string name="present_earlier">1 h antes</string>
+    <string name="present_later">1 h depois</string>
+    <string name="present_channel_name">Presentes de Natal</string>
+    <string name="present_channel_description">Avisa 10 minutos antes de cada presente do evento, nos horários que você escolheu.</string>
+    <plurals name="present_notice_title">
+        <item quantity="one">Presente de Natal em %d minuto</item>
+        <item quantity="other">Presente de Natal em %d minutos</item>
+    </plurals>
+    <string name="present_notice_text">Vá para o Polo Norte: ele cai às %s.</string>
+    <string name="present_notice_details">Toque no presentinho da bússola para ir ao Polo Norte: ele cai às %s. Espere no círculo grande da praça e corra para pegar o seu, que some em uns 15 segundos.</string>
+
     <!-- Notices -->
     <string name="channel_name">Conta disponível</string>
     <string name="channel_description">Avisa quando as 2 horas de uma conta terminam.</string>
@@ -141,6 +160,8 @@
     <string name="fruits_not_found">Nenhuma fruta encontrada</string>
     <string name="filter_all">Todas</string>
     <string name="filter_owned">Tenho</string>
+    <string name="filter_wished">Quero</string>
+    <string name="no_wishes">Abra uma fruta e toque no coração para colocá-la na lista de desejos.</string>
     <string name="rarity_common">Comum</string>
     <string name="rarity_uncommon">Incomum</string>
     <string name="rarity_rare">Rara</string>
@@ -150,10 +171,76 @@
     <string name="type_elemental">Elemental</string>
     <string name="type_beast">Fera</string>
     <string name="mutation_of">Mutação de %s</string>
-    <string name="price_beli">$ %s</string>
+    <string name="price_beli">$\u00A0%s</string>
     <string name="price_robux">%s Robux</string>
     <string name="who_has_it">Quem tem</string>
     <string name="nobody_has_it">Nenhuma das suas contas tem essa fruta ainda.</string>
+    <string name="see_fruit">Ver ficha da fruta</string>
+
+    <!-- One fruit -->
+    <string name="wish">Quero essa fruta</string>
+    <string name="wished">Na lista de desejos</string>
+    <string name="trade_value">Valor de troca</string>
+    <string name="trade_value_permanent">Permanente: %s</string>
+    <string name="trade_value_permanent_short">perm. %s</string>
+    <string name="trade_value_only_permanent">Só a permanente tem valor</string>
+    <string name="trade_value_missing">Sem valor ainda</string>
+    <string name="trade_value_help">Veja o valor no site que você usa, como o Blox Fruits Values, e digite aqui. Ele muda com as atualizações do jogo.</string>
+    <string name="trade_value_type">Digitar valor</string>
+    <string name="trade_value_edit">Mudar valor</string>
+    <string name="value_normal">Fruta normal</string>
+    <string name="value_permanent">Fruta permanente (opcional)</string>
+    <string name="value_none">Deixe vazio se não souber</string>
+    <string name="value_in_full">= %s</string>
+    <string name="value_wrong">Digite só o número, como 7,5, e escolha K, M ou B</string>
+    <string name="scale_thousands">Mil</string>
+    <string name="scale_millions">Milhões</string>
+    <string name="scale_billions">Bilhões</string>
+    <string name="save_and_next">Salvar e ir para %s</string>
+    <string name="save_and_close">Salvar e fechar</string>
+    <string name="values_title">Valores de troca</string>
+    <string name="values_count">%1$d de %2$d com valor</string>
+    <string name="values_help">O app não tem internet, então os valores são os que você digitar. Preencha primeiro as frutas que você costuma trocar.</string>
+    <string name="values_start">Preencher em sequência</string>
+    <string name="values_missing_filter">Sem valor</string>
+    <string name="values_all_done">Todas as frutas já têm valor.</string>
+    <string name="valued_today">anotado hoje</string>
+    <plurals name="valued_days_ago">
+        <item quantity="one">anotado há %d dia</item>
+        <item quantity="other">anotado há %d dias</item>
+    </plurals>
+    <plurals name="valued_long_ago">
+        <item quantity="one">anotado há %d dia, confira se mudou</item>
+        <item quantity="other">anotado há %d dias, confira se mudou</item>
+    </plurals>
+    <string name="price_in_shop">Na loja do jogo</string>
+    <string name="price_permanent">Permanente</string>
+    <string name="chances">Chance de aparecer</string>
+    <string name="chance_shop">Loja</string>
+    <string name="chance_shop_always">Está sempre na loja.</string>
+    <string name="chance_shop_not_sold">A loja não vende mutações. Elas vêm de eventos e de trocas.</string>
+    <string name="chance_shop_share">Aparece em %1$s das atualizações, mais ou menos uma vez a cada %2$s.</string>
+    <string name="chance_shop_too_rare">Rara demais para calcular uma chance.</string>
+    <string name="chance_shop_never">Ainda não apareceu na loja.</string>
+    <plurals name="chance_shop_source">
+        <item quantity="one">Estimativa: apareceu %1$d vez em %2$s atualizações da loja anotadas pela Blox Fruits Wiki desde %3$s.</item>
+        <item quantity="other">Estimativa: apareceu %1$d vezes em %2$s atualizações da loja anotadas pela Blox Fruits Wiki desde %3$s.</item>
+    </plurals>
+    <string name="chance_spin">Giro</string>
+    <string name="chance_spin_unknown">O jogo não divulga as chances do giro. Registre o que sair e o app conta para você.</string>
+    <plurals name="chance_spin_yours">
+        <item quantity="one">Saiu %1$d vez nos seus %2$d giros anotados (%3$s).</item>
+        <item quantity="other">Saiu %1$d vezes nos seus %2$d giros anotados (%3$s).</item>
+    </plurals>
+    <plurals name="chance_spin_never">
+        <item quantity="one">Não saiu no único giro que você anotou.</item>
+        <item quantity="other">Ainda não saiu nos seus %d giros anotados.</item>
+    </plurals>
+    <string name="every_hours">%d horas</string>
+    <string name="every_days">%d dias</string>
+    <string name="moves">Ataques</string>
+    <string name="move_mastery">Maestria %s</string>
+    <string name="move_awakening">Despertar tudo custa %s fragmentos nas raids.</string>
     <string name="quantity_in">Quantidade em %s</string>
     <string name="add_one">Adicionar uma</string>
     <string name="remove_one">Remover uma</string>
@@ -163,6 +250,13 @@
     <string name="which_fruit">Qual fruta saiu?</string>
     <string name="fruits_of">Frutas de %s</string>
     <string name="fruit_added">%1$s guardada em %2$s</string>
+    <string name="fruit_thrown_away">Giro anotado: %1$s jogada fora em %2$s</string>
+    <string name="threw_away">Joguei fora</string>
+    <string name="kept_anyway">Guardei mesmo assim</string>
+    <string name="repeated_title">Veio repetida?</string>
+    <string name="repeated_text">%1$s já tem %2$s guardada. O giro conta no resumo do dia de qualquer jeito.</string>
+    <string name="roll_changed">Giro corrigido</string>
+    <string name="roll_deleted">Giro apagado</string>
     <string name="finish">Concluir</string>
 
     <!-- Settings -->

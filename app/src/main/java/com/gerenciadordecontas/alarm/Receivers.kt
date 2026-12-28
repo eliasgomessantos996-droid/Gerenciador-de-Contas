@@ -35,6 +35,18 @@ class ShopReceiver : BroadcastReceiver() {
     }
 }
 
+/** It is almost time for a Christmas present. */
+class PresentReceiver : BroadcastReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
+        app.presents.deliver(time = intent.getLongExtra(TIME, 0))
+    }
+
+    companion object {
+        const val TIME = "horario"
+    }
+}
+
 /**
  * Runs when the phone finishes starting, the app is updated or the clock changes. Alarms do not survive a
  * restart, and an account may have become available while the phone was off.
@@ -42,7 +54,7 @@ class ShopReceiver : BroadcastReceiver() {
 class RescheduleReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
-        app.shop.schedule()
+        app.scheduleGameNotices()
         app.repository.deliverNotices()
     }
 }

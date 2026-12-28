@@ -8,6 +8,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import com.gerenciadordecontas.MainActivity
 import com.gerenciadordecontas.R
+import com.gerenciadordecontas.domain.Presents
 
 /** Fires [intent] at [time], also with the app closed and the phone asleep in a pocket. */
 internal fun AlarmManager.wakeAt(time: Long, intent: PendingIntent) {
@@ -39,5 +40,18 @@ fun createNoticeChannels(context: Context) {
         .setName(context.getString(R.string.shop_channel_name))
         .setDescription(context.getString(R.string.shop_channel_description))
         .build()
-    NotificationManagerCompat.from(context).createNotificationChannelsCompat(listOf(account, shop))
+    val notifications = NotificationManagerCompat.from(context)
+    notifications.createNotificationChannelsCompat(listOf(account, shop))
+
+    if (Presents.next(System.currentTimeMillis()) == null) {
+        notifications.deleteNotificationChannel(PresentNotices.CHANNEL_ID) // Christmas is over.
+    } else {
+        // Insistent, because there are only a few minutes to get there.
+        val presents = NotificationChannelCompat.Builder(PresentNotices.CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_HIGH)
+            .setName(context.getString(R.string.present_channel_name))
+            .setDescription(context.getString(R.string.present_channel_description))
+            .setVibrationEnabled(true)
+            .build()
+        notifications.createNotificationChannel(presents)
+    }
 }

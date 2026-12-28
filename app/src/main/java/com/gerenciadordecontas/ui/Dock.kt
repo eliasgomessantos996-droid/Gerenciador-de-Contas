@@ -173,9 +173,10 @@ private fun Badge(count: Int, modifier: Modifier = Modifier) {
 class MessageVisuals(
     override val message: String,
     override val actionLabel: String?,
-    val next: String? = null,
-    val onNext: () -> Unit = {},
+    val next: Next? = null,
 ) : SnackbarVisuals {
+    class Next(val label: String, @param:DrawableRes val icon: Int, val action: () -> Unit)
+
     override val duration = if (actionLabel == null) SnackbarDuration.Short else SnackbarDuration.Long
     override val withDismissAction = false
 }
@@ -202,10 +203,10 @@ fun AppSnackbar(data: SnackbarData) {
         if (visuals.next != null) {
             FlowRow(Modifier.align(Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
                 visuals.actionLabel?.let { MessageAction(it, data::performAction) }
-                MessageAction(visuals.next, {
+                MessageAction(visuals.next.label, {
                     data.dismiss()
-                    visuals.onNext()
-                }, icon = R.drawable.ic_fruit_fill)
+                    visuals.next.action()
+                }, icon = visuals.next.icon)
             }
         }
     }

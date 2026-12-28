@@ -10,7 +10,7 @@ import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.App
-import com.gerenciadordecontas.data.AccountRepository.CooldownState
+import com.gerenciadordecontas.data.AccountRepository.CooldownChange
 import com.gerenciadordecontas.domain.Cooldown
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -84,7 +84,7 @@ class ReadyNoticesTest {
     @Test
     fun `when the alarm fires the notification appears and its button starts the next two hours`() = runBlocking {
         val id = add("farm_01")
-        app.repository.setCooldown(id, CooldownState(System.currentTimeMillis(), notified = false))
+        app.repository.undo(id, CooldownChange(System.currentTimeMillis(), notified = false))
         alarms.scheduledAlarms.single().operation!!.send()
         waitFor("notification") { notifications.size() == 1 }
 

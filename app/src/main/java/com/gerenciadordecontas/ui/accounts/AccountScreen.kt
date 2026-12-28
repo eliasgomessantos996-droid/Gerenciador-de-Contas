@@ -60,6 +60,7 @@ import com.gerenciadordecontas.data.AccountRepository.Password
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Fruit
+import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.formatCountdown
 import com.gerenciadordecontas.ui.agoText
 import com.gerenciadordecontas.ui.clockText
@@ -88,6 +89,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AccountScreen(
     account: Account,
+    marks: Map<String, FruitMark>,
     now: State<Long>,
     readPassword: suspend () -> Password,
     onBack: () -> Unit,
@@ -98,6 +100,7 @@ fun AccountScreen(
     onRegisterFruit: () -> Unit,
     onAddFruits: () -> Unit,
     onChangeFruit: (Fruit, Int) -> Unit,
+    onOpenFruit: (Fruit) -> Unit,
 ) {
     var adjusting by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
@@ -190,8 +193,10 @@ fun AccountScreen(
     openFruit?.let { fruit ->
         FruitSheet(
             fruit = fruit,
+            mark = marks[fruit.id] ?: FruitMark(),
             account = account,
             onChange = { onChangeFruit(fruit, it) },
+            onOpenFruit = { onOpenFruit(fruit) },
             onDismiss = { openFruit = null },
         )
     }

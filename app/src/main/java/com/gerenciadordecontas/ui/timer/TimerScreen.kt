@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
+import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.formatCountdown
 import com.gerenciadordecontas.ui.DockHeight
 import com.gerenciadordecontas.ui.accounts.Mascot
@@ -70,6 +71,8 @@ fun TimerScreen(
     now: State<Long>,
     shopNotices: Set<Int>,
     onChooseShopNotices: (Set<Int>) -> Unit,
+    presents: Presents.Choice,
+    onChoosePresents: (Presents.Choice) -> Unit,
     onDone: (Account) -> Unit,
     onRegisterFruit: (Account) -> Unit,
     onOpen: (Account) -> Unit,
@@ -86,7 +89,9 @@ fun TimerScreen(
     val (ready, waiting) = split
     val reveal = rememberReveal(ready = accounts != null)
     val haptics = LocalHapticFeedback.current
-    val showNoticeWarning = (waiting.isNotEmpty() || shopNotices.isNotEmpty()) && !noticesEnabled()
+    val nextPresent by remember(presents.shift) { derivedStateOf { Presents.next(now.value, presents.shift) } }
+    val expectsNotice = waiting.isNotEmpty() || shopNotices.isNotEmpty() || (nextPresent != null && presents.slots.isNotEmpty())
+    val showNoticeWarning = expectsNotice && !noticesEnabled()
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -99,6 +104,9 @@ fun TimerScreen(
                 subtitle = if (all.isEmpty()) null else summary(ready, waiting, now),
                 modifier = Modifier.padding(bottom = 6.dp),
             )
+        }
+        nextPresent?.let { next ->
+            item("present") { PresentCard(next, now, presents, onChoosePresents, Modifier.animateItem().reveal(reveal, 0)) }
         }
         item("shop") { ShopCard(now, shopNotices, onChooseShopNotices, Modifier.animateItem().reveal(reveal, 0)) }
         if (accounts != null && all.isEmpty()) {

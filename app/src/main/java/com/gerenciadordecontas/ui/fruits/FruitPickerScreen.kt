@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Fruit
+import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.RarestFirst
 import com.gerenciadordecontas.ui.components.BackBar
 import com.gerenciadordecontas.ui.components.BlockButton
@@ -57,8 +58,9 @@ private val MostLikelyFirst: Comparator<Fruit> =
 @Composable
 fun FruitPickerScreen(
     account: Account,
+    marks: Map<String, FruitMark>,
     rolled: Boolean,
-    onRolled: (Fruit) -> Unit,
+    onRolled: (fruit: Fruit, kept: Boolean) -> Unit,
     onChange: (Fruit, Int) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -68,7 +70,10 @@ fun FruitPickerScreen(
     // Only matters for the "Tenho" filter: a fruit taken out by mistake must not vanish from under the finger.
     val ownedAtStart = remember(filter) { owned.keys }
     val order = if (rolled) MostLikelyFirst else RarestFirst
-    val groups = remember(filter, query, order, ownedAtStart) { fruitGroups(filter, query, order) { it.id in ownedAtStart } }
+    val groups = remember(filter, query, order, ownedAtStart, marks) {
+        fruitGroups(filter, query, order, isOwned = { it.id in ownedAtStart }, isWished = { marks[it.id]?.wished == true })
+    }
+    var repeated by remember { mutableStateOf<Fruit?>(null) }
     val haptics = LocalHapticFeedback.current
     val grid = rememberLazyGridState()
 
@@ -112,10 +117,12 @@ fun FruitPickerScreen(
                             fruit,
                             onClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                                onRolled(fruit)
+                                // The game only stores one of each fruit, so a repeated one is usually thrown away.
+                                if (account.quantityBeforeRoll(fruit.id) > 0) repeated = fruit else onRolled(fruit, true)
                             },
                             modifier = Modifier.animateItem(),
                             quantity = quantity,
+                            wished = marks[fruit.id]?.wished == true,
                         )
                     } else {
                         FruitTile(
@@ -153,5 +160,15 @@ fun FruitPickerScreen(
                 icon = R.drawable.ic_check,
             )
         }
+    }
+
+    repeated?.let { fruit ->
+        RepeatedSheet(
+            fruit = fruit,
+            mark = marks[fruit.id] ?: FruitMark(),
+            account = account,
+            onAnswer = { kept -> onRolled(fruit, kept) },
+            onDismiss = { repeated = null },
+        )
     }
 }

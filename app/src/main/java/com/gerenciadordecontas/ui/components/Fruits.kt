@@ -69,6 +69,7 @@ import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitType
 import com.gerenciadordecontas.domain.OwnedFruit
 import com.gerenciadordecontas.domain.Rarity
+import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.ui.theme.CountdownStyle
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.theme.color
@@ -140,15 +141,19 @@ fun FruitRow(fruits: List<OwnedFruit>, modifier: Modifier = Modifier, max: Int =
  *
  * @param quantity how many there are, shown in the corner when it says something.
  * @param highlighted whether it is one the user has; the others are shown a little faded.
- * @param footer replaces the rarity, for example with a stepper.
+ * @param value trade value, shown instead of the rarity, which the colour already tells.
+ * @param footer replaces the last line, for example with a stepper.
  */
 @Composable
 fun FruitTile(
     fruit: Fruit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    imageModifier: Modifier = Modifier,
     quantity: Int = 0,
     highlighted: Boolean = true,
+    wished: Boolean = false,
+    value: Long? = null,
     footer: (@Composable () -> Unit)? = null,
 ) {
     val color = fruit.rarity.color
@@ -174,9 +179,22 @@ fun FruitTile(
         Box(Modifier.fillMaxWidth().aspectRatio(1.12f)) {
             FruitImage(
                 fruit,
-                Modifier.align(Alignment.Center).fillMaxSize().padding(2.dp).glow(color, strength = 0.22f * light, spread = 0.5f),
+                Modifier
+                    .align(Alignment.Center)
+                    .fillMaxSize()
+                    .padding(2.dp)
+                    .glow(color, strength = 0.22f * light, spread = 0.5f)
+                    .then(imageModifier),
                 alpha = 0.62f + 0.38f * light,
             )
+            if (wished) {
+                Icon(
+                    painterResource(R.drawable.ic_heart_fill),
+                    stringResource(R.string.wished),
+                    Modifier.align(Alignment.TopStart).size(18.dp),
+                    tint = Palette.Heart,
+                )
+            }
             if (quantity > 0) QuantityBadge(quantity, color, Modifier.align(Alignment.TopEnd))
         }
         Spacer(Modifier.height(4.dp))
@@ -191,10 +209,16 @@ fun FruitTile(
             // "Dragon (East)" and "Dragon (West)" only differ at the end, so shrink instead of cutting.
             autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 15.sp, stepSize = 0.5.sp),
         )
-        if (footer == null) {
-            Text(rarity, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1, modifier = Modifier.padding(bottom = 3.dp))
-        } else {
-            footer()
+        when {
+            footer != null -> footer()
+            value != null -> Text(
+                TradeValue.compact(value),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = Palette.Gold,
+                maxLines = 1,
+                modifier = Modifier.padding(bottom = 1.dp),
+            )
+            else -> Text(rarity, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1, modifier = Modifier.padding(bottom = 3.dp))
         }
     }
 }

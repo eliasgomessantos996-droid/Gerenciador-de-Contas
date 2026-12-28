@@ -75,9 +75,10 @@ data class RollEntity(
     val kept: Boolean = true,
 )
 
-/** What the user wrote down about a fruit of the game, whether or not an account has it. */
+/** What the user wrote down about a fruit of the game, whether or not an account has it, or about a game pass. */
 @Entity(tableName = "fruit_marks")
 data class FruitMarkEntity(
+    /** The id of the fruit or of the game pass. */
     @PrimaryKey val fruitId: String,
     val value: Long? = null,
     val permanentValue: Long? = null,

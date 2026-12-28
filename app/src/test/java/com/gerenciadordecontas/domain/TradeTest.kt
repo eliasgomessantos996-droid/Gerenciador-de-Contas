@@ -17,9 +17,12 @@ class TradeTest {
         "buddha" to FruitMark(value = 10_000_000),
         "light" to FruitMark(value = 1_000_000),
         "ice" to FruitMark(wished = true),
+        "pass_dark_blade" to FruitMark(value = 800_000_000),
+        "pass_fruit_storage" to FruitMark(value = 270_000_000),
     )
 
-    private fun item(id: String) = TradeItem(FruitCatalog.find(id.removeSuffix("+"))!!, permanent = id.endsWith("+"))
+    private fun fruit(id: String) = FruitCatalog.find(id)!!
+    private fun item(id: String) = TradeItem(Tradable.find(id.removeSuffix("+"))!!, permanent = id.endsWith("+"))
     private fun trade(mine: String, theirs: String): Trade {
         fun side(ids: String) = ids.split(" ").filter { it.isNotEmpty() }.map(::item)
         return Trade(side(mine), side(theirs))
@@ -81,6 +84,21 @@ class TradeTest {
     }
 
     @Test
+    fun `a game pass has a value and a price in Robux, but none at the dealer`() {
+        val trade = result(mine = "pass_dark_blade", theirs = "kitsune kitsune kitsune kitsune")
+        assertEquals(Verdict.FAIR, trade.verdict)
+        assertEquals(800_000_000, trade.mine.value)
+        assertEquals(1_200, trade.mine.robux)
+        assertEquals(0, trade.mine.beli)
+        assertEquals("the fruits without a price are something else", emptyList<Fruit>(), trade.mine.unpriced)
+
+        val both = result("pass_fruit_storage pass_fruit_storage dough", "").mine
+        assertEquals(570_000_000, both.value)
+        assertEquals(2_800_000, both.beli)
+        assertEquals(400L + 400 + 2_400, both.robux)
+    }
+
+    @Test
     fun `the game refuses when the prices are more than 40 percent apart`() {
         // 1,200,000 and 2,800,000: 57% apart. It takes 60% of the higher one.
         val far = result("buddha", "dough").gameRule as GameRule.Gap
@@ -106,7 +124,9 @@ class TradeTest {
     @Test
     fun `the limit does not apply or cannot be checked with some fruits`() {
         assertNull(result("dough", "").gameRule)
-        assertEquals(GameRule.Permanent, result("rocket+", "dough").gameRule)
+        assertEquals(GameRule.Raised, result("rocket+", "dough").gameRule)
+        assertEquals(GameRule.Raised, result("rocket", "pass_dark_blade").gameRule)
+        assertEquals(GameRule.Raised, result("rocket pass_dark_blade", "werewolf").gameRule)
         assertEquals(listOf("werewolf"), (result("rocket", "werewolf").gameRule as GameRule.Unknown).fruits.map { it.id })
     }
 
@@ -122,7 +142,7 @@ class TradeTest {
     fun `an account is worth what is stored in it`() {
         val account = Account(
             1, "farm_01", false, "", 0, null,
-            fruits = listOf(OwnedFruit(item("dough").fruit, 2), OwnedFruit(item("ice").fruit, 3)),
+            fruits = listOf(OwnedFruit(fruit("dough"), 2), OwnedFruit(fruit("ice"), 3)),
         )
         val worth = worthOf(account, marks)
         assertEquals(5, worth.items)

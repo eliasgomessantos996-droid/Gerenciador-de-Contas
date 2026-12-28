@@ -55,9 +55,9 @@ import com.gerenciadordecontas.ui.and
 import com.gerenciadordecontas.ui.clockText
 import com.gerenciadordecontas.ui.components.BackBar
 import com.gerenciadordecontas.ui.components.BlockCard
-import com.gerenciadordecontas.ui.components.FruitImage
-import com.gerenciadordecontas.ui.components.FruitTile
 import com.gerenciadordecontas.ui.components.IconBlock
+import com.gerenciadordecontas.ui.components.ItemImage
+import com.gerenciadordecontas.ui.components.ItemTile
 import com.gerenciadordecontas.ui.components.SectionTitle
 import com.gerenciadordecontas.ui.components.SoftButton
 import com.gerenciadordecontas.ui.screenPadding
@@ -252,7 +252,7 @@ private fun OnSale(fruits: List<Fruit>, marks: Map<String, FruitMark>, wishes: L
         fruits.chunked(columns).forEach { row ->
             Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(gap.dp)) {
                 for (fruit in row) {
-                    FruitTile(
+                    ItemTile(
                         fruit,
                         onClick = { onOpen(fruit) },
                         modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -313,7 +313,7 @@ internal fun FruitChip(fruit: Fruit, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        FruitImage(fruit, Modifier.size(32.dp))
+        ItemImage(fruit, Modifier.size(32.dp))
         Text(fruit.name, style = MaterialTheme.typography.labelLarge)
     }
 }

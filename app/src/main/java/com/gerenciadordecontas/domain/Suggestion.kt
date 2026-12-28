@@ -36,7 +36,7 @@ data class Suggestion(val account: Account, val items: List<TradeItem>, val resu
 fun suggestionsFor(theirs: List<TradeItem>, accounts: List<Account>, marks: Map<String, FruitMark>): List<Suggestion> {
     val wanted = worthOf(theirs, marks)
     if (wanted.isEmpty || wanted.missing.isNotEmpty()) return emptyList()
-    val hasPermanent = theirs.any { it.permanent }
+    val isLimitRaised = theirs.any { it.isPremium }
     return accounts
         .mapNotNull { account ->
             val offers = account.fruits.mapNotNull { (fruit, quantity) ->
@@ -44,7 +44,7 @@ fun suggestionsFor(theirs: List<TradeItem>, accounts: List<Account>, marks: Map<
                 // Giving a fruit to get the same one makes no sense.
                 if (value == null || TradeItem(fruit) in theirs) null else Offer(fruit, value, quantity.coerceAtMost(Trade.MAX_ITEMS))
             }
-            val items = BestOffer(offers, wanted, knowsPrices = !hasPermanent && wanted.unpriced.isEmpty()).find() ?: return@mapNotNull null
+            val items = BestOffer(offers, wanted, knowsPrices = !isLimitRaised && wanted.unpriced.isEmpty()).find() ?: return@mapNotNull null
             Suggestion(account, items, TradeResult(Trade(mine = items, theirs = theirs), marks))
         }
         .sortedWith(compareBy<Suggestion> { it.reach }.thenBy { abs(it.lacking) })
@@ -63,8 +63,7 @@ private class BestOffer(private val offers: List<Offer>, private val wanted: Wor
 
     fun find(): List<TradeItem>? {
         fill(from = 0, size = 0, value = 0, beli = 0, isPriced = true)
-        return best?.flatMapIndexed { index, count -> List(count) { TradeItem(offers[index].fruit) } }
-            ?.sortedWith(compareBy(RarestFirst) { it.fruit })
+        return best?.flatMapIndexed { index, count -> List(count) { offers[index].fruit } }?.sortedWith(RarestFirst)?.map { TradeItem(it) }
     }
 
     private fun fill(from: Int, size: Int, value: Long, beli: Long, isPriced: Boolean) {

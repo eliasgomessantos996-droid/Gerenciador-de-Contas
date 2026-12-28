@@ -3,15 +3,18 @@ package com.gerenciadordecontas.domain
 import androidx.compose.runtime.Immutable
 import kotlin.math.abs
 
-/** A fruit that somebody puts in a trade. */
+/** A fruit or a game pass that somebody puts in a trade. */
 @Immutable
-data class TradeItem(val fruit: Fruit, val permanent: Boolean = false) {
+data class TradeItem(val what: Tradable, val permanent: Boolean = false) {
+
+    /** Somebody paid Robux for it, which the game takes into account. */
+    val isPremium: Boolean get() = permanent || what is GamePass
 
     fun value(marks: Map<String, FruitMark>): Long? =
-        marks[fruit.id]?.let { if (permanent) it.permanentValue else it.value }
+        marks[what.id]?.let { if (permanent) it.permanentValue else it.value }
 }
 
-/** What a group of fruits adds up to. What is not known is counted apart, instead of passing for zero. */
+/** What a group of fruits and game passes adds up to. What is not known is counted apart, instead of passing for zero. */
 @Immutable
 data class Worth(
     val items: Int,
@@ -21,9 +24,9 @@ data class Worth(
     val missing: List<TradeItem>,
     /** Sum of the prices at the dealer. */
     val beli: Long,
-    /** Sum of the prices of the permanent versions. */
+    /** Sum of the prices of the permanent versions and of the game passes. */
     val robux: Long,
-    /** The ones the dealer does not sell, once each. */
+    /** The fruits that the shop does not sell, once each. */
     val unpriced: List<Fruit>,
 ) {
     val isEmpty: Boolean get() = items == 0
@@ -33,9 +36,9 @@ fun worthOf(items: List<TradeItem>, marks: Map<String, FruitMark>) = Worth(
     items = items.size,
     value = items.sumOf { it.value(marks) ?: 0 },
     missing = items.filter { it.value(marks) == null }.distinct(),
-    beli = items.sumOf { it.fruit.beli?.toLong() ?: 0 },
-    robux = items.sumOf { it.fruit.robux?.toLong() ?: 0 },
-    unpriced = items.map { it.fruit }.filter { it.beli == null }.distinct(),
+    beli = items.sumOf { it.what.beli?.toLong() ?: 0 },
+    robux = items.sumOf { it.what.robux?.toLong() ?: 0 },
+    unpriced = items.mapNotNull { it.what as? Fruit }.filter { it.beli == null }.distinct(),
 )
 
 /** Everything stored in an account. */
@@ -79,7 +82,7 @@ class TradeResult(trade: Trade, marks: Map<String, FruitMark>) {
     val mine: Worth = worthOf(trade.mine, marks)
     val theirs: Worth = worthOf(trade.theirs, marks)
 
-    /** Fruits without a value. While there is one, saying who wins would be a guess. */
+    /** What has no value yet. While there is something, saying who wins would be a guess. */
     val missing: List<TradeItem> = (mine.missing + theirs.missing).distinct()
 
     /** What the user gains, or loses when negative. */
@@ -88,7 +91,7 @@ class TradeResult(trade: Trade, marks: Map<String, FruitMark>) {
     /** [gain] in relation to what the user gives. */
     val gainShare: Double? = if (mine.value == 0L) null else gain.toDouble() / mine.value
 
-    /** Null until both sides have something and every fruit has a value. */
+    /** Null until both sides have something and all of it has a value. */
     val verdict: Verdict? = if (mine.isEmpty || theirs.isEmpty || missing.isNotEmpty()) {
         null
     } else {
@@ -104,12 +107,12 @@ class TradeResult(trade: Trade, marks: Map<String, FruitMark>) {
     val tilt: Float = maxOf(mine.value, theirs.value).let { most -> if (most == 0L) 0f else (gain.toDouble() / most).toFloat() }
 
     /**
-     * What the game does with the prices of its own shop, whatever the fruits are worth among players. It is not
+     * What the game does with the prices of its own shop, whatever things are worth among players. It is not
      * official: it is what the Blox Fruits Wiki and other guides say.
      */
     val gameRule: GameRule? = when {
         trade.mine.isEmpty() || trade.theirs.isEmpty() -> null
-        (trade.mine + trade.theirs).any { it.permanent } -> GameRule.Permanent
+        (trade.mine + trade.theirs).any { it.isPremium } -> GameRule.Raised
         mine.unpriced.isNotEmpty() || theirs.unpriced.isNotEmpty() -> GameRule.Unknown((mine.unpriced + theirs.unpriced).distinct())
         else -> {
             val most = maxOf(mine.beli, theirs.beli)
@@ -132,8 +135,8 @@ class TradeResult(trade: Trade, marks: Map<String, FruitMark>) {
             val isRefused: Boolean get() = lacking > 0
         }
 
-        /** With a permanent fruit in the trade the limit goes up. */
-        data object Permanent : GameRule
+        /** With a permanent fruit or a game pass in the trade the limit goes up. */
+        data object Raised : GameRule
 
         /** Some fruit has no price in the shop. */
         data class Unknown(val fruits: List<Fruit>) : GameRule

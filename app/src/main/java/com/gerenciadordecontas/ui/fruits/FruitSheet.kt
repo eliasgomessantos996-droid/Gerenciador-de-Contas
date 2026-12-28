@@ -34,7 +34,7 @@ import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.ui.components.AppSheet
 import com.gerenciadordecontas.ui.components.BlockButton
 import com.gerenciadordecontas.ui.components.BlockCard
-import com.gerenciadordecontas.ui.components.FruitImage
+import com.gerenciadordecontas.ui.components.ItemImage
 import com.gerenciadordecontas.ui.components.SoftButton
 import com.gerenciadordecontas.ui.components.Stepper
 import com.gerenciadordecontas.ui.components.glow
@@ -134,7 +134,7 @@ private fun FruitPortrait(fruit: Fruit, mark: FruitMark) {
     val color = fruit.rarity.color
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(196.dp).glow(color, strength = 0.45f, spread = 0.5f), contentAlignment = Alignment.Center) {
-            FruitImage(fruit, Modifier.size(156.dp).popIn(fruit.id))
+            ItemImage(fruit, Modifier.size(156.dp).popIn(fruit.id))
         }
         Text(fruit.name, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
         if (fruit.portugueseName != fruit.name) {

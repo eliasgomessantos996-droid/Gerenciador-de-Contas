@@ -22,7 +22,7 @@ import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.RarestFirst
 import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.ui.components.BlockButton
-import com.gerenciadordecontas.ui.components.FruitTile
+import com.gerenciadordecontas.ui.components.ItemTile
 import com.gerenciadordecontas.ui.components.Stepper
 import com.gerenciadordecontas.ui.theme.color
 
@@ -49,7 +49,7 @@ fun RolledFruitScreen(
         order = MostLikelyFirst,
         onClose = onClose,
     ) { fruit ->
-        FruitTile(
+        ItemTile(
             fruit,
             onClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -100,7 +100,7 @@ fun AccountFruitsScreen(
         },
     ) { fruit ->
         val quantity = account.quantityOf(fruit.id)
-        FruitTile(
+        ItemTile(
             fruit,
             onClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.ContextClick)

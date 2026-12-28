@@ -15,7 +15,7 @@ import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.RarestFirst
 import com.gerenciadordecontas.ui.components.BlockButton
-import com.gerenciadordecontas.ui.components.FruitTile
+import com.gerenciadordecontas.ui.components.ItemTile
 
 /** Chooses the fruits that the notice of the shop is going to name. */
 @Composable
@@ -45,7 +45,7 @@ fun WishListScreen(
         },
     ) { fruit ->
         val wished = marks[fruit.id]?.wished == true
-        FruitTile(
+        ItemTile(
             fruit,
             onClick = {
                 haptics.performHapticFeedback(if (wished) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)

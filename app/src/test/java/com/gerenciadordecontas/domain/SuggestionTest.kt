@@ -32,13 +32,14 @@ class SuggestionTest {
         "light" to FruitMark(value = 1_000_000),
         "rocket" to FruitMark(value = 5_000),
         "spider" to FruitMark(wished = true),
+        "pass_fast_boats" to FruitMark(value = 180_000_000),
     )
 
-    private fun wanted(vararg ids: String) = ids.map { TradeItem(fruit(it.removeSuffix("+")), permanent = it.endsWith("+")) }
+    private fun wanted(vararg ids: String) = ids.map { TradeItem(Tradable.find(it.removeSuffix("+"))!!, permanent = it.endsWith("+")) }
 
     private fun suggest(theirs: List<TradeItem>, vararg accounts: Account) = suggestionsFor(theirs, accounts.toList(), marks)
 
-    private fun Suggestion.ids() = items.map { it.fruit.id }
+    private fun Suggestion.ids() = items.map { it.what.id }
 
     @Test
     fun `adds up fruits of the account to reach the value`() {
@@ -92,6 +93,16 @@ class SuggestionTest {
         // With nothing else to give, it says that the game will refuse.
         val refused = suggestionsFor(wanted("dough"), listOf(account("b", "rocket" to 1)), prices).single()
         assertEquals(Reach.REFUSED, refused.reach)
+    }
+
+    @Test
+    fun `it finds what to give for a game pass`() {
+        val found = suggest(wanted("pass_fast_boats"), account("a", "dough" to 2, "portal" to 2, "ice" to 1)).single()
+        assertEquals(listOf("dough", "dough", "portal", "portal"), found.ids())
+        assertEquals("the game accepts a larger difference in price", Reach.ENOUGH, found.reach)
+        // The most expensive fruit of the shop and one of the cheapest, together with a pass: nobody can say that the game refuses.
+        val cheap = suggestionsFor(wanted("pass_fast_boats", "kitsune"), listOf(account("b", "rocket" to 1)), marks + ("rocket" to FruitMark(value = 380_000_000)))
+        assertEquals(Reach.ENOUGH, cheap.single().reach)
     }
 
     @Test

@@ -81,6 +81,19 @@ class FruitMarkRepositoryTest {
         assertEquals(3, marks.export().size)
     }
 
+    @Test
+    fun `the value of a game pass is kept like the one of a fruit`() = runTest {
+        marks.setValues("pass_dark_blade", 900_000_000, null)
+        assertEquals(FruitMark(900_000_000, valuedAt = 1_000), mark("pass_dark_blade"))
+        val copy = marks.export()
+        assertEquals(listOf(BackupMark("pass_dark_blade", 900_000_000, null, 1_000)), copy)
+
+        marks.setValues("pass_dark_blade", null, null)
+        assertEquals(ValueList.marks["pass_dark_blade"], mark("pass_dark_blade"))
+        marks.import(copy)
+        assertEquals(FruitMark(900_000_000, valuedAt = 1_000), mark("pass_dark_blade"))
+    }
+
     private companion object {
         /** What the list says. */
         const val DOUGH = 30_000_000L

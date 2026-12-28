@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.ui.theme.Palette
 
@@ -342,7 +344,17 @@ fun SearchField(value: String, onValueChange: (String) -> Unit, hint: String, mo
                 Icon(painterResource(R.drawable.ic_search), null, Modifier.size(22.dp), tint = Palette.Fog)
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f)) {
-                    if (value.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = Palette.Fog)
+                    if (value.isEmpty()) {
+                        val style = MaterialTheme.typography.bodyLarge
+                        Text(
+                            hint,
+                            style = style,
+                            color = Palette.Fog,
+                            maxLines = 1,
+                            softWrap = false,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+                        )
+                    }
                     field()
                 }
                 AnimatedVisibility(value.isNotEmpty(), enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {

@@ -69,9 +69,9 @@ import com.gerenciadordecontas.ui.components.AccountTile
 import com.gerenciadordecontas.ui.components.BlockButton
 import com.gerenciadordecontas.ui.components.ButtonPair
 import com.gerenciadordecontas.ui.components.FilterBlock
-import com.gerenciadordecontas.ui.components.FruitImage
-import com.gerenciadordecontas.ui.components.FruitTile
 import com.gerenciadordecontas.ui.components.IconBlock
+import com.gerenciadordecontas.ui.components.ItemImage
+import com.gerenciadordecontas.ui.components.ItemTile
 import com.gerenciadordecontas.ui.components.SoftButton
 import com.gerenciadordecontas.ui.components.glow
 import com.gerenciadordecontas.ui.components.label
@@ -290,7 +290,7 @@ private fun Choose(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(fruits, key = { it.id }) { fruit ->
-                FruitTile(
+                ItemTile(
                     fruit,
                     onClick = { onChoose(fruit) },
                     modifier = Modifier.animateItem(),
@@ -316,7 +316,7 @@ private fun FruitPage(fruit: Fruit, isLying: Boolean, faded: Boolean = false, co
         Box(
             Modifier.size(size).glow(fruit.rarity.color, strength = if (faded) 0.15f else 0.45f, spread = 0.5f),
             contentAlignment = Alignment.Center,
-        ) { FruitImage(fruit, Modifier.size(size * 0.8f).popIn(fruit.id), alpha = if (faded) 0.4f else 1f) }
+        ) { ItemImage(fruit, Modifier.size(size * 0.8f).popIn(fruit.id), alpha = if (faded) 0.4f else 1f) }
     }
     if (isLying) {
         Row(

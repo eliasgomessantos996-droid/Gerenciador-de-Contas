@@ -51,7 +51,7 @@ import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** What each account could give for [theirs], the fruits the user wants. */
+/** What each account could give for [theirs], what the user wants. */
 @Composable
 fun SuggestionsScreen(
     theirs: List<TradeItem>,
@@ -116,7 +116,7 @@ private fun WantedCard(items: List<TradeItem>, marks: Map<String, FruitMark>) {
 
 @Composable
 private fun Slots(items: List<TradeItem>, marks: Map<String, FruitMark>) {
-    val names = items.joinToString { it.fruit.name }
+    val names = items.joinToString { it.what.name }
     Row(Modifier.semantics { contentDescription = names }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         for (item in items) {
             TradeSlot(item, item.value(marks), isNext = false, description = null, onClick = {}, modifier = Modifier.size(46.dp))

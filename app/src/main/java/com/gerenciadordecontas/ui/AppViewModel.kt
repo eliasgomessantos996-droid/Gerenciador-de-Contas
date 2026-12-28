@@ -19,6 +19,7 @@ import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.RollStats
 import com.gerenciadordecontas.domain.Shop
+import com.gerenciadordecontas.domain.Tradable
 import com.gerenciadordecontas.ui.spin.SpinWindow
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -203,8 +204,8 @@ class AppViewModel(app: App) : ViewModel() {
     /** What each fruit is worth and whether the user wants it, by id. Empty until the database answers, as [accounts]. */
     val marks: StateFlow<Map<String, FruitMark>> = fruitMarks.marks.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    fun setValues(fruit: Fruit, value: Long?, permanentValue: Long?) {
-        viewModelScope.launch { fruitMarks.setValues(fruit.id, value, permanentValue) }
+    fun setValues(item: Tradable, value: Long?, permanentValue: Long?) {
+        viewModelScope.launch { fruitMarks.setValues(item.id, value, permanentValue) }
     }
 
     fun setWished(fruit: Fruit, wished: Boolean) {

@@ -1,5 +1,6 @@
 package com.gerenciadordecontas.ui.fruits
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -81,11 +82,11 @@ fun FruitFilters(selected: FruitFilter, onSelect: (FruitFilter) -> Unit, modifie
 
 /** What a grid says when there is nothing in it. */
 @Composable
-internal fun NoFruits(filter: FruitFilter, query: String) {
+internal fun NoFruits(filter: FruitFilter, query: String, @StringRes notFound: Int = R.string.fruits_not_found) {
     Text(
         stringResource(
             when {
-                query.isNotBlank() -> R.string.fruits_not_found
+                query.isNotBlank() -> notFound
                 filter == FruitFilter.WISHED -> R.string.no_wishes
                 else -> R.string.no_fruits_title
             },

@@ -68,8 +68,11 @@ import com.gerenciadordecontas.domain.Demand
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitType
+import com.gerenciadordecontas.domain.GamePass
+import com.gerenciadordecontas.domain.GamePassCatalog
 import com.gerenciadordecontas.domain.ListedValue
 import com.gerenciadordecontas.domain.Rarity
+import com.gerenciadordecontas.domain.Tradable
 import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.ui.theme.CountdownStyle
 import com.gerenciadordecontas.ui.theme.Palette
@@ -85,6 +88,13 @@ val Rarity.label: Int
         Rarity.RARE -> R.string.rarity_rare
         Rarity.LEGENDARY -> R.string.rarity_legendary
         Rarity.MYTHICAL -> R.string.rarity_mythical
+    }
+
+/** The rarity of a fruit, or that it is a game pass. */
+val Tradable.kind: Int
+    @StringRes get() = when (this) {
+        is Fruit -> rarity.label
+        is GamePass -> R.string.game_pass
     }
 
 val FruitType.label: Int
@@ -109,7 +119,7 @@ val ListedValue.Margin.label: Int
     }
 
 /** Decoded pictures. They are few and small, and keeping them all makes the grid scroll without hiccups. */
-object FruitImages {
+object ItemImages {
     private val images = ConcurrentHashMap<Int, ImageBitmap>()
 
     fun cached(@DrawableRes id: Int): ImageBitmap? = images[id]
@@ -117,14 +127,14 @@ object FruitImages {
     fun load(resources: Resources, @DrawableRes id: Int): ImageBitmap =
         images.getOrPut(id) { BitmapFactory.decodeResource(resources, id).asImageBitmap() }
 
-    fun loadAll(resources: Resources) = FruitCatalog.all.forEach { load(resources, it.image) }
+    fun loadAll(resources: Resources) = (FruitCatalog.all + GamePassCatalog.all).forEach { load(resources, it.image) }
 }
 
 @Composable
-fun FruitImage(fruit: Fruit, modifier: Modifier = Modifier, alpha: Float = 1f) {
+fun ItemImage(item: Tradable, modifier: Modifier = Modifier, alpha: Float = 1f) {
     val resources = LocalResources.current
-    val image by produceState(FruitImages.cached(fruit.image), fruit) {
-        if (value == null) value = withContext(Dispatchers.Default) { FruitImages.load(resources, fruit.image) }
+    val image by produceState(ItemImages.cached(item.image), item) {
+        if (value == null) value = withContext(Dispatchers.Default) { ItemImages.load(resources, item.image) }
     }
     val bitmap = image
     if (bitmap == null) Spacer(modifier) else Image(bitmap, contentDescription = null, modifier, alpha = alpha)
@@ -142,7 +152,7 @@ fun FruitBlock(fruit: Fruit, size: Dp, modifier: Modifier = Modifier, wished: Bo
             .then(if (wished) Modifier.border(1.5.dp, Palette.Heart, shape) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        FruitImage(fruit, Modifier.fillMaxSize().padding(3.dp))
+        ItemImage(fruit, Modifier.fillMaxSize().padding(3.dp))
     }
 }
 
@@ -158,16 +168,16 @@ fun FruitRow(fruits: List<Fruit>, modifier: Modifier = Modifier, max: Int = 5, s
 }
 
 /**
- * A fruit in a grid.
+ * A fruit or a game pass in a grid.
  *
  * @param quantity how many there are, shown in the corner when it says something.
  * @param highlighted whether it is one the user has; the others are shown a little faded.
- * @param value trade value, shown instead of the rarity, which the colour already tells.
+ * @param value trade value, shown instead of the [kind], which the colour already tells.
  * @param footer replaces the last line, for example with a stepper.
  */
 @Composable
-fun FruitTile(
-    fruit: Fruit,
+fun ItemTile(
+    item: Tradable,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     imageModifier: Modifier = Modifier,
@@ -177,11 +187,11 @@ fun FruitTile(
     value: Long? = null,
     footer: (@Composable () -> Unit)? = null,
 ) {
-    val color = fruit.rarity.color
+    val color = item.color
     val shape = RoundedCornerShape(20.dp)
     val interactions = remember { MutableInteractionSource() }
     val light by animateFloatAsState(if (highlighted) 1f else 0f, label = "light")
-    val rarity = stringResource(fruit.rarity.label)
+    val kind = stringResource(item.kind)
     Column(
         modifier
             .pressScale(interactions, pressed = 0.94f)
@@ -193,13 +203,13 @@ fun FruitTile(
             )
             .border(1.dp, color.copy(alpha = 0.14f + 0.3f * light), shape)
             .clickable(interactions, ripple(color = color), role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = "${fruit.name}, $rarity" }
+            .semantics(mergeDescendants = true) { contentDescription = "${item.name}, $kind" }
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.12f)) {
-            FruitImage(
-                fruit,
+            ItemImage(
+                item,
                 Modifier
                     .align(Alignment.Center)
                     .fillMaxSize()
@@ -221,14 +231,18 @@ fun FruitTile(
         Spacer(Modifier.height(4.dp))
         val nameStyle = MaterialTheme.typography.labelLarge
         Text(
-            fruit.name,
+            item.name,
             modifier = Modifier.height(with(LocalDensity.current) { nameStyle.lineHeight.toDp() }).wrapContentHeight(),
             style = nameStyle,
             maxLines = 1,
             softWrap = false,
             textAlign = TextAlign.Center,
-            // "Dragon (East)" and "Dragon (West)" only differ at the end, so shrink instead of cutting.
-            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 15.sp, stepSize = 0.5.sp),
+            // "Dragon (East)" and "Dragon (West)" only differ at the end, so shrink instead of cutting, even when the user has a large text.
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = 9.sp / LocalDensity.current.fontScale.coerceAtLeast(1f),
+                maxFontSize = 15.sp,
+                stepSize = 0.5.sp,
+            ),
         )
         when {
             footer != null -> footer()
@@ -239,7 +253,7 @@ fun FruitTile(
                 maxLines = 1,
                 modifier = Modifier.padding(bottom = 1.dp),
             )
-            else -> Text(rarity, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1, modifier = Modifier.padding(bottom = 3.dp))
+            else -> Text(kind, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1, modifier = Modifier.padding(bottom = 3.dp))
         }
     }
 }

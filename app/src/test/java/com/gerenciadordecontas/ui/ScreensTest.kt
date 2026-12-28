@@ -48,6 +48,7 @@ import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
+import com.gerenciadordecontas.domain.GamePassCatalog
 import com.gerenciadordecontas.domain.OwnedFruit
 import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.RarestFirst
@@ -56,6 +57,7 @@ import com.gerenciadordecontas.domain.RollStats
 import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.domain.Stock
 import com.gerenciadordecontas.domain.Stocks
+import com.gerenciadordecontas.domain.Tradable
 import com.gerenciadordecontas.domain.Trade
 import com.gerenciadordecontas.domain.TradeItem
 import com.gerenciadordecontas.domain.ValueList
@@ -64,7 +66,7 @@ import com.gerenciadordecontas.ui.accounts.AccountFormScreen
 import com.gerenciadordecontas.ui.accounts.AccountScreen
 import com.gerenciadordecontas.ui.accounts.AccountsScreen
 import com.gerenciadordecontas.ui.components.AppSheet
-import com.gerenciadordecontas.ui.components.FruitImages
+import com.gerenciadordecontas.ui.components.ItemImages
 import com.gerenciadordecontas.ui.fruits.AccountFruitsScreen
 import com.gerenciadordecontas.ui.fruits.FruitScreen
 import com.gerenciadordecontas.ui.fruits.FruitsScreen
@@ -121,7 +123,7 @@ class ScreensTest {
     fun preparePhone() {
         TimeZone.setDefault(TimeZone.getTimeZone(brasilia))
         Settings.System.putString(app.contentResolver, Settings.System.TIME_12_24, "24")
-        FruitImages.loadAll(app.resources)
+        ItemImages.loadAll(app.resources)
     }
 
     private fun account(id: Long, name: String, readyIn: Long?, vararg fruits: Pair<String, Int>, notes: String = "") = Account(
@@ -631,7 +633,8 @@ class ScreensTest {
         compose.onNodeWithText("Blox Fruits Wiki, 28/12/2026").assertIsDisplayed()
         compose.onNodeWithText("Preencher em sequência").assertDoesNotExist()
         fun top(name: String) = compose.onNodeWithText(name).fetchSemanticsNode().positionInRoot.y
-        assertTrue("the most valuable first", top("Empyrean") < top("Dragon (West)") && top("Dragon (West)") < top("Kitsune"))
+        val order = listOf("Empyrean", "Dragon (West)", "Fruit Notifier", "Dragon (East)")
+        assertEquals("the most valuable first", order, order.sortedBy(::top))
         compose.onNodeWithText("2 digitados por você").performClick()
         photograph("76-valores-digitados")
         compose.onNodeWithText("Dough").assertIsDisplayed()
@@ -642,8 +645,38 @@ class ScreensTest {
     fun `list of values as it comes, already old`() {
         time = at("2027-02-10T12:00")
         show("77-valores-lista-antiga") { ValuesScreen(ValueList.marks, it, { _, _, _ -> }, {}) }
-        compose.onNodeWithText("Esta lista já tem 44 dias. Se algum valor mudou, toque na fruta e digite o novo.").assertIsDisplayed()
-        compose.onNodeWithText("Todas").assertDoesNotExist()
+        compose.onNodeWithText("Esta lista já tem 44 dias. Se algum valor mudou, toque nele e digite o novo.").assertIsDisplayed()
+        compose.onNodeWithText("Sem valor").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the values of the game passes`() {
+        show("109-valores-gamepasses") { ValuesScreen(marks, it, { _, _, _ -> }, {}) }
+        compose.onNodeWithText("Gamepasses").performClick()
+        photograph("109-valores-gamepasses")
+        for (pass in GamePassCatalog.all.take(6)) compose.onNodeWithText(pass.name).assertIsDisplayed()
+        compose.onNodeWithText("Empyrean").assertDoesNotExist()
+        scrollTo("2x Boss Drops")
+        compose.onNodeWithText("2,88B").assertIsDisplayed()
+        // The search looks at everything, whatever the filter.
+        compose.onNode(hasSetTextAction()).performTextInput("dark")
+        compose.onNodeWithText("Dark").assertIsDisplayed()
+        compose.onNodeWithText("Dark Blade").assertIsDisplayed()
+        compose.onNodeWithText("Fruit Notifier").assertDoesNotExist()
+    }
+
+    @Test
+    fun `typing the value of a game pass`() {
+        var saved: Pair<Long?, Long?>? = null
+        show("110-valor-gamepass") {
+            ValueSheet(Tradable.find("pass_dark_blade")!!, listed("pass_dark_blade"), { value, permanent -> saved = value to permanent }, {})
+        }
+        compose.onNodeWithText("= 825.000.000").assertExists()
+        compose.onNodeWithContentDescription("Fruta permanente").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Gamepass").performTextReplacement("900")
+        compose.onNodeWithText("= 900.000.000  ·  na wiki: 825M").assertExists()
+        compose.onNodeWithText("Salvar").performClick()
+        assertEquals(900_000_000L to null, saved)
     }
 
     @Test
@@ -672,7 +705,7 @@ class ScreensTest {
     private var trade by mutableStateOf(Trade())
 
     private fun items(vararg ids: String) =
-        ids.map { TradeItem(FruitCatalog.find(it.removeSuffix("+"))!!, permanent = it.endsWith("+")) }
+        ids.map { TradeItem(Tradable.find(it.removeSuffix("+"))!!, permanent = it.endsWith("+")) }
 
     private fun showTrade(
         picture: String,
@@ -689,7 +722,7 @@ class ScreensTest {
     fun `an empty trade`() {
         showTrade("41-troca-vazia", items(), items())
         compose.onNodeWithText("Toque em + para montar a troca.").assertIsDisplayed()
-        compose.onAllNodesWithContentDescription("Colocar fruta: Você dá").onFirst().assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("Colocar item: Você dá").onFirst().assertIsDisplayed()
         compose.onNodeWithContentDescription("Limpar troca").assertDoesNotExist()
         compose.onNodeWithText("Valores: Blox Fruits Wiki, 28/12/2026").assertExists()
     }
@@ -723,7 +756,7 @@ class ScreensTest {
     @Test
     fun `a trade with a value missing`() {
         showTrade("46-troca-sem-valor", items("werewolf", "dough"), items("kitsune", "portal"), marks = without("werewolf", "portal"))
-        compose.onNodeWithText("Falta o valor de 2 frutas").assertIsDisplayed()
+        compose.onNodeWithText("Falta o valor de 2 itens").assertIsDisplayed()
         compose.onNodeWithText("33M + ?").assertExists()
         compose.onNodeWithText("Digitar valores").performClick()
         compose.onNodeWithText("Salvar e ir para Portal").assertIsDisplayed()
@@ -737,6 +770,15 @@ class ScreensTest {
         compose.onNodeWithText("Cada troca sai de uma conta só, com até 4 frutas.").assertIsDisplayed()
         compose.onNodeWithText("Troca justa").assertIsDisplayed()
         compose.onNodeWithText("Para receber").assertIsDisplayed()
+    }
+
+    @Test
+    fun `suggestions of what to give for a game pass`() {
+        show("113-sugestoes-gamepass") { SuggestionsScreen(items("pass_double_mastery"), accounts, marks, {}, {}) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Usar").fetchSemanticsNodes().isNotEmpty() }
+        photograph("113-sugestoes-gamepass")
+        compose.onNodeWithContentDescription("2x Mastery").assertIsDisplayed()
+        compose.onNodeWithText("O jogo deve recusar").assertDoesNotExist()
     }
 
     @Test
@@ -764,7 +806,7 @@ class ScreensTest {
         var closed = false
         trade = Trade(items("dough"), items())
         show("49-troca-escolher") { TradePickerScreen(Trade.Side.MINE, trade, marks, setOf("dough"), { trade = it }, { closed = true }) }
-        compose.onNodeWithText("1 de 4 frutas").assertIsDisplayed()
+        compose.onNodeWithText("1 de 4 itens").assertIsDisplayed()
         compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
         compose.onNodeWithText("Permanente").performClick()
         compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
@@ -786,6 +828,106 @@ class ScreensTest {
         compose.onNodeWithContentDescription("Empyrean, Mítica").assertIsDisplayed()
         compose.onNodeWithText("Permanente").performClick()
         compose.onNodeWithContentDescription("Empyrean, Mítica").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a trade with a game pass`() {
+        showTrade("104-troca-gamepass", items("kitsune", "magnet"), items("pass_dark_blade"))
+        compose.onNodeWithText("Troca justa").assertIsDisplayed()
+        compose.onNodeWithContentDescription("−25M").assertIsDisplayed()
+        compose.onAllNodesWithText("825M").assertCountEquals(2)
+        compose.onNodeWithText("1.200").assertExists()
+        compose.onNodeWithText("–").assertExists() // The dealer does not sell it.
+        scrollTo("Limite de preço do jogo")
+        compose.onNodeWithText("aceita mais quando há fruta permanente ou gamepass", substring = true).assertIsDisplayed()
+        trade = Trade(items("pass_fruit_notifier", "pass_double_money", "pass_fruit_storage", "pass_fast_boats"), items("dragon_west", "kitsune+", "dragon_east", "pass_double_drops"))
+        photograph("105-troca-muitos-gamepasses")
+    }
+
+    @Test
+    fun `a game pass that is going to be received`() {
+        showTrade("106-gamepass-receber", items("kitsune", "magnet"), items("pass_dark_blade", "pass_fruit_storage"))
+        compose.onNodeWithContentDescription("Dark Blade").performClick()
+        photograph("106-gamepass-receber")
+        compose.onNodeWithText("procura alta").assertIsDisplayed()
+        compose.onNodeWithText("Dá a espada mítica Dark Blade, que ainda pode ser melhorada com uma missão.").assertIsDisplayed()
+        compose.onNodeWithText("1.200 Robux na loja do jogo").assertIsDisplayed()
+        compose.onNodeWithText("E não pode ser um que a conta já tem.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Permanente").assertDoesNotExist()
+        compose.onNodeWithText("Ver ficha da fruta").assertDoesNotExist()
+        compose.onNodeWithText("Tirar da troca").performClick()
+        compose.waitUntil(5_000) { trade.theirs == items("pass_fruit_storage") }
+        // There is no limit to how many of this one an account can have.
+        compose.onNodeWithContentDescription("+1 Fruit Storage").performClick()
+        compose.onNodeWithText("O que você recebe é ativado na hora: não dá para guardar nem trocar de novo.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a game pass that is going to be given`() {
+        showTrade("107-gamepass-dar", items("pass_fruit_notifier"), items("dragon_west"))
+        compose.onNodeWithContentDescription("Fruit Notifier").performClick()
+        photograph("107-gamepass-dar")
+        compose.onNodeWithText("Só dá para dar um gamepass que esteja guardado no inventário.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Mudar valor").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Gamepass").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `choosing game passes for a trade`() {
+        trade = Trade(items("dough"), items())
+        show("108-escolher-gamepass") { TradePickerScreen(Trade.Side.MINE, trade, marks, setOf("dough"), { trade = it }, {}) }
+        compose.onNodeWithContentDescription("Dark Blade, Gamepass").assertDoesNotExist()
+        compose.onNodeWithText("Gamepass").performClick()
+        for (pass in GamePassCatalog.all) compose.onNodeWithContentDescription("${pass.name}, Gamepass").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Dough, Mítica").assertDoesNotExist()
+        compose.onNodeWithText("Mítica").assertDoesNotExist()
+        compose.onNodeWithText("Só dá para dar um gamepass que esteja guardado no inventário.", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Dark Blade, Gamepass").performClick()
+        compose.onNodeWithContentDescription("+1 Fruit Storage, Gamepass").performClick()
+        photograph("108-escolher-gamepass")
+        assertEquals(items("dough", "pass_dark_blade", "pass_fruit_storage"), trade.mine)
+        compose.onNodeWithContentDescription("Tirar Dark Blade da troca").performClick()
+        assertEquals(items("dough", "pass_fruit_storage"), trade.mine)
+    }
+
+    @Test
+    fun `the search of a trade finds fruits and game passes`() {
+        trade = Trade()
+        show("112-busca-gamepass") { TradePickerScreen(Trade.Side.THEIRS, trade, marks, emptySet(), { trade = it }, {}) }
+        compose.onNode(hasSetTextAction()).performTextInput("dark")
+        photograph("112-busca-gamepass")
+        compose.onNodeWithContentDescription("Dark, Incomum").performClick()
+        compose.onNodeWithContentDescription("Dark Blade, Gamepass").performClick()
+        compose.onNodeWithText("Permanente").performClick()
+        compose.onNodeWithContentDescription("Dark, Incomum").performClick()
+        compose.onNodeWithContentDescription("Dark Blade, Gamepass").assertIsDisplayed()
+        compose.onNodeWithText("Gamepasses").assertIsDisplayed()
+        assertEquals(items("dark", "pass_dark_blade", "dark+"), trade.theirs)
+        // With the game passes open it still finds the fruits, as normal ones.
+        compose.onNodeWithText("Gamepass").performClick()
+        fun top(name: String) = compose.onNodeWithContentDescription(name).fetchSemanticsNode().positionInRoot.y
+        assertTrue(top("Dark Blade, Gamepass") < top("Dark, Incomum"))
+        compose.onNode(hasSetTextAction()).performTextReplacement("nada disso")
+        compose.onNodeWithText("Nada encontrado com esse nome").assertIsDisplayed()
+    }
+
+    /** A sheet is a window of its own, which takes the size of the text from the phone. */
+    @Test
+    @Config(fontScale = 1.5f)
+    fun `large text in the sheet of a game pass`() {
+        showTrade("114-letra-grande-gamepass-ficha", items("pass_fruit_notifier"), items("dragon_west"), fontScale = 1.5f)
+        compose.onNodeWithContentDescription("Fruit Notifier").performScrollTo().performClick()
+        photograph("114-letra-grande-gamepass-ficha")
+        compose.onNodeWithText("Tirar da troca").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `large text while choosing game passes`() {
+        trade = Trade()
+        show("111-letra-grande-gamepass", fontScale = 1.5f) { TradePickerScreen(Trade.Side.THEIRS, trade, marks, emptySet(), { trade = it }, {}) }
+        compose.onNodeWithText("Gamepass").assertIsDisplayed().performClick()
+        photograph("111-letra-grande-gamepass")
+        compose.onNodeWithText("E não pode ser um que a conta já tem.", substring = true).assertIsDisplayed()
     }
 
     @Test

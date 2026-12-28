@@ -18,7 +18,7 @@ class FruitMarkRepository(
     private val now: () -> Long = System::currentTimeMillis,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    /** By fruit id, for every fruit of the game. */
+    /** By id, for every fruit and game pass. */
     val marks: Flow<Map<String, FruitMark>> = dao.observeAll()
         .map { rows -> ValueList.marks + rows.associate { it.fruitId to it.toMark() } }
         .flowOn(dispatcher)
@@ -28,12 +28,12 @@ class FruitMarkRepository(
         return FruitMark(value ?: listed?.value, permanentValue ?: listed?.permanentValue, valuedAt, wished)
     }
 
-    /** Without a value, or with the same one, the fruit goes back to the [ValueList]. */
-    suspend fun setValues(fruitId: String, value: Long?, permanentValue: Long?) = withContext(dispatcher) {
-        val listed = ValueList.marks[fruitId]
+    /** Without a value, or with the same one, [id] goes back to the [ValueList]. */
+    suspend fun setValues(id: String, value: Long?, permanentValue: Long?) = withContext(dispatcher) {
+        val listed = ValueList.marks[id]
         val own = value.takeIf { it != listed?.value }
         val ownPermanent = permanentValue.takeIf { it != listed?.permanentValue }
-        dao.change(fruitId) {
+        dao.change(id) {
             it.copy(value = own, permanentValue = ownPermanent, valuedAt = now().takeIf { own != null || ownPermanent != null })
         }
     }

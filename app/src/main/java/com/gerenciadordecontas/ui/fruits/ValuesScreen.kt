@@ -29,15 +29,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
-import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
+import com.gerenciadordecontas.domain.GamePass
+import com.gerenciadordecontas.domain.GamePassCatalog
 import com.gerenciadordecontas.domain.RarestFirst
+import com.gerenciadordecontas.domain.Tradable
 import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.ui.components.BackBar
 import com.gerenciadordecontas.ui.components.BlockCard
 import com.gerenciadordecontas.ui.components.FilterBlock
-import com.gerenciadordecontas.ui.components.FruitImage
+import com.gerenciadordecontas.ui.components.ItemImage
 import com.gerenciadordecontas.ui.components.SearchField
 import com.gerenciadordecontas.ui.components.SoftButton
 import com.gerenciadordecontas.ui.listDateText
@@ -46,16 +48,16 @@ import com.gerenciadordecontas.ui.screenPadding
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.theme.color
 
-/** The trade value of every fruit, all in one list, to be kept up to date. */
+/** The trade value of every fruit and game pass, all in one list, to be kept up to date. */
 @Composable
-fun ValuesScreen(marks: Map<String, FruitMark>, now: State<Long>, onValues: (Fruit, Long?, Long?) -> Unit, onBack: () -> Unit) {
+fun ValuesScreen(marks: Map<String, FruitMark>, now: State<Long>, onValues: (Tradable, Long?, Long?) -> Unit, onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var chosen by rememberSaveable { mutableStateOf(Shown.ALL) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
-    fun isMissing(fruit: Fruit) = marks[fruit.id]?.value == null
+    fun isMissing(item: Tradable) = marks[item.id]?.value == null
     // The most valuable first and, before them, the ones that nobody has valued yet.
     val all = remember(marks) {
-        FruitCatalog.all.sortedWith(compareByDescending<Fruit> { marks[it.id]?.value ?: Long.MAX_VALUE }.then(RarestFirst))
+        (FruitCatalog.all.sortedWith(RarestFirst) + GamePassCatalog.all).sortedByDescending { marks[it.id]?.value ?: Long.MAX_VALUE }
     }
     val missing = all.filter(::isMissing)
     val yours = all.filter { marks[it.id]?.valuedAt != null }
@@ -67,6 +69,7 @@ fun ValuesScreen(marks: Map<String, FruitMark>, now: State<Long>, onValues: (Fru
     }
     val shown = when {
         query.isNotBlank() -> all.filter { it.matches(query) }
+        filter == Shown.PASSES -> all.filter { it is GamePass }
         filter == Shown.MISSING -> missing
         filter == Shown.YOURS -> yours
         else -> all
@@ -78,7 +81,7 @@ fun ValuesScreen(marks: Map<String, FruitMark>, now: State<Long>, onValues: (Fru
             onBack,
             subtitle = listDateText(),
         )
-        SearchField(query, { query = it }, stringResource(R.string.fruits_search), Modifier.padding(horizontal = 16.dp))
+        SearchField(query, { query = it }, stringResource(R.string.trade_search), Modifier.padding(horizontal = 16.dp))
         LazyColumn(
             contentPadding = screenPadding(top = 12.dp, includeStatusBar = false),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -91,19 +94,18 @@ fun ValuesScreen(marks: Map<String, FruitMark>, now: State<Long>, onValues: (Fru
                             style = MaterialTheme.typography.bodyMedium,
                             color = Palette.Mist,
                         )
-                        if (missing.isNotEmpty() || yours.isNotEmpty()) {
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterBlock(stringResource(R.string.filter_all), filter == Shown.ALL, { chosen = Shown.ALL })
-                                if (yours.isNotEmpty()) {
-                                    FilterBlock(
-                                        pluralStringResource(R.plurals.values_yours, yours.size, yours.size),
-                                        filter == Shown.YOURS,
-                                        { chosen = Shown.YOURS },
-                                    )
-                                }
-                                if (missing.isNotEmpty()) {
-                                    FilterBlock(stringResource(R.string.values_missing_filter), filter == Shown.MISSING, { chosen = Shown.MISSING })
-                                }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterBlock(stringResource(R.string.values_all), filter == Shown.ALL, { chosen = Shown.ALL })
+                            FilterBlock(stringResource(R.string.game_passes), filter == Shown.PASSES, { chosen = Shown.PASSES })
+                            if (yours.isNotEmpty()) {
+                                FilterBlock(
+                                    pluralStringResource(R.plurals.values_yours, yours.size, yours.size),
+                                    filter == Shown.YOURS,
+                                    { chosen = Shown.YOURS },
+                                )
+                            }
+                            if (missing.isNotEmpty()) {
+                                FilterBlock(stringResource(R.string.values_missing_filter), filter == Shown.MISSING, { chosen = Shown.MISSING })
                             }
                         }
                         val first = missing.firstOrNull()
@@ -122,35 +124,35 @@ fun ValuesScreen(marks: Map<String, FruitMark>, now: State<Long>, onValues: (Fru
             if (shown.isEmpty()) {
                 item("nothing") {
                     Text(
-                        stringResource(R.string.fruits_not_found),
+                        stringResource(R.string.trade_not_found),
                         style = MaterialTheme.typography.bodyLarge,
                         color = Palette.Mist,
                         modifier = Modifier.padding(vertical = 24.dp),
                     )
                 }
             }
-            items(shown, key = { it.id }) { fruit ->
-                ValueRow(fruit, marks[fruit.id], now, onClick = { editing = fruit.id }, modifier = Modifier.animateItem())
+            items(shown, key = { it.id }) { item ->
+                ValueRow(item, marks[item.id], now, onClick = { editing = item.id }, modifier = Modifier.animateItem())
             }
         }
     }
 
-    ValueSheets(editing?.let(FruitCatalog::find), { editing = it?.id }, all, ::isMissing, marks, onValues)
+    ValueSheets(editing?.let { Tradable.find(it) }, { editing = it?.id }, all, ::isMissing, marks, onValues)
 }
 
-private enum class Shown { ALL, YOURS, MISSING }
+private enum class Shown { ALL, PASSES, YOURS, MISSING }
 
 @Composable
-private fun ValueRow(fruit: Fruit, mark: FruitMark?, now: State<Long>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ValueRow(item: Tradable, mark: FruitMark?, now: State<Long>, onClick: () -> Unit, modifier: Modifier = Modifier) {
     BlockCard(modifier, onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FruitImage(fruit, Modifier.size(44.dp))
+            ItemImage(item, Modifier.size(44.dp))
             Column(Modifier.weight(1f)) {
-                Text(fruit.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(item.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (mark?.value == null) {
                     Text(stringResource(R.string.trade_value_missing), style = MaterialTheme.typography.bodySmall, color = Palette.Fog)
                 } else {
-                    ValueNote(fruit, mark, now)
+                    ValueNote(item, mark, now)
                 }
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -161,7 +163,7 @@ private fun ValueRow(fruit: Fruit, mark: FruitMark?, now: State<Long>, onClick: 
                     Text(
                         stringResource(R.string.trade_value_permanent_short, TradeValue.compact(it)),
                         style = MaterialTheme.typography.labelMedium,
-                        color = fruit.rarity.color,
+                        color = item.color,
                     )
                 }
             }

@@ -3,12 +3,15 @@ package com.gerenciadordecontas.domain
 import com.gerenciadordecontas.domain.ListedValue.Margin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ValueListTest {
 
-    private fun of(id: String, permanent: Boolean = false) = ValueList.of(FruitCatalog.find(id)!!, permanent)
+    private val everything: List<Tradable> = FruitCatalog.all + GamePassCatalog.all
+
+    private fun of(id: String, permanent: Boolean = false) = ValueList.of(Tradable.find(id)!!, permanent)
 
     @Test
     fun `every fruit has a value, and a permanent one if it exists`() {
@@ -18,6 +21,21 @@ class ValueListTest {
         }
         assertEquals("from the list, not from the shop", 31, FruitCatalog.all.count { !ValueList.of(it)!!.isShopPrice })
         assertEquals(43, FruitCatalog.all.count { it.hasPermanent })
+    }
+
+    @Test
+    fun `every game pass has a value of the list, the most valuable first`() {
+        val values = GamePassCatalog.all.map { pass -> ValueList.of(pass)!!.also { assertEquals(pass.id, Demand.HIGH, it.demand) }.value }
+        assertEquals(listOf(2_880L, 825, 300, 300, 270, 180, 180).map { it * 1_000_000 }, values)
+        for (pass in GamePassCatalog.all) assertNull(pass.id, ValueList.of(pass, permanent = true))
+        assertEquals(ListedValue(270_000_000, Margin.ABOVE, Demand.HIGH), of("pass_fruit_storage"))
+        assertEquals(ListedValue(825_000_000, null, Demand.HIGH), of("pass_dark_blade"))
+    }
+
+    @Test
+    fun `the marks are of everything that can be traded`() {
+        assertEquals(everything.map { it.id }.toSet(), ValueList.marks.keys)
+        assertEquals(FruitMark(value = 2_880_000_000), ValueList.marks["pass_fruit_notifier"])
     }
 
     @Test
@@ -45,7 +63,7 @@ class ValueListTest {
     /** Otherwise saving the form without touching anything would pass for a value typed by the user. */
     @Test
     fun `no digit is lost on the screen or in the form`() {
-        for (listed in FruitCatalog.all.flatMap { listOf(ValueList.of(it), ValueList.of(it, permanent = true)) }.filterNotNull()) {
+        for (listed in everything.flatMap { listOf(ValueList.of(it), ValueList.of(it, permanent = true)) }.filterNotNull()) {
             val (text, scale) = TradeValue.toEdit(listed.value)
             assertEquals(listed.value, TradeValue.parse(text, scale))
             assertEquals(listed.value, TradeValue.parse(TradeValue.compact(listed.value), TradeValue.Scale.M))

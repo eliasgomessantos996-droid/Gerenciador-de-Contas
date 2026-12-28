@@ -18,7 +18,10 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Demand
+import com.gerenciadordecontas.domain.Fruit
+import com.gerenciadordecontas.domain.GamePass
 import com.gerenciadordecontas.domain.Rarity
+import com.gerenciadordecontas.domain.Tradable
 
 /** The sea at night, so that the fruits are the most colourful thing on the screen. The app is dark only. */
 object Palette {
@@ -80,6 +83,13 @@ val Rarity.color: Color
         Rarity.RARE -> Color(0xFFB08CFF)
         Rarity.LEGENDARY -> Color(0xFFFF76CF)
         Rarity.MYTHICAL -> Color(0xFFFF6B73)
+    }
+
+/** Game passes are golden, like the frame of a permanent fruit: both cost Robux. */
+val Tradable.color: Color
+    get() = when (this) {
+        is Fruit -> rarity.color
+        is GamePass -> Palette.Gold
     }
 
 val Demand.color: Color

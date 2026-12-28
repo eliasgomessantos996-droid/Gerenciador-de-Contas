@@ -25,8 +25,8 @@ import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.RarestFirst
 import com.gerenciadordecontas.ui.DockHeight
-import com.gerenciadordecontas.ui.components.FruitTile
 import com.gerenciadordecontas.ui.components.IconBlock
+import com.gerenciadordecontas.ui.components.ItemTile
 import com.gerenciadordecontas.ui.components.ScreenTitle
 import com.gerenciadordecontas.ui.components.SearchField
 import com.gerenciadordecontas.ui.components.SectionTitle
@@ -86,7 +86,7 @@ fun FruitsScreen(accounts: List<Account>, marks: Map<String, FruitMark>, onOpen:
             val first = index
             items(fruits, key = { it.id }) { fruit ->
                 val mark = marks[fruit.id]
-                FruitTile(
+                ItemTile(
                     fruit,
                     onClick = { onOpen(fruit) },
                     modifier = Modifier.animateItem().reveal(reveal, first + fruits.indexOf(fruit) / 2 + 1),

@@ -43,7 +43,7 @@ class RollDayTest {
         // Only what was kept adds to the value of the day.
         val worth = day.worth(mapOf("dough" to FruitMark(30_000_000), "kitsune" to FruitMark(200_000_000)))
         assertEquals(30_000_000, worth.value)
-        assertEquals(listOf("ice"), worth.missing.map { it.fruit.id })
+        assertEquals(listOf("ice"), worth.missing.map { it.what.id })
     }
 
     @Test

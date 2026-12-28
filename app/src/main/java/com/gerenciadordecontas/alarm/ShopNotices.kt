@@ -23,7 +23,7 @@ import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.domain.Stock
 import com.gerenciadordecontas.ui.and
-import com.gerenciadordecontas.ui.components.FruitImages
+import com.gerenciadordecontas.ui.components.ItemImages
 import com.gerenciadordecontas.ui.either
 import java.util.Date
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -148,7 +148,7 @@ class ShopNotices(
                 row.forEachIndexed { x, fruit ->
                     val left = (PICTURE - row.size * cell) / 2 + x * cell
                     val top = (PICTURE - rows.size * cell) / 2 + y * cell
-                    val image = FruitImages.load(context.resources, fruit.image).asAndroidBitmap()
+                    val image = ItemImages.load(context.resources, fruit.image).asAndroidBitmap()
                     drawBitmap(image, null, Rect(left, top, left + cell, top + cell), smooth)
                 }
             }

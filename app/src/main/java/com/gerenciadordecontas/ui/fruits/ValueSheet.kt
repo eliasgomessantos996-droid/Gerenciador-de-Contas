@@ -58,15 +58,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
-import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitMark
+import com.gerenciadordecontas.domain.GamePass
 import com.gerenciadordecontas.domain.ListedValue
+import com.gerenciadordecontas.domain.Tradable
 import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.domain.TradeValue.Scale
 import com.gerenciadordecontas.domain.ValueList
 import com.gerenciadordecontas.ui.components.AppSheet
 import com.gerenciadordecontas.ui.components.BlockButton
-import com.gerenciadordecontas.ui.components.FruitImage
+import com.gerenciadordecontas.ui.components.ItemImage
 import com.gerenciadordecontas.ui.components.SoftButton
 import com.gerenciadordecontas.ui.groupedNumber
 import com.gerenciadordecontas.ui.theme.CountdownStyle
@@ -85,29 +86,29 @@ private data class Typed(val text: String, val scale: Scale) {
 }
 
 /**
- * Types what a fruit is worth in a trade. With a [next] fruit it can go on to it without closing, to fill in the
- * whole list quickly.
+ * Types what a fruit or a game pass is worth in a trade. With a [next] one it can go on to it without closing, to fill
+ * in the whole list quickly.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ValueSheet(
-    fruit: Fruit,
+    item: Tradable,
     mark: FruitMark,
     onSave: (Long?, Long?) -> Unit,
     onDismiss: () -> Unit,
-    next: Fruit? = null,
+    next: Tradable? = null,
     onNext: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     AppSheet(onDismiss) { sheet ->
         AnimatedContent(
-            targetState = fruit,
+            targetState = item,
             transitionSpec = { (slideInHorizontally { it / 3 } + fadeIn()) togetherWith (slideOutHorizontally { -it / 3 } + fadeOut()) },
-            label = "fruit",
+            label = "item",
         ) { shown ->
             ValueForm(
-                fruit = shown,
-                // While it slides away, the previous fruit keeps what was typed for it.
+                item = shown,
+                // While it slides away, the previous one keeps what was typed for it.
                 mark = remember(shown) { mark },
                 next = next,
                 onSave = { value, permanent, goOn ->
@@ -120,24 +121,24 @@ fun ValueSheet(
 }
 
 /**
- * The [ValueSheet] of the fruit being typed, or nothing. From one it can go on to the next of [all] that still
+ * The [ValueSheet] of the one being typed, or nothing. From one it can go on to the next of [all] that still
  * [isMissing] a value.
  */
 @Composable
 fun ValueSheets(
-    typing: Fruit?,
-    onType: (Fruit?) -> Unit,
-    all: List<Fruit>,
-    isMissing: (Fruit) -> Boolean,
+    typing: Tradable?,
+    onType: (Tradable?) -> Unit,
+    all: List<Tradable>,
+    isMissing: (Tradable) -> Boolean,
     marks: Map<String, FruitMark>,
-    onValues: (Fruit, Long?, Long?) -> Unit,
+    onValues: (Tradable, Long?, Long?) -> Unit,
 ) {
     if (typing == null) return
     // After the last one, back to the start of the list.
     val at = all.indexOf(typing)
     val next = (all.drop(at + 1) + all.take(at.coerceAtLeast(0))).firstOrNull(isMissing)
     ValueSheet(
-        fruit = typing,
+        item = typing,
         mark = marks[typing.id] ?: FruitMark(),
         onSave = { value, permanent -> onValues(typing, value, permanent) },
         onDismiss = { onType(null) },
@@ -147,14 +148,14 @@ fun ValueSheets(
 }
 
 @Composable
-private fun ValueForm(fruit: Fruit, mark: FruitMark, next: Fruit?, onSave: (value: Long?, permanent: Long?, goOn: Boolean) -> Unit) {
-    var normal by remember(fruit) { mutableStateOf(Typed.of(mark.value, Scale.M)) }
-    var permanent by remember(fruit) { mutableStateOf(Typed.of(mark.permanentValue, Scale.M)) }
+private fun ValueForm(item: Tradable, mark: FruitMark, next: Tradable?, onSave: (value: Long?, permanent: Long?, goOn: Boolean) -> Unit) {
+    var normal by remember(item) { mutableStateOf(Typed.of(mark.value, Scale.M)) }
+    var permanent by remember(item) { mutableStateOf(Typed.of(mark.permanentValue, Scale.M)) }
     val focus = remember { FocusRequester() }
     fun save(goOn: Boolean) {
         if (!normal.isWrong && !permanent.isWrong) onSave(normal.value, permanent.value, goOn)
     }
-    LaunchedEffect(fruit) { focus.requestFocus() }
+    LaunchedEffect(item) { focus.requestFocus() }
     Column(
         Modifier
             .fillMaxWidth()
@@ -166,26 +167,26 @@ private fun ValueForm(fruit: Fruit, mark: FruitMark, next: Fruit?, onSave: (valu
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            FruitImage(fruit, Modifier.size(64.dp))
+            ItemImage(item, Modifier.size(64.dp))
             Column {
-                Text(fruit.name, style = MaterialTheme.typography.headlineSmall)
+                Text(item.name, style = MaterialTheme.typography.headlineSmall)
                 Text(stringResource(R.string.trade_value), style = MaterialTheme.typography.bodyMedium, color = Palette.Gold)
             }
         }
         ValueField(
-            stringResource(R.string.value_normal),
+            stringResource(if (item is GamePass) R.string.game_pass else R.string.value_normal),
             normal,
-            ValueList.of(fruit),
+            ValueList.of(item),
             { normal = it },
-            if (fruit.hasPermanent) ImeAction.Next else ImeAction.Done,
+            if (item.hasPermanent) ImeAction.Next else ImeAction.Done,
             onDone = { save(goOn = next != null) },
             modifier = Modifier.focusRequester(focus),
         )
-        if (fruit.hasPermanent) {
+        if (item.hasPermanent) {
             ValueField(
                 stringResource(R.string.value_permanent),
                 permanent,
-                ValueList.of(fruit, permanent = true),
+                ValueList.of(item, permanent = true),
                 { permanent = it },
                 ImeAction.Done,
                 onDone = { save(goOn = next != null) },

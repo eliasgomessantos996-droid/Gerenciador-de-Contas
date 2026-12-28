@@ -3,10 +3,10 @@ package com.gerenciadordecontas.domain
 import androidx.compose.runtime.Immutable
 import java.time.LocalDate
 
-/** How many players look for a fruit. With little demand it takes longer to find who gives all that it is worth. */
+/** How many players look for something. With little demand it takes longer to find who gives all that it is worth. */
 enum class Demand { LOW, MEDIUM, HIGH }
 
-/** What a fruit is worth in a trade before the user changes anything. */
+/** What something is worth in a trade before the user changes anything. */
 @Immutable
 data class ListedValue(
     val value: Long,
@@ -26,9 +26,8 @@ data class ListedValue(
  * these are what the editors of a wiki see players giving.
  *
  * Adapted from the "Тир-Лист" of the Russian Blox Fruits Wiki, kept by Mirozvorec1 and OswinDeira
- * (https://blox-fruits.fandom.com/ru/wiki/Тир-Лист, revision 43846): here the fruits go by id, and the skins and
- * game passes were left out. The list is under CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), and so
- * is this table.
+ * (https://blox-fruits.fandom.com/ru/wiki/Тир-Лист, revision 43846): here everything goes by id, and the skins were
+ * left out. The list is under CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), and so is this table.
  */
 object ValueList {
 
@@ -39,7 +38,7 @@ object ValueList {
     private const val CHEAP = 1_000_000
 
     /**
-     * Fruit, normal value, permanent value. In millions and with the signs of the wiki: `+` for a little above, `-` for
+     * Fruit or game pass, normal value, permanent value. In millions and with the signs of the wiki: `+` for a little above, `-` for
      * a little below, `±` for either. Then the demand: high, medium or low. Empyrean is the crimson one.
      */
     private const val TABLE = """
@@ -90,6 +89,13 @@ spring||40 L
 blade||20 L
 spin||15 L
 rocket||10 L
+pass_fruit_notifier|2880 H|
+pass_dark_blade|825 H|
+pass_double_money|300+ H|
+pass_double_mastery|300+ H|
+pass_fruit_storage|270+ H|
+pass_fast_boats|180+ H|
+pass_double_drops|180+ H|
 """
 
     private val normal: Map<String, ListedValue>
@@ -118,11 +124,12 @@ rocket||10 L
     }
 
     /** Null when nothing is known, as with the permanent version of a mutation, which does not exist. */
-    fun of(fruit: Fruit, permanent: Boolean = false): ListedValue? = when {
-        permanent -> this.permanent[fruit.id]
-        else -> normal[fruit.id] ?: fruit.beli?.takeIf { it < CHEAP }?.let { ListedValue(it.toLong(), isShopPrice = true) }
+    fun of(item: Tradable, permanent: Boolean = false): ListedValue? = when {
+        permanent -> this.permanent[item.id]
+        else -> normal[item.id] ?: item.beli?.takeIf { it < CHEAP }?.let { ListedValue(it.toLong(), isShopPrice = true) }
     }
 
-    /** By fruit id, what is known of every fruit while the user changes nothing. */
-    val marks: Map<String, FruitMark> = FruitCatalog.all.associate { it.id to FruitMark(of(it)?.value, of(it, permanent = true)?.value) }
+    /** By id, what is known of every fruit and game pass while the user changes nothing. */
+    val marks: Map<String, FruitMark> =
+        (FruitCatalog.all + GamePassCatalog.all).associate { it.id to FruitMark(of(it)?.value, of(it, permanent = true)?.value) }
 }

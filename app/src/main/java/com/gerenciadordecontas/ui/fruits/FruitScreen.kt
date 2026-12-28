@@ -87,8 +87,8 @@ import com.gerenciadordecontas.ui.components.AccountTile
 import com.gerenciadordecontas.ui.components.BackBar
 import com.gerenciadordecontas.ui.components.BlockCard
 import com.gerenciadordecontas.ui.components.FilterBlock
-import com.gerenciadordecontas.ui.components.FruitImage
 import com.gerenciadordecontas.ui.components.IconBlock
+import com.gerenciadordecontas.ui.components.ItemImage
 import com.gerenciadordecontas.ui.components.SectionTitle
 import com.gerenciadordecontas.ui.components.glow
 import com.gerenciadordecontas.ui.components.label
@@ -174,7 +174,7 @@ fun FruitScreen(
 
     if (typing) {
         ValueSheet(
-            fruit = fruit,
+            item = fruit,
             mark = mark,
             onSave = onValues,
             onDismiss = { typing = false },
@@ -211,7 +211,7 @@ private fun FruitHero(fruit: Fruit, onOpenFruit: (Fruit) -> Unit) {
     )
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(212.dp).glow(color, strength = 0.42f, spread = 0.52f), contentAlignment = Alignment.Center) {
-            FruitImage(
+            ItemImage(
                 fruit,
                 Modifier
                     .sharedBlock("fruit ${fruit.id}")

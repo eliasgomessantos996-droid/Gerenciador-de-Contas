@@ -193,12 +193,12 @@ class AppFlowTest {
     fun `a trade is still there when the app comes back`() {
         tap("Trocas")
         waitFor("Toque em + para montar a troca.")
-        compose.onAllNodesWithContentDescription("Colocar fruta: Você dá").onFirst().performClick()
+        compose.onAllNodesWithContentDescription("Colocar item: Você dá").onFirst().performClick()
         compose.waitUntilAtLeastOneExists(hasContentDescription("Kitsune, Mítica"), timeoutMillis = 5_000)
         compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
         tap("Pronto")
         waitFor("Agora coloque o que você recebe.")
-        compose.onAllNodesWithContentDescription("Colocar fruta: Você recebe").onFirst().performClick()
+        compose.onAllNodesWithContentDescription("Colocar item: Você recebe").onFirst().performClick()
         compose.waitUntilAtLeastOneExists(hasSetTextAction(), timeoutMillis = 5_000)
         compose.onNode(hasSetTextAction()).performTextInput("dough")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Dough, Mítica"), timeoutMillis = 5_000)
@@ -221,6 +221,47 @@ class AppFlowTest {
         waitFor("Troca apagada")
         tap("Desfazer")
         waitFor("Não vale a pena")
+    }
+
+    @Test
+    fun `a game pass goes into a trade and keeps the value that was typed`() {
+        tap("Trocas")
+        waitFor("Toque em + para montar a troca.")
+        compose.onAllNodesWithContentDescription("Colocar item: Você recebe").onFirst().performClick()
+        waitFor("Gamepass")
+        compose.onNodeWithText("Gamepass").performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("2x Money, Gamepass"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("2x Money, Gamepass").performClick()
+        // The screen comes back as it was, with the game passes open.
+        compose.activityRule.scenario.recreate()
+        waitFor("1 de 4 itens")
+        compose.onNodeWithContentDescription("2x Money, Gamepass").assertExists()
+        tap("Pronto")
+        waitFor("Agora coloque o que você dá.")
+        compose.onAllNodesWithContentDescription("Colocar item: Você dá").onFirst().performClick()
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), timeoutMillis = 5_000)
+        compose.onNode(hasSetTextAction()).performTextInput("magnet")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Magnet, Mítica"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Magnet, Mítica").performClick()
+        tap("Pronto")
+        waitFor("Não vale a pena") // 340 for 300 million.
+
+        compose.onNodeWithContentDescription("2x Money").performClick()
+        tap("Mudar valor")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Gamepass"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Gamepass").performTextReplacement("400")
+        tap("Salvar")
+        waitFor("Vale a pena!")
+        assertEquals(400_000_000L, mark("pass_double_money").value)
+
+        compose.activityRule.scenario.recreate()
+        waitFor("Vale a pena!")
+        compose.onNodeWithContentDescription("2x Money").assertExists()
+        compose.onNodeWithContentDescription("Valores de troca").performClick()
+        waitFor("1 digitado por você")
+        compose.onNodeWithText("1 digitado por você").performClick()
+        waitFor("400M")
+        compose.onNodeWithText("2x Money").assertIsDisplayed()
     }
 
     @Test

@@ -352,14 +352,15 @@
     <string name="save_and_next">Salvar e ir para %s</string>
     <string name="save_and_close">Salvar e fechar</string>
     <string name="values_title">Valores de troca</string>
+    <string name="values_all">Tudo</string>
     <plurals name="values_yours">
         <item quantity="one">%d digitado por você</item>
         <item quantity="other">%d digitados por você</item>
     </plurals>
-    <string name="values_help">Os valores vêm junto com o app e não mudam sozinhos. Se algum mudou, toque na fruta e digite o novo.</string>
+    <string name="values_help">Os valores vêm junto com o app e não mudam sozinhos. Se algum mudou, toque nele e digite o novo.</string>
     <plurals name="values_help_old">
-        <item quantity="one">Esta lista já tem %d dia. Se algum valor mudou, toque na fruta e digite o novo.</item>
-        <item quantity="other">Esta lista já tem %d dias. Se algum valor mudou, toque na fruta e digite o novo.</item>
+        <item quantity="one">Esta lista já tem %d dia. Se algum valor mudou, toque nele e digite o novo.</item>
+        <item quantity="other">Esta lista já tem %d dias. Se algum valor mudou, toque nele e digite o novo.</item>
     </plurals>
     <string name="values_start">Preencher em sequência</string>
     <string name="values_missing_filter">Sem valor</string>
@@ -422,12 +423,12 @@
     <string name="trade_loss">Você recebe %s a menos do que dá.</string>
     <string name="trade_same">Os dois lados valem a mesma coisa.</string>
     <plurals name="trade_missing">
-        <item quantity="one">Falta o valor de %d fruta</item>
-        <item quantity="other">Falta o valor de %d frutas</item>
+        <item quantity="one">Falta o valor de %d item</item>
+        <item quantity="other">Falta o valor de %d itens</item>
     </plurals>
     <string name="trade_type_values">Digitar valores</string>
     <string name="trade_source">Valores: %s</string>
-    <string name="trade_add_to">Colocar fruta: %s</string>
+    <string name="trade_add_to">Colocar item: %s</string>
     <string name="suggest">Sugerir com minhas frutas</string>
     <string name="suggestions_see">Ver sugestões</string>
     <string name="suggestions_title">Sugestões</string>
@@ -442,7 +443,9 @@
     <string name="suggestions_used">Troca montada com as frutas de %s</string>
     <string name="suggestions_none">Nada para dar em troca</string>
     <string name="suggestions_none_text">Nenhuma conta tem outra fruta guardada que tenha valor de troca.</string>
-    <string name="trade_count">%1$d de %2$d frutas</string>
+    <string name="trade_count">%1$d de %2$d itens</string>
+    <string name="trade_search">Buscar fruta ou gamepass</string>
+    <string name="trade_not_found">Nada encontrado com esse nome</string>
     <string name="trade_remove">Tirar da troca</string>
     <string name="trade_remove_one">Tirar %s da troca</string>
     <string name="ready">Pronto</string>
@@ -458,8 +461,23 @@
     <string name="rule_refused_short">Mas o jogo deve recusar</string>
     <string name="rule_refused_mine">A diferença de preço na loja é de %1$s, e o limite é 40%%. Faltam pelo menos %2$s do seu lado.</string>
     <string name="rule_refused_theirs">A diferença de preço na loja é de %1$s, e o limite é 40%%. Faltam pelo menos %2$s do lado da pessoa.</string>
-    <string name="rule_permanent">O jogo recusa trocas com mais de 40%% de diferença no preço da loja, mas aceita mais quando há fruta permanente. Confira na janela da troca.</string>
+    <string name="rule_raised">O jogo recusa trocas com mais de 40%% de diferença no preço da loja, mas aceita mais quando há fruta permanente ou gamepass. Confira na janela da troca.</string>
     <string name="rule_unknown">O jogo recusa trocas com mais de 40%% de diferença no preço da loja. Aqui não dá para conferir, porque a loja não vende %s.</string>
+
+    <!-- Game passes -->
+    <string name="game_pass">Gamepass</string>
+    <string name="game_passes">Gamepasses</string>
+    <string name="passes_give">Só dá para dar um gamepass que esteja guardado no inventário. Na loja do jogo, isso é feito em “Gift” e depois “Store in Inventory”.</string>
+    <string name="passes_receive">O gamepass que você recebe é ativado na hora: não dá para guardar nem trocar de novo. E não pode ser um que a conta já tem.</string>
+    <string name="pass_receive_repeatable">O que você recebe é ativado na hora: não dá para guardar nem trocar de novo.</string>
+    <string name="pass_price">%s Robux na loja do jogo</string>
+    <string name="pass_fruit_notifier">Avisa quando nasce uma fruta no servidor e mostra a quantos metros você está dela.</string>
+    <string name="pass_dark_blade">Dá a espada mítica Dark Blade, que ainda pode ser melhorada com uma missão.</string>
+    <string name="pass_double_money">Dobra o dinheiro que você ganha com inimigos e missões. Não vale para baús.</string>
+    <string name="pass_double_mastery">Dobra a maestria que você ganha ao derrotar inimigos.</string>
+    <string name="pass_fruit_storage">Abre mais um espaço para cada fruta no inventário. Dá para ter vários.</string>
+    <string name="pass_fast_boats">Libera os dois barcos mais rápidos do jogo: The Sentinel e Miracle.</string>
+    <string name="pass_double_drops">Dobra a chance de um chefe soltar espadas, acessórios e outros itens.</string>
 
     <!-- Fruit picker -->
     <string name="which_fruit">Qual fruta saiu?</string>
@@ -533,5 +551,5 @@
     <string name="section_about">Sobre</string>
     <string name="version">Versão %s</string>
     <string name="about_offline">Suas contas e senhas ficam só neste celular. O app usa a internet para uma coisa só: ver o estoque da loja no site do Vulcan (vulcanvalues.com). O resto funciona sem internet.</string>
-    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki.\n\nOs preços, os ataques (traduzidos e resumidos) e o histórico da loja são da wiki em inglês (blox-fruits.fandom.com). Os valores de troca são da lista “Тир-Лист” da wiki em russo (blox-fruits.fandom.com/ru), feita por Mirozvorec1 e OswinDeira e adaptada para o app. Esses dados são de dezembro de 2026 e estão sob a licença CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0).\n\nO estoque da loja em tempo real é do Vulcan (vulcanvalues.com).</string>
+    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas e dos gamepasses pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki.\n\nOs preços, os ataques e a explicação dos gamepasses (traduzidos e resumidos) e o histórico da loja são da wiki em inglês (blox-fruits.fandom.com). Os valores de troca são da lista “Тир-Лист” da wiki em russo (blox-fruits.fandom.com/ru), feita por Mirozvorec1 e OswinDeira e adaptada para o app. Esses dados são de dezembro de 2026 e estão sob a licença CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0).\n\nO estoque da loja em tempo real é do Vulcan (vulcanvalues.com).</string>
 </resources>

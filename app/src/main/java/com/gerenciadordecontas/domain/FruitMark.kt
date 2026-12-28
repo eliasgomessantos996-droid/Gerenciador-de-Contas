@@ -2,7 +2,7 @@ package com.gerenciadordecontas.domain
 
 import androidx.compose.runtime.Immutable
 
-/** What a fruit is worth in a trade and whether the user is looking for it. */
+/** What a fruit or a game pass is worth in a trade, and whether the user is looking for the fruit. */
 @Immutable
 data class FruitMark(
     /** The value that the user typed or, without one, the one of the [ValueList]. */

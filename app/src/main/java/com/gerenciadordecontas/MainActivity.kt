@@ -14,7 +14,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gerenciadordecontas.ui.AppRoot
 import com.gerenciadordecontas.ui.AppViewModel
-import com.gerenciadordecontas.ui.components.FruitImages
+import com.gerenciadordecontas.ui.components.ItemImages
 import com.gerenciadordecontas.ui.theme.AppTheme
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
         splash.setKeepOnScreenCondition { viewModel.accounts.value == null || viewModel.marks.value.isEmpty() }
 
         val app = application as App
-        app.scope.launch { FruitImages.loadAll(resources) }
+        app.scope.launch { ItemImages.loadAll(resources) }
         app.keepWidgetsUpdated()
         if (savedInstanceState == null) {
             // Recovers the alarms if the system had dropped them, for example after a forced stop.

@@ -106,7 +106,7 @@ data class RollFruitRoute(val rollId: Long)
 @Serializable
 data object TradeRoute
 
-/** Chooses fruits for the user's side of the trade ([mine]) or for the other one, and maybe goes on to [suggest] what to give. */
+/** Chooses what goes on the user's side of the trade ([mine]) or on the other one, and maybe goes on to [suggest] what to give. */
 @Serializable
 data class TradePickerRoute(val mine: Boolean, val suggest: Boolean = false)
 

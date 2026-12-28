@@ -62,8 +62,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Fruit
-import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
+import com.gerenciadordecontas.domain.Tradable
 import com.gerenciadordecontas.domain.Trade
 import com.gerenciadordecontas.domain.TradeItem
 import com.gerenciadordecontas.domain.TradeResult
@@ -73,8 +73,8 @@ import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.domain.Worth
 import com.gerenciadordecontas.ui.DockHeight
 import com.gerenciadordecontas.ui.components.BlockCard
-import com.gerenciadordecontas.ui.components.FruitImage
 import com.gerenciadordecontas.ui.components.IconBlock
+import com.gerenciadordecontas.ui.components.ItemImage
 import com.gerenciadordecontas.ui.components.RollingText
 import com.gerenciadordecontas.ui.components.ScreenTitle
 import com.gerenciadordecontas.ui.components.SectionTitle
@@ -100,9 +100,9 @@ val Trade.Side.title: Int
 
 /** Keeps a trade that is being put together while the user is in the game, even if Android closes the app. */
 val TradeSaver: Saver<Trade, Any> = run {
-    fun write(items: List<TradeItem>) = items.joinToString(",") { it.fruit.id + if (it.permanent) "+" else "" }
+    fun write(items: List<TradeItem>) = items.joinToString(",") { it.what.id + if (it.permanent) "+" else "" }
     fun read(text: String) = text.split(",").mapNotNull { code ->
-        FruitCatalog.find(code.removeSuffix("+"))?.let { TradeItem(it, permanent = code.endsWith("+")) }
+        Tradable.find(code.removeSuffix("+"))?.let { TradeItem(it, permanent = code.endsWith("+")) }
     }
     listSaver(save = { listOf(write(it.mine), write(it.theirs)) }, restore = { (mine, theirs) -> Trade(read(mine), read(theirs)) })
 }
@@ -116,7 +116,7 @@ fun TradeScreen(
     onChange: (Trade) -> Unit,
     onClear: () -> Unit,
     onAdd: (Trade.Side) -> Unit,
-    onValues: (Fruit, Long?, Long?) -> Unit,
+    onValues: (Tradable, Long?, Long?) -> Unit,
     onOpenValues: () -> Unit,
     onOpenFruit: (Fruit) -> Unit,
     /** Null when there is no fruit in any account to make a suggestion with. */
@@ -124,7 +124,7 @@ fun TradeScreen(
 ) {
     val result = remember(trade, marks) { TradeResult(trade, marks) }
     var open by remember { mutableStateOf<Pair<Trade.Side, Int>?>(null) }
-    var typing by remember { mutableStateOf<Fruit?>(null) }
+    var typing by remember { mutableStateOf<Tradable?>(null) }
     val reveal = rememberReveal()
     // Two columns with large text would cut the prices.
     val oneBelowTheOther = LocalDensity.current.fontScale > 1.25f
@@ -166,7 +166,7 @@ fun TradeScreen(
         }
         item("scale") { TradeScale(trade, result, Modifier.padding(top = 6.dp).reveal(reveal, 0)) }
         item("answer") {
-            Answer(trade, result, onTypeValues = { typing = result.missing.first().fruit }, Modifier.padding(bottom = 8.dp).reveal(reveal, 1))
+            Answer(trade, result, onTypeValues = { typing = result.missing.first().what }, Modifier.padding(bottom = 8.dp).reveal(reveal, 1))
         }
         // While the user has nothing to give yet, that is the next step. Afterwards it only stays at hand.
         if (trade.mine.isEmpty()) suggest()
@@ -193,15 +193,16 @@ fun TradeScreen(
     }
 
     open?.let { (side, index) ->
-        // Gone while the sheet of a fruit that was taken out closes.
+        // Gone while the sheet of one that was taken out closes.
         val item = trade[side].getOrNull(index) ?: return@let
         TradeItemSheet(
             item = item,
+            side = side,
             marks = marks,
             now = now,
             onChange = { onChange(trade.replace(side, index, it)) },
-            onEditValue = { typing = item.fruit },
-            onOpenFruit = { onOpenFruit(item.fruit) },
+            onEditValue = { typing = item.what },
+            onOpenFruit = onOpenFruit,
             onRemove = { onChange(trade.remove(side, index)) },
             onDismiss = { open = null },
         )
@@ -209,8 +210,8 @@ fun TradeScreen(
     ValueSheets(
         typing = typing,
         onType = { typing = it },
-        all = (trade.mine + trade.theirs).map { it.fruit }.distinct(),
-        isMissing = { fruit -> result.missing.any { it.fruit == fruit } },
+        all = (trade.mine + trade.theirs).map { it.what }.distinct(),
+        isMissing = { what -> result.missing.any { it.what == what } },
         marks = marks,
         onValues = onValues,
     )
@@ -341,7 +342,7 @@ private fun SideCard(
                             description = if (item == null) {
                                 stringResource(R.string.trade_add_to, title)
                             } else {
-                                item.fruit.name + if (item.permanent) ", " + stringResource(R.string.kind_permanent) else ""
+                                item.what.name + if (item.permanent) ", " + stringResource(R.string.kind_permanent) else ""
                             },
                             onClick = { if (item == null) onAdd() else onOpen(index) },
                             modifier = Modifier.weight(1f).aspectRatio(1f),
@@ -354,7 +355,7 @@ private fun SideCard(
     }
 }
 
-/** A place for one fruit. [description] says what a tap does, and is null when it does nothing. */
+/** A place for one fruit or game pass. [description] says what a tap does, and is null when it does nothing. */
 @Composable
 internal fun TradeSlot(
     item: TradeItem?,
@@ -414,15 +415,15 @@ private fun EmptySlot(isNext: Boolean) {
 
 @Composable
 private fun FilledSlot(item: TradeItem, value: Long?) {
-    val rarity = item.fruit.rarity.color
+    val color = item.what.color
     val shape = RoundedCornerShape(16.dp)
     Box(
         Modifier
             .fillMaxSize()
-            .background(lerp(Palette.Hull, rarity, 0.2f), shape)
-            .border(if (item.permanent) 2.dp else 1.dp, if (item.permanent) Palette.Gold else rarity.copy(alpha = 0.4f), shape),
+            .background(lerp(Palette.Hull, color, 0.2f), shape)
+            .border(if (item.isPremium) 2.dp else 1.dp, if (item.isPremium) Palette.Gold else color.copy(alpha = 0.4f), shape),
     ) {
-        FruitImage(item.fruit, Modifier.fillMaxSize().padding(start = 7.dp, end = 7.dp, top = 4.dp, bottom = 10.dp))
+        ItemImage(item.what, Modifier.fillMaxSize().padding(start = 7.dp, end = 7.dp, top = 4.dp, bottom = 10.dp))
         Text(
             value?.let(TradeValue::compact) ?: "?",
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
@@ -460,8 +461,8 @@ private fun GameRuleCard(rule: GameRule, modifier: Modifier = Modifier) {
                 Rule(R.drawable.ic_check, Palette.Sea, stringResource(R.string.rule_accepted), stringResource(R.string.rule_accepted_text, share), modifier)
             }
         }
-        GameRule.Permanent ->
-            Rule(R.drawable.ic_shop, Palette.Mist, stringResource(R.string.rule_title), stringResource(R.string.rule_permanent), modifier)
+        GameRule.Raised ->
+            Rule(R.drawable.ic_shop, Palette.Mist, stringResource(R.string.rule_title), stringResource(R.string.rule_raised), modifier)
         is GameRule.Unknown ->
             Rule(
                 R.drawable.ic_shop,

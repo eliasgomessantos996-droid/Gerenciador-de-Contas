@@ -47,7 +47,7 @@ import com.gerenciadordecontas.domain.Trade
 import com.gerenciadordecontas.domain.TradeItem
 import com.gerenciadordecontas.domain.TradeResult
 import com.gerenciadordecontas.domain.TradeResult.Verdict
-import com.gerenciadordecontas.ui.components.FruitImage
+import com.gerenciadordecontas.ui.components.ItemImage
 import com.gerenciadordecontas.ui.components.glow
 import com.gerenciadordecontas.ui.theme.Palette
 import kotlin.math.PI
@@ -179,7 +179,7 @@ private fun DrawScope.drawBeam(degrees: Float, arm: Dp, color: Color) {
     }
 }
 
-/** Where each fruit of a pile goes: its size, and how far from the middle and from the plate it is. */
+/** Where each picture of a pile goes: its size, and how far from the middle and from the plate it is. */
 private class Spot(val size: Dp, val x: Dp, val y: Dp)
 
 private fun spot(index: Int, count: Int): Spot = when (count) {
@@ -193,15 +193,15 @@ private fun spot(index: Int, count: Int): Spot = when (count) {
 private fun Pile(items: List<TradeItem>, modifier: Modifier = Modifier) {
     Box(modifier.size(PlateWidth, PileHeight)) {
         items.forEachIndexed { index, item ->
-            key(index, item.fruit.id) {
+            key(index, item.what.id) {
                 val spot = spot(index, items.size)
                 val size by animateDpAsState(spot.size, label = "size")
                 val x by animateDpAsState(spot.x, label = "x")
                 val y by animateDpAsState(spot.y, label = "y")
                 val fall = remember { Animatable(0f) }
                 LaunchedEffect(Unit) { fall.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 190f - 25f * index)) }
-                FruitImage(
-                    item.fruit,
+                ItemImage(
+                    item.what,
                     Modifier
                         .align(Alignment.BottomCenter)
                         .offset { IntOffset(x.roundToPx(), (3.dp - y).roundToPx()) }

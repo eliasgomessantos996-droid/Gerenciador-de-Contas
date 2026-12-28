@@ -66,6 +66,7 @@ import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.Roll
+import com.gerenciadordecontas.domain.Tradable
 import com.gerenciadordecontas.domain.Worth
 import com.gerenciadordecontas.domain.formatCountdown
 import com.gerenciadordecontas.domain.worthOf
@@ -78,8 +79,8 @@ import com.gerenciadordecontas.ui.components.BlockButton
 import com.gerenciadordecontas.ui.components.BlockCard
 import com.gerenciadordecontas.ui.components.BlockDial
 import com.gerenciadordecontas.ui.components.ButtonPair
-import com.gerenciadordecontas.ui.components.FruitTile
 import com.gerenciadordecontas.ui.components.IconBlock
+import com.gerenciadordecontas.ui.components.ItemTile
 import com.gerenciadordecontas.ui.components.RollingText
 import com.gerenciadordecontas.ui.components.SectionTitle
 import com.gerenciadordecontas.ui.components.SoftButton
@@ -116,11 +117,11 @@ fun AccountScreen(
     onRegisterFruit: () -> Unit,
     onAddFruits: () -> Unit,
     onChangeFruit: (Fruit, Int) -> Unit,
-    onValues: (Fruit, Long?, Long?) -> Unit,
+    onValues: (Tradable, Long?, Long?) -> Unit,
     onOpenFruit: (Fruit) -> Unit,
 ) {
     val worth = remember(account, marks) { worthOf(account, marks) }
-    var typing by remember { mutableStateOf<Fruit?>(null) }
+    var typing by remember { mutableStateOf<Tradable?>(null) }
     var adjusting by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     var openFruit by remember { mutableStateOf<Fruit?>(null) }
@@ -195,10 +196,10 @@ fun AccountScreen(
                 }
             }
             if (!worth.isEmpty) {
-                item("worth", span = wholeRow) { WorthCard(worth, onTypeValues = { typing = worth.missing.first().fruit }) }
+                item("worth", span = wholeRow) { WorthCard(worth, onTypeValues = { typing = worth.missing.first().what }) }
             }
             items(account.fruits, key = { it.fruit.id }) { (fruit, quantity) ->
-                FruitTile(
+                ItemTile(
                     fruit,
                     onClick = { openFruit = fruit },
                     modifier = Modifier.animateItem(),

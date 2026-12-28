@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Roll
-import com.gerenciadordecontas.ui.components.FruitImage
+import com.gerenciadordecontas.ui.components.ItemImage
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.theme.color
 
@@ -36,7 +36,7 @@ fun RollImage(roll: Roll, modifier: Modifier = Modifier) {
         if (fruit == null) {
             Text("?", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Palette.Mist)
         } else {
-            FruitImage(fruit, Modifier.fillMaxSize().padding(3.dp), alpha = if (roll.kept) 1f else 0.35f)
+            ItemImage(fruit, Modifier.fillMaxSize().padding(3.dp), alpha = if (roll.kept) 1f else 0.35f)
             if (!roll.kept) {
                 Icon(painterResource(R.drawable.ic_close), null, Modifier.align(Alignment.BottomEnd).fillMaxSize(0.5f), tint = Palette.Danger)
             }

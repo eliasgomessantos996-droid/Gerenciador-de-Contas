@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
         val splash = installSplashScreen()
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
-        splash.setKeepOnScreenCondition { viewModel.accounts.value == null }
+        splash.setKeepOnScreenCondition { viewModel.accounts.value == null || viewModel.marks.value.isEmpty() }
 
         val app = application as App
         app.scope.launch { FruitImages.loadAll(resources) }

@@ -64,9 +64,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gerenciadordecontas.R
+import com.gerenciadordecontas.domain.Demand
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitType
+import com.gerenciadordecontas.domain.ListedValue
 import com.gerenciadordecontas.domain.Rarity
 import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.ui.theme.CountdownStyle
@@ -90,6 +92,20 @@ val FruitType.label: Int
         FruitType.NATURAL -> R.string.type_natural
         FruitType.ELEMENTAL -> R.string.type_elemental
         FruitType.BEAST -> R.string.type_beast
+    }
+
+val Demand.label: Int
+    @StringRes get() = when (this) {
+        Demand.LOW -> R.string.demand_low
+        Demand.MEDIUM -> R.string.demand_medium
+        Demand.HIGH -> R.string.demand_high
+    }
+
+val ListedValue.Margin.label: Int
+    @StringRes get() = when (this) {
+        ListedValue.Margin.ABOVE -> R.string.margin_above
+        ListedValue.Margin.BELOW -> R.string.margin_below
+        ListedValue.Margin.EITHER -> R.string.margin_either
     }
 
 /** Decoded pictures. They are few and small, and keeping them all makes the grid scroll without hiccups. */

@@ -168,7 +168,7 @@ class AppViewModel(
         viewModelScope.launch { repository.changeFruit(accountId, fruit.id, delta) }
     }
 
-    /** What the user wrote down about each fruit, by id. */
+    /** What each fruit is worth and whether the user wants it, by id. Empty until the database answers, as [accounts]. */
     val marks: StateFlow<Map<String, FruitMark>> = fruitMarks.marks.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     fun setValues(fruit: Fruit, value: Long?, permanentValue: Long?) {

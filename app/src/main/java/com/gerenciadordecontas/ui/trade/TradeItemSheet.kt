@@ -14,6 +14,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import com.gerenciadordecontas.ui.components.BlockButton
 import com.gerenciadordecontas.ui.components.FruitImage
 import com.gerenciadordecontas.ui.components.SoftButton
 import com.gerenciadordecontas.ui.components.popIn
+import com.gerenciadordecontas.ui.fruits.ValueNote
 import com.gerenciadordecontas.ui.theme.Palette
 import kotlinx.coroutines.launch
 
@@ -37,6 +39,7 @@ import kotlinx.coroutines.launch
 fun TradeItemSheet(
     item: TradeItem,
     marks: Map<String, FruitMark>,
+    now: State<Long>,
     onChange: (TradeItem) -> Unit,
     onEditValue: () -> Unit,
     onOpenFruit: () -> Unit,
@@ -76,9 +79,12 @@ fun TradeItemSheet(
                             color = if (it == null) Palette.Fog else Palette.Gold,
                         )
                     }
+                    marks[item.fruit.id]?.let { ValueNote(item.fruit, it, now, permanent = item.permanent) }
                 }
             }
-            Kinds(item.permanent, { onChange(item.copy(permanent = it)) }, Modifier.padding(bottom = 6.dp))
+            if (item.fruit.hasPermanent) {
+                Kinds(item.permanent, { onChange(item.copy(permanent = it)) }, Modifier.padding(bottom = 6.dp))
+            }
             BlockButton(
                 stringResource(if (value == null) R.string.trade_value_type else R.string.trade_value_edit),
                 { closeAnd(onEditValue) },

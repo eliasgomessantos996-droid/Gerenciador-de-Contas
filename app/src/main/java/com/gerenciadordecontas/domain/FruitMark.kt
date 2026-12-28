@@ -2,14 +2,14 @@ package com.gerenciadordecontas.domain
 
 import androidx.compose.runtime.Immutable
 
-/** What the user wrote down about a fruit. */
+/** What a fruit is worth in a trade and whether the user is looking for it. */
 @Immutable
 data class FruitMark(
-    /** Trade value, as the lists of the community give it. The app has no internet, so the user types it. */
+    /** The value that the user typed or, without one, the one of the [ValueList]. */
     val value: Long? = null,
     /** The same for the permanent version of the fruit. */
     val permanentValue: Long? = null,
-    /** When the values were typed; they change with every update of the game. */
+    /** When the user typed a value. Null when both come from the [ValueList]. */
     val valuedAt: Long? = null,
     /** The user wants to be reminded of it when the shop changes. */
     val wished: Boolean = false,

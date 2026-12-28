@@ -10,6 +10,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -19,6 +20,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
+import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.RarestFirst
 import com.gerenciadordecontas.domain.Trade
@@ -49,6 +51,7 @@ fun TradePickerScreen(
         owned = owned,
         order = RarestFirst,
         onClose = onClose,
+        fruits = remember(permanent) { if (permanent) FruitCatalog.all.filter { it.hasPermanent } else FruitCatalog.all },
         above = { Kinds(permanent, { permanent = it }, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) },
         below = {
             Row(

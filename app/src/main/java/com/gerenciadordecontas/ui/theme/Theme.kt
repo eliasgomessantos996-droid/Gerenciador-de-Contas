@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.gerenciadordecontas.R
+import com.gerenciadordecontas.domain.Demand
 import com.gerenciadordecontas.domain.Rarity
 
 /** The sea at night, so that the fruits are the most colourful thing on the screen. The app is dark only. */
@@ -79,6 +80,13 @@ val Rarity.color: Color
         Rarity.RARE -> Color(0xFFB08CFF)
         Rarity.LEGENDARY -> Color(0xFFFF76CF)
         Rarity.MYTHICAL -> Color(0xFFFF6B73)
+    }
+
+val Demand.color: Color
+    get() = when (this) {
+        Demand.LOW -> Palette.Mist
+        Demand.MEDIUM -> Palette.Tide
+        Demand.HIGH -> Palette.Sea
     }
 
 private val Rubik = FontFamily(

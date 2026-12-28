@@ -112,8 +112,6 @@
 
     <!-- Worth -->
     <string name="worth_all">Tudo guardado</string>
-    <string name="worth_unknown">Quanto valem suas frutas?</string>
-    <string name="worth_type">Digitar</string>
     <plurals name="type_missing_values">
         <item quantity="one">Digitar o valor que falta</item>
         <item quantity="other">Digitar os %d valores que faltam</item>
@@ -242,13 +240,28 @@
     <string name="trade_value_permanent_short">perm. %s</string>
     <string name="trade_value_only_permanent">Só a permanente tem valor</string>
     <string name="trade_value_missing">Sem valor ainda</string>
-    <string name="trade_value_help">Veja o valor no site que você usa, como o Blox Fruits Values, e digite aqui. Ele muda com as atualizações do jogo.</string>
+    <string name="trade_value_help">Os valores mudam com as atualizações do jogo. Se você confia mais em outra lista, digite o número dela.</string>
     <string name="trade_value_type">Digitar valor</string>
     <string name="trade_value_edit">Mudar valor</string>
     <string name="value_normal">Fruta normal</string>
-    <string name="value_permanent">Fruta permanente (opcional)</string>
+    <string name="value_permanent">Fruta permanente</string>
     <string name="value_none">Deixe vazio se não souber</string>
+    <string name="value_none_listed">Vazio, fica o da wiki: %s</string>
+    <string name="value_none_shop">Vazio, fica o preço da loja: %s</string>
     <string name="value_in_full">= %s</string>
+    <string name="value_listed">na wiki: %s</string>
+    <string name="value_shop_price">preço da loja do jogo</string>
+    <string name="margin_above">ou um pouco mais</string>
+    <string name="margin_below">ou um pouco menos</string>
+    <string name="margin_either">mais ou menos</string>
+    <string name="demand_high">procura alta</string>
+    <string name="demand_medium">procura média</string>
+    <string name="demand_low">procura baixa</string>
+    <string name="list_source">Blox Fruits Wiki, %s</string>
+    <plurals name="list_old">
+        <item quantity="one">Já faz %d dia, confira se mudou.</item>
+        <item quantity="other">Já faz %d dias, confira se mudou.</item>
+    </plurals>
     <string name="value_wrong">Digite só o número, como 7,5, e escolha K, M ou B</string>
     <string name="scale_thousands">Mil</string>
     <string name="scale_millions">Milhões</string>
@@ -256,11 +269,17 @@
     <string name="save_and_next">Salvar e ir para %s</string>
     <string name="save_and_close">Salvar e fechar</string>
     <string name="values_title">Valores de troca</string>
-    <string name="values_count">%1$d de %2$d com valor</string>
-    <string name="values_help">O app não tem internet, então os valores são os que você digitar. Preencha primeiro as frutas que você costuma trocar.</string>
+    <plurals name="values_yours">
+        <item quantity="one">%d digitado por você</item>
+        <item quantity="other">%d digitados por você</item>
+    </plurals>
+    <string name="values_help">Os valores já vêm no app, que não usa internet. Se algum mudou, toque na fruta e digite o novo.</string>
+    <plurals name="values_help_old">
+        <item quantity="one">Esta lista já tem %d dia. Se algum valor mudou, toque na fruta e digite o novo.</item>
+        <item quantity="other">Esta lista já tem %d dias. Se algum valor mudou, toque na fruta e digite o novo.</item>
+    </plurals>
     <string name="values_start">Preencher em sequência</string>
     <string name="values_missing_filter">Sem valor</string>
-    <string name="values_all_done">Todas as frutas já têm valor.</string>
     <string name="valued_today">anotado hoje</string>
     <plurals name="valued_days_ago">
         <item quantity="one">anotado há %d dia</item>
@@ -324,6 +343,7 @@
         <item quantity="other">Falta o valor de %d frutas</item>
     </plurals>
     <string name="trade_type_values">Digitar valores</string>
+    <string name="trade_source">Valores: %s</string>
     <string name="trade_add_to">Colocar fruta: %s</string>
     <string name="trade_count">%1$d de %2$d frutas</string>
     <string name="trade_remove">Tirar da troca</string>
@@ -416,5 +436,5 @@
     <string name="section_about">Sobre</string>
     <string name="version">Versão %s</string>
     <string name="about_offline">Funciona sem internet. O app nem tem permissão para se conectar, então nada sai deste celular.</string>
-    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki. Os preços, os ataques (traduzidos e resumidos) e o histórico da loja também são da wiki, sob a licença CC BY-SA. Dados de dezembro de 2026.</string>
+    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki.\n\nOs preços, os ataques (traduzidos e resumidos) e o histórico da loja são da wiki em inglês (blox-fruits.fandom.com). Os valores de troca são da lista “Тир-Лист” da wiki em russo (blox-fruits.fandom.com/ru), feita por Mirozvorec1 e OswinDeira e adaptada para o app. Esses dados são de dezembro de 2026 e estão sob a licença CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0).</string>
 </resources>

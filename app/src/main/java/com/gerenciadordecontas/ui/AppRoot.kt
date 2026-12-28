@@ -262,6 +262,7 @@ fun AppRoot(viewModel: AppViewModel, timerRequests: Flow<Unit>) {
                         TradeScreen(
                             trade = trade,
                             marks = marks,
+                            now = now,
                             onChange = { trade = it },
                             onClear = {
                                 val before = trade

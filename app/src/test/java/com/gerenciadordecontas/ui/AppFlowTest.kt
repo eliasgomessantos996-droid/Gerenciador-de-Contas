@@ -18,7 +18,9 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -27,6 +29,7 @@ import com.gerenciadordecontas.App
 import com.gerenciadordecontas.MainActivity
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Shop
+import com.gerenciadordecontas.domain.ValueList
 import com.gerenciadordecontas.domain.wishedInShop
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -62,6 +65,8 @@ class AppFlowTest {
     }
 
     private fun account() = runBlocking { app.repository.accounts.first().single() }
+
+    private fun mark(fruit: String) = runBlocking { app.marks.marks.first() }.getValue(fruit)
 
     private fun waitFor(text: String) = compose.waitUntilAtLeastOneExists(hasText(text), timeoutMillis = 5_000)
 
@@ -145,21 +150,29 @@ class AppFlowTest {
         tap("Frutas")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Kitsune, Mítica"), timeoutMillis = 5_000)
         compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
-        waitFor("Sem valor ainda")
+        waitFor("ou um pouco mais")
         compose.onNodeWithContentDescription("Quero essa fruta").performClick()
-        tap("Sem valor ainda")
+        tap("Valor de troca")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Fruta normal"), timeoutMillis = 5_000)
-        compose.onNodeWithContentDescription("Fruta normal").performTextInput("215")
+        compose.onNodeWithContentDescription("Fruta normal").performTextReplacement("615")
         tap("Salvar")
-        waitFor("anotado hoje")
-        val mark = runBlocking { app.marks.marks.first() }.getValue("kitsune")
-        assertEquals(215_000_000L, mark.value)
-        assertTrue(mark.wished)
+        waitFor("na wiki: 510M")
+        assertEquals(615_000_000L, mark("kitsune").value)
+        assertTrue(mark("kitsune").wished)
 
         compose.onNodeWithContentDescription("Voltar").performClick()
-        waitFor("215M")
+        waitFor("615M")
         compose.onNodeWithContentDescription("Valores de troca").performClick()
-        waitFor("1 de 47 com valor")
+
+        // And back to the list that comes with the app.
+        tap("1 digitado por você")
+        tap("Kitsune")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Fruta normal"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Fruta normal").performTextClearance()
+        waitFor("Vazio, fica o da wiki: 510M")
+        tap("Salvar")
+        compose.waitUntil(5_000) { mark("kitsune") == ValueList.marks.getValue("kitsune").copy(wished = true) }
+        compose.waitUntilDoesNotExist(hasText("1 digitado por você"), timeoutMillis = 5_000)
     }
 
     @Test
@@ -177,26 +190,23 @@ class AppFlowTest {
         compose.waitUntilAtLeastOneExists(hasContentDescription("Dough, Mítica"), timeoutMillis = 5_000)
         compose.onNodeWithText("Permanente").performClick()
         repeat(4) { compose.onNodeWithContentDescription("Dough, Mítica").performClick() }
-        waitFor("Falta o valor de 2 frutas")
+        waitFor("Vale a pena!")
 
         compose.activityRule.scenario.recreate()
-        waitFor("Falta o valor de 2 frutas")
+        waitFor("Vale a pena!")
         compose.onAllNodesWithContentDescription("Dough, Permanente").assertCountEquals(4)
 
-        tap("Digitar valores")
+        compose.onNodeWithContentDescription("Kitsune").performClick()
+        tap("Mudar valor")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Fruta normal"), timeoutMillis = 5_000)
-        compose.onNodeWithContentDescription("Fruta normal").performTextInput("200")
-        tap("Salvar e ir para Dough")
-        compose.waitUntilAtLeastOneExists(hasContentDescription("Fruta permanente (opcional)"), timeoutMillis = 5_000)
-        compose.waitUntil(5_000) { runBlocking { app.marks.marks.first() }["kitsune"]?.value == 200_000_000L }
-
-        compose.onNodeWithContentDescription("Fruta permanente (opcional)").performTextInput("500")
+        compose.onNodeWithContentDescription("Fruta normal").performTextReplacement("20 B")
         tap("Salvar")
-        waitFor("Vale a pena!")
+        waitFor("Não vale a pena")
+        assertEquals(20_000_000_000L, mark("kitsune").value)
         compose.onNodeWithContentDescription("Limpar troca").performClick()
         waitFor("Troca apagada")
         tap("Desfazer")
-        waitFor("Vale a pena!")
+        waitFor("Não vale a pena")
     }
 
     @Test
@@ -251,7 +261,7 @@ class AppFlowTest {
         tap("Frutas")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Kitsune, Mítica"), timeoutMillis = 5_000)
         compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
-        waitFor("Sem valor ainda")
+        waitFor("Valor de troca")
         compose.onNodeWithContentDescription("Quero essa fruta").performClick()
         waitFor("Kitsune entrou na lista de desejos. Quer um aviso quando a loja atualizar?")
         captureScreenRoboImage("build/screens/72-desejo-aviso.png")
@@ -271,7 +281,7 @@ class AppFlowTest {
         compose.waitUntil(5_000) { runBlocking { app.marks.marks.first() }.wishedInShop().map { it.id } == listOf("dough") }
         tap("Concluir")
         tap("Dough")
-        waitFor("Sem valor ainda")
+        waitFor("Valor de troca")
     }
 
     /** What a tap on a notification or on the widget does while the app is open. */

@@ -391,10 +391,16 @@ fun EmptyState(
 
 /** A coloured dot and a short text, such as "Disponível há 12 min". */
 @Composable
-fun StatusLine(text: String, color: Color, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.bodyMedium) {
+fun StatusLine(
+    text: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.bodyMedium,
+    maxLines: Int = 1,
+) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.5.dp)).background(color))
         Spacer(Modifier.width(7.dp))
-        Text(text, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = style, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.BrazilianPortuguese
+import com.gerenciadordecontas.domain.ValueList
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -85,16 +86,37 @@ fun everyText(ms: Long): String {
 /** "dezembro de 2025". */
 fun monthText(month: YearMonth): String = DateTimeFormatter.ofPattern("MMMM 'de' yyyy", BrazilianPortuguese).format(month)
 
+private const val DAY_MS = 24 * 3_600_000L
+
 /** After this long, a trade value has probably changed. */
 private const val OLD_VALUE_DAYS = 14
 
 /** "anotado há 3 dias". */
 @Composable
 fun valuedText(elapsedMs: Long): String {
-    val days = (elapsedMs / (24 * 3_600_000L)).toInt()
+    val days = (elapsedMs / DAY_MS).toInt()
     return when {
         days < 1 -> stringResource(R.string.valued_today)
         days < OLD_VALUE_DAYS -> pluralStringResource(R.plurals.valued_days_ago, days, days)
         else -> pluralStringResource(R.plurals.valued_long_ago, days, days)
     }
+}
+
+/** "Blox Fruits Wiki, 28/12/2026", where the [ValueList] comes from. */
+@Composable
+fun listDateText(): String =
+    stringResource(R.string.list_source, DateTimeFormatter.ofPattern("dd/MM/yyyy", BrazilianPortuguese).format(ValueList.date))
+
+/** The same with a reminder when it is old, because the app cannot renew it by itself. */
+@Composable
+fun listSourceText(now: Long): String {
+    val source = listDateText()
+    val days = oldListDays(now) ?: return source
+    return source + ". " + pluralStringResource(R.plurals.list_old, days, days)
+}
+
+/** How many days the [ValueList] has, or null while it is recent. */
+fun oldListDays(now: Long): Int? {
+    val start = ValueList.date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    return ((now - start) / DAY_MS).toInt().takeIf { it >= OLD_VALUE_DAYS }
 }

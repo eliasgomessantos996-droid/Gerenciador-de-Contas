@@ -154,16 +154,11 @@ fun Mascot(modifier: Modifier = Modifier) {
     Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier.size(168.dp))
 }
 
-/** What everything adds up to, or an invitation to type the values while there are none. */
+/** What everything adds up to. */
 @Composable
 private fun WorthStrip(worth: Worth, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val known = worth.value > 0
-    Strip(R.drawable.ic_tag, stringResource(if (known) R.string.worth_all else R.string.worth_unknown), Palette.Gold, onClick, modifier) {
-        if (known) {
-            RollingText(worth.valueText, CountdownStyle.copy(fontSize = 20.sp, lineHeight = 26.sp), Palette.Gold)
-        } else {
-            Text(stringResource(R.string.worth_type), style = MaterialTheme.typography.titleSmall, color = Palette.Gold)
-        }
+    Strip(R.drawable.ic_tag, stringResource(R.string.worth_all), Palette.Gold, onClick, modifier) {
+        RollingText(worth.valueText, CountdownStyle.copy(fontSize = 20.sp, lineHeight = 26.sp), Palette.Gold)
     }
 }
 

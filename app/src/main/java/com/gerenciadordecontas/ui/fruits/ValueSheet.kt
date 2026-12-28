@@ -60,8 +60,10 @@ import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitMark
+import com.gerenciadordecontas.domain.ListedValue
 import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.domain.TradeValue.Scale
+import com.gerenciadordecontas.domain.ValueList
 import com.gerenciadordecontas.ui.components.AppSheet
 import com.gerenciadordecontas.ui.components.BlockButton
 import com.gerenciadordecontas.ui.components.FruitImage
@@ -173,12 +175,22 @@ private fun ValueForm(fruit: Fruit, mark: FruitMark, next: Fruit?, onSave: (valu
         ValueField(
             stringResource(R.string.value_normal),
             normal,
+            ValueList.of(fruit),
             { normal = it },
-            ImeAction.Next,
-            onDone = {},
+            if (fruit.hasPermanent) ImeAction.Next else ImeAction.Done,
+            onDone = { save(goOn = next != null) },
             modifier = Modifier.focusRequester(focus),
         )
-        ValueField(stringResource(R.string.value_permanent), permanent, { permanent = it }, ImeAction.Done, onDone = { save(goOn = next != null) })
+        if (fruit.hasPermanent) {
+            ValueField(
+                stringResource(R.string.value_permanent),
+                permanent,
+                ValueList.of(fruit, permanent = true),
+                { permanent = it },
+                ImeAction.Done,
+                onDone = { save(goOn = next != null) },
+            )
+        }
         Text(stringResource(R.string.trade_value_help), style = MaterialTheme.typography.bodySmall, color = Palette.Mist)
         val ready = !normal.isWrong && !permanent.isWrong
         if (next == null) {
@@ -196,11 +208,15 @@ private fun ValueForm(fruit: Fruit, mark: FruitMark, next: Fruit?, onSave: (valu
     }
 }
 
-/** A number and the letter that goes after it. Below, the number in full, to catch a wrong letter before saving. */
+/**
+ * A number and the letter that goes after it. Below, the number in full, to catch a wrong letter before saving, and the
+ * [listed] one when it is another.
+ */
 @Composable
 private fun ValueField(
     label: String,
     typed: Typed,
+    listed: ListedValue?,
     onChange: (Typed) -> Unit,
     action: ImeAction,
     onDone: () -> Unit,
@@ -257,9 +273,20 @@ private fun ValueField(
             Scales(typed.scale) { onChange(typed.copy(scale = it)) }
         }
         Text(
-            when {
-                typed.isEmpty -> stringResource(R.string.value_none)
-                else -> typed.value?.let { stringResource(R.string.value_in_full, groupedNumber(it)) } ?: stringResource(R.string.value_wrong)
+            when (val value = typed.value) {
+                null -> when {
+                    typed.isWrong -> stringResource(R.string.value_wrong)
+                    listed == null -> stringResource(R.string.value_none)
+                    else -> stringResource(
+                        if (listed.isShopPrice) R.string.value_none_shop else R.string.value_none_listed,
+                        TradeValue.compact(listed.value),
+                    )
+                }
+                listed?.value -> stringResource(R.string.value_in_full, groupedNumber(value))
+                else -> listOfNotNull(
+                    stringResource(R.string.value_in_full, groupedNumber(value)),
+                    listed?.takeIf { !it.isShopPrice }?.let { stringResource(R.string.value_listed, TradeValue.compact(it.value)) },
+                ).joinToString("  ·  ")
             },
             style = MaterialTheme.typography.bodySmall,
             color = if (typed.isWrong) Palette.Danger else Palette.Fog,

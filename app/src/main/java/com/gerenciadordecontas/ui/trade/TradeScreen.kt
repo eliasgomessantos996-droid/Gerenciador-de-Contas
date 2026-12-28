@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,6 +84,7 @@ import com.gerenciadordecontas.ui.components.rememberReveal
 import com.gerenciadordecontas.ui.components.reveal
 import com.gerenciadordecontas.ui.fruits.ValueSheets
 import com.gerenciadordecontas.ui.groupedNumber
+import com.gerenciadordecontas.ui.listSourceText
 import com.gerenciadordecontas.ui.percentText
 import com.gerenciadordecontas.ui.screenPadding
 import com.gerenciadordecontas.ui.theme.CountdownStyle
@@ -107,6 +109,7 @@ val TradeSaver: Saver<Trade, Any> = run {
 fun TradeScreen(
     trade: Trade,
     marks: Map<String, FruitMark>,
+    now: State<Long>,
     onChange: (Trade) -> Unit,
     onClear: () -> Unit,
     onAdd: (Trade.Side) -> Unit,
@@ -162,6 +165,15 @@ fun TradeScreen(
             }
         }
         result.gameRule?.let { rule -> item("rule") { GameRuleCard(rule, Modifier.animateItem()) } }
+        item("source") {
+            Text(
+                stringResource(R.string.trade_source, listSourceText(now.value)),
+                style = MaterialTheme.typography.bodySmall,
+                color = Palette.Fog,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().animateItem().reveal(reveal, 3),
+            )
+        }
     }
 
     open?.let { (side, index) ->
@@ -170,6 +182,7 @@ fun TradeScreen(
         TradeItemSheet(
             item = item,
             marks = marks,
+            now = now,
             onChange = { onChange(trade.replace(side, index, it)) },
             onEditValue = { typing = item.fruit },
             onOpenFruit = { onOpenFruit(item.fruit) },

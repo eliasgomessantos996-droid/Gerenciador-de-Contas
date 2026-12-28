@@ -15,11 +15,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -28,6 +30,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -48,6 +51,7 @@ import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.RollStats
 import com.gerenciadordecontas.domain.Trade
 import com.gerenciadordecontas.domain.TradeItem
+import com.gerenciadordecontas.domain.ValueList
 import com.gerenciadordecontas.domain.wishedInShop
 import com.gerenciadordecontas.ui.accounts.AccountFormScreen
 import com.gerenciadordecontas.ui.accounts.AccountScreen
@@ -143,16 +147,18 @@ class ScreensTest {
         account(7, "zz", 83, "magma" to 1),
     ).map { account -> if (account.readyAt == null) account else account.copy(lastRoll = rolls.first { it.accountId == account.id }) }
 
-    /** Made up, only to fill the screens. */
-    private val marks = mapOf(
-        "kitsune" to FruitMark(200_000_000, 3_500_000_000, at("2026-12-28T09:00"), wished = true),
-        "dragon_east" to FruitMark(1_000_000_000, null, at("2026-12-01T12:00")),
-        "dough" to FruitMark(30_000_000, 500_000_000, at("2026-12-25T10:00")),
-        "buddha" to FruitMark(10_000_000, null, at("2026-12-28T09:00")),
-        "light" to FruitMark(800_000, null, at("2026-12-28T09:00"), wished = true),
-        "rocket" to FruitMark(5_000, null, at("2026-12-28T09:00")),
-        "portal" to FruitMark(wished = true),
-    )
+    private fun listed(id: String) = ValueList.marks.getValue(id)
+
+    /** The list that comes with the app, with two values typed over it and three fruits wished for. */
+    private val marks = ValueList.marks +
+        mapOf(
+            "dragon_east" to listed("dragon_east").copy(value = 2_500_000_000, valuedAt = at("2026-12-01T12:00")),
+            "dough" to listed("dough").copy(value = 33_000_000, valuedAt = at("2026-12-25T10:00")),
+        ) +
+        listOf("kitsune", "light", "portal").associateWith { listed(it).copy(wished = true) }
+
+    /** As when the game has a new fruit and nobody knows yet what it is worth. */
+    private fun without(vararg ids: String) = marks + ids.associateWith { FruitMark() }
 
     private val stats = RollStats(total = 42, times = mapOf("rocket" to 11, "spin" to 9, "dough" to 1, "flame" to 7, "ice" to 5))
 
@@ -197,14 +203,15 @@ class ScreensTest {
         compose.onNodeWithText("7 contas  ·  3 disponíveis").assertIsDisplayed()
         compose.onNodeWithText("Libera em 1:58:00").assertIsDisplayed()
         compose.onNodeWithText("Tudo guardado").assertIsDisplayed()
-        compose.onNodeWithContentDescription("1,27B + ?").assertIsDisplayed()
-        compose.onNodeWithText("1B + ?").assertIsDisplayed()
+        compose.onNodeWithContentDescription("4,24B").assertIsDisplayed()
+        compose.onNodeWithText("2,51B").assertIsDisplayed()
     }
 
     @Test
-    fun `accounts before any value is typed`() {
-        show("52-contas-sem-valores", Tab.ACCOUNTS) { AccountsScreen(accounts.take(3), emptyMap(), it, {}, {}, {}, {}) }
-        compose.onNodeWithText("Quanto valem suas frutas?").assertIsDisplayed()
+    fun `accounts with fruits that have no value yet`() {
+        show("52-contas-sem-valores", Tab.ACCOUNTS) { AccountsScreen(accounts, without("werewolf", "portal"), it, {}, {}, {}, {}) }
+        compose.onNodeWithContentDescription("3,09B + ?").assertIsDisplayed()
+        compose.onNodeWithText("2,5B + ?").assertIsDisplayed()
     }
 
     @Test
@@ -364,7 +371,7 @@ class ScreensTest {
         showRolls("53-giros", rolls, onChange = changes::add)
         compose.onNodeWithText("Hoje").assertIsDisplayed()
         compose.onNodeWithContentDescription("5").assertIsDisplayed()
-        compose.onNodeWithText("800K + ?").assertIsDisplayed()
+        compose.onNodeWithText("10,75M").assertIsDisplayed()
         scrollTo("Sábado, 26 de dezembro")
         photograph("54-giros-dias")
         compose.onNodeWithText("Ontem").assertIsDisplayed()
@@ -422,8 +429,12 @@ class ScreensTest {
     fun `everything about a fruit`() {
         showFruit("30-ficha", "dough")
         compose.onNodeWithText("Massa").assertIsDisplayed()
-        compose.onNodeWithText("30M").assertIsDisplayed()
+        compose.onNodeWithText("33M").assertIsDisplayed()
         compose.onNodeWithText("anotado há 3 dias").assertIsDisplayed()
+        compose.onNodeWithText("na wiki: 30M").assertIsDisplayed()
+        compose.onNodeWithText("Permanente: 2,46B").assertIsDisplayed()
+        compose.onNodeWithText("procura alta").assertIsDisplayed()
+        compose.onNodeWithText("Blox Fruits Wiki, 28/12/2026").assertIsDisplayed()
         compose.onNodeWithText("$\u00A02.800.000").assertIsDisplayed()
         compose.onNodeWithText("2.400 Robux").assertIsDisplayed()
 
@@ -439,8 +450,29 @@ class ScreensTest {
     }
 
     @Test
+    fun `the value that comes with the app`() {
+        showFruit("73-ficha-kitsune", "kitsune")
+        compose.onNodeWithText("510M").assertIsDisplayed()
+        compose.onNodeWithText("ou um pouco mais").assertIsDisplayed()
+        compose.onNodeWithText("Permanente: 4,95B").assertIsDisplayed()
+        compose.onAllNodesWithText("procura alta", useUnmergedTree = true).assertCountEquals(2)
+        compose.onNodeWithText("Blox Fruits Wiki, 28/12/2026").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a cheap fruit, when the list is already old`() {
+        time = at("2027-02-10T12:00")
+        showFruit("74-ficha-rocket", "rocket")
+        compose.onNodeWithText("5K").assertIsDisplayed()
+        compose.onNodeWithText("preço da loja do jogo").assertIsDisplayed()
+        compose.onNodeWithText("Permanente: 10M").assertIsDisplayed()
+        compose.onNodeWithText("procura baixa").assertIsDisplayed()
+        compose.onNodeWithText("Blox Fruits Wiki, 28/12/2026. Já faz 44 dias, confira se mudou.").assertIsDisplayed()
+    }
+
+    @Test
     fun `a fruit without a value`() {
-        showFruit("33-ficha-sem-valor", "werewolf")
+        showFruit("33-ficha-sem-valor", "werewolf", FruitMark())
         compose.onNodeWithText("Sem valor ainda").assertIsDisplayed()
         compose.onNodeWithText("Mutação de Tiger").assertIsDisplayed()
         compose.onNodeWithText("Na loja do jogo").assertDoesNotExist()
@@ -452,34 +484,68 @@ class ScreensTest {
         show("34-valor") {
             ValueSheet(FruitCatalog.find("dough")!!, FruitMark(), { value, permanent -> saved = value to permanent }, {}, FruitCatalog.find("t_rex"))
         }
+        compose.onNodeWithText("Vazio, fica o da wiki: 30M").assertExists()
         compose.onNodeWithContentDescription("Fruta normal").performTextInput("1,25")
-        compose.onNodeWithText("= 1.250.000").assertExists()
+        compose.onNodeWithText("= 1.250.000  ·  na wiki: 30M").assertExists()
         compose.onAllNodesWithContentDescription("Bilhões").onFirst().performClick()
-        compose.onNodeWithText("= 1.250.000.000").assertExists()
-        compose.onNodeWithContentDescription("Fruta permanente (opcional)").performTextInput("7,5x")
+        compose.onNodeWithText("= 1.250.000.000  ·  na wiki: 30M").assertExists()
+        compose.onNodeWithContentDescription("Fruta permanente").performTextInput("7,5x")
         compose.onNodeWithText("Digite só o número, como 7,5, e escolha K, M ou B").assertExists()
         photograph("35-valor-errado")
         compose.onNodeWithText("Salvar e ir para T-Rex").assertIsNotEnabled()
 
-        compose.onNodeWithContentDescription("Fruta permanente (opcional)").performTextReplacement("")
+        compose.onNodeWithContentDescription("Fruta permanente").performTextReplacement("")
         compose.onNodeWithText("Salvar e ir para T-Rex").performClick()
         assertEquals(1_250_000_000L to null, saved)
     }
 
     @Test
+    fun `a mutation has no permanent version`() {
+        show("75-valor-mutacao") { ValueSheet(FruitCatalog.find("werewolf")!!, listed("werewolf"), { _, _ -> }, {}) }
+        compose.onNodeWithText("= 1.140.000.000").assertExists()
+        compose.onNodeWithContentDescription("Fruta permanente").assertDoesNotExist()
+    }
+
+    @Test
     fun `list of values`() {
         show("36-valores") { ValuesScreen(marks, it, { _, _, _ -> }, {}) }
-        compose.onNodeWithText("6 de 47 com valor").assertIsDisplayed()
-        compose.onNodeWithText("Preencher em sequência").assertIsDisplayed()
-        compose.onNodeWithText("Sem valor").performClick()
-        photograph("37-valores-faltando")
+        compose.onNodeWithText("Blox Fruits Wiki, 28/12/2026").assertIsDisplayed()
+        compose.onNodeWithText("Preencher em sequência").assertDoesNotExist()
+        fun top(name: String) = compose.onNodeWithText(name).fetchSemanticsNode().positionInRoot.y
+        assertTrue("the most valuable first", top("Empyrean") < top("Dragon (West)") && top("Dragon (West)") < top("Kitsune"))
+        compose.onNodeWithText("2 digitados por você").performClick()
+        photograph("76-valores-digitados")
+        compose.onNodeWithText("Dough").assertIsDisplayed()
         compose.onNodeWithText("Kitsune").assertDoesNotExist()
+    }
+
+    @Test
+    fun `list of values as it comes, already old`() {
+        time = at("2027-02-10T12:00")
+        show("77-valores-lista-antiga") { ValuesScreen(ValueList.marks, it, { _, _, _ -> }, {}) }
+        compose.onNodeWithText("Esta lista já tem 44 dias. Se algum valor mudou, toque na fruta e digite o novo.").assertIsDisplayed()
+        compose.onNodeWithText("Todas").assertDoesNotExist()
+    }
+
+    @Test
+    fun `list of values with some missing`() {
+        show("37-valores-faltando") { ValuesScreen(without("kitsune", "rocket"), it, { _, _, _ -> }, {}) }
+        compose.onNodeWithText("Sem valor").performClick()
+        compose.onNodeWithText("Dough").assertDoesNotExist()
+        compose.onNodeWithText("Preencher em sequência").performClick()
+        compose.onNodeWithText("Salvar e ir para Rocket").assertIsDisplayed()
+    }
+
+    @Test
+    fun `large text in the list of values`() {
+        show("80-letra-grande-valores", fontScale = 1.5f) { ValuesScreen(marks, it, { _, _, _ -> }, {}) }
+        compose.onNodeWithText("2 digitados por você").assertIsDisplayed()
     }
 
     @Test
     fun `large text in the page of a fruit`() {
         showFruit("38-letra-grande-ficha", "dough", fontScale = 1.5f)
-        compose.onNodeWithText("30M").assertExists()
+        compose.onNodeWithText("33M").assertExists()
     }
 
     // --- Trades
@@ -489,9 +555,15 @@ class ScreensTest {
     private fun items(vararg ids: String) =
         ids.map { TradeItem(FruitCatalog.find(it.removeSuffix("+"))!!, permanent = it.endsWith("+")) }
 
-    private fun showTrade(picture: String, mine: List<TradeItem>, theirs: List<TradeItem>, fontScale: Float = 1f) {
+    private fun showTrade(
+        picture: String,
+        mine: List<TradeItem>,
+        theirs: List<TradeItem>,
+        fontScale: Float = 1f,
+        marks: Map<String, FruitMark> = this.marks,
+    ) {
         trade = Trade(mine, theirs)
-        show(picture, Tab.TRADE, fontScale) { TradeScreen(trade, marks, { trade = it }, {}, {}, { _, _, _ -> }, {}, {}) }
+        show(picture, Tab.TRADE, fontScale) { now -> TradeScreen(trade, marks, now, { trade = it }, {}, {}, { _, _, _ -> }, {}, {}) }
     }
 
     @Test
@@ -500,14 +572,15 @@ class ScreensTest {
         compose.onNodeWithText("Toque em + para montar a troca.").assertIsDisplayed()
         compose.onAllNodesWithContentDescription("Colocar fruta: Você dá").onFirst().assertIsDisplayed()
         compose.onNodeWithContentDescription("Limpar troca").assertDoesNotExist()
+        compose.onNodeWithText("Valores: Blox Fruits Wiki, 28/12/2026").assertExists()
     }
 
     @Test
     fun `a trade that is worth it`() {
         showTrade("42-troca-boa", items("dough", "buddha"), items("kitsune"))
         compose.onNodeWithText("Vale a pena!").assertIsDisplayed()
-        compose.onNodeWithContentDescription("+160M").assertIsDisplayed()
-        compose.onNodeWithContentDescription("+400%").assertIsDisplayed()
+        compose.onNodeWithContentDescription("+467M").assertIsDisplayed()
+        compose.onNodeWithContentDescription("+1.086%").assertIsDisplayed()
         compose.onNodeWithText("Mas o jogo deve recusar").assertIsDisplayed()
         compose.onNodeWithText("$\u00A08.000.000").assertExists()
         scrollTo("O jogo deve recusar essa troca")
@@ -517,12 +590,12 @@ class ScreensTest {
 
     @Test
     fun `a trade that is not worth it`() {
-        showTrade("44-troca-ruim", items("dough+", "light"), items("dragon_east", "buddha", "rocket", "light"))
+        showTrade("44-troca-ruim", items("dough+", "light"), items("dragon_west", "buddha", "rocket", "light"))
         compose.onNodeWithText("Vale a pena!").assertIsDisplayed()
         trade = Trade(items("kitsune", "light", "buddha"), items("dough", "dough", "dough", "dough"))
         photograph("45-troca-perde")
         compose.onNodeWithText("Não vale a pena").assertIsDisplayed()
-        compose.onNodeWithContentDescription("−43%").assertIsDisplayed()
+        compose.onNodeWithContentDescription("−75%").assertIsDisplayed()
         trade = Trade(items("dough"), items("dough"))
         compose.onNodeWithText("Troca justa").assertIsDisplayed()
         compose.onNodeWithText("Os dois lados valem a mesma coisa.").assertIsDisplayed()
@@ -530,9 +603,9 @@ class ScreensTest {
 
     @Test
     fun `a trade with a value missing`() {
-        showTrade("46-troca-sem-valor", items("werewolf", "dough"), items("kitsune", "portal"))
+        showTrade("46-troca-sem-valor", items("werewolf", "dough"), items("kitsune", "portal"), marks = without("werewolf", "portal"))
         compose.onNodeWithText("Falta o valor de 2 frutas").assertIsDisplayed()
-        compose.onNodeWithText("30M + ?").assertExists()
+        compose.onNodeWithText("33M + ?").assertExists()
         compose.onNodeWithText("Digitar valores").performClick()
         compose.onNodeWithText("Salvar e ir para Portal").assertIsDisplayed()
     }
@@ -542,8 +615,11 @@ class ScreensTest {
         showTrade("47-troca", items("dough"), items("kitsune"))
         compose.onNodeWithContentDescription("Dough").performClick()
         photograph("48-troca-fruta")
+        compose.onNodeWithText("anotado há 3 dias").assertIsDisplayed()
+        compose.onNodeWithText("na wiki: 30M").assertIsDisplayed()
         compose.onNodeWithText("Permanente").performClick()
         assertEquals(items("dough+"), trade.mine)
+        compose.onNodeWithText("procura alta").assertIsDisplayed()
         compose.onNodeWithText("Tirar da troca").performClick()
         compose.waitUntil(5_000) { trade.mine.isEmpty() }
     }
@@ -569,6 +645,15 @@ class ScreensTest {
     }
 
     @Test
+    fun `a mutation cannot be chosen as permanent`() {
+        show("78-troca-mutacao") { TradePickerScreen(Trade.Side.MINE, trade, marks, emptySet(), { trade = it }, {}) }
+        compose.onNode(hasSetTextAction()).performTextInput("empyrean")
+        compose.onNodeWithContentDescription("Empyrean, Mítica").assertIsDisplayed()
+        compose.onNodeWithText("Permanente").performClick()
+        compose.onNodeWithContentDescription("Empyrean, Mítica").assertDoesNotExist()
+    }
+
+    @Test
     fun `large text in a trade`() {
         showTrade("51-letra-grande-troca", items("dough", "buddha"), items("kitsune"), fontScale = 1.5f)
         compose.onNodeWithText("Vale a pena!").assertExists()
@@ -576,7 +661,7 @@ class ScreensTest {
 
     // --- One account
 
-    private fun showAccount(picture: String, account: Account, fontScale: Float = 1f) =
+    private fun showAccount(picture: String, account: Account, fontScale: Float = 1f, marks: Map<String, FruitMark> = this.marks) =
         show(picture, fontScale = fontScale) {
             AccountScreen(account, marks, it, { Password.Known("Il1O0-s3nh@") }, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _, _ -> }, {})
         }
@@ -589,8 +674,15 @@ class ScreensTest {
         photograph("09-conta-senha")
         compose.onNodeWithText("Il1O0-s3nh@").assertIsDisplayed()
 
-        scrollTo("Digitar os 2 valores que faltam")
+        scrollTo("588,34M")
         photograph("60-conta-valor")
+    }
+
+    @Test
+    fun `an account with fruits that have no value yet`() {
+        showAccount("61-conta-sem-valores", accounts[0], marks = without("ice", "spin"))
+        scrollTo("Digitar os 2 valores que faltam")
+        photograph("61-conta-sem-valores")
         compose.onNodeWithText("Digitar os 2 valores que faltam").performClick()
         compose.onNodeWithText("Salvar e ir para Spin").assertIsDisplayed()
     }
@@ -681,6 +773,9 @@ class ScreensTest {
         compose.waitForIdle()
         val message = runBlocking { viewModel.messages.first() }
         assertTrue(message.text(app.resources).startsWith("Segure um espaço vazio da tela inicial"))
+
+        compose.onNodeWithText("CC BY-SA 3.0", substring = true).performScrollTo()
+        photograph("79-ajustes-sobre")
     }
 
     @Test

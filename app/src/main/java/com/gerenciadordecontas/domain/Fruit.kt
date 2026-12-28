@@ -24,6 +24,9 @@ data class Fruit(
     val mutationOf: String? = null,
     private val aliases: String = "",
 ) {
+    /** Mutations only exist as fruits to eat. */
+    val hasPermanent: Boolean get() = robux != null
+
     private val searchText = "$name $portugueseName $aliases".foldForSearch()
 
     fun matches(query: String): Boolean = searchText.contains(query.trim().foldForSearch())

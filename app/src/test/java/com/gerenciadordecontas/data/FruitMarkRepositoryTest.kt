@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.domain.FruitMark
+import com.gerenciadordecontas.domain.ValueList
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -26,24 +27,37 @@ class FruitMarkRepositoryTest {
     fun close() = database.close()
 
     @Test
-    fun `values are saved with the date`() = runTest {
-        marks.setValues("dough", 30_000_000, null)
-        assertEquals(FruitMark(30_000_000, null, valuedAt = 1_000), mark("dough"))
+    fun `the list fills in what the user did not type`() = runTest {
+        assertEquals(ValueList.marks, marks.marks.first())
+        marks.setValues("dough", 33_000_000, null)
+        assertEquals(FruitMark(33_000_000, DOUGH_PERMANENT, valuedAt = 1_000), mark("dough"))
         clock = 2_000
-        marks.setValues("dough", 31_000_000, 200_000_000)
-        assertEquals(FruitMark(31_000_000, 200_000_000, valuedAt = 2_000), mark("dough"))
+        marks.setValues("dough", null, 2_000_000_000)
+        assertEquals(FruitMark(DOUGH, 2_000_000_000, valuedAt = 2_000), mark("dough"))
+        assertEquals("nothing else changes", ValueList.marks - "dough", marks.marks.first() - "dough")
+    }
+
+    @Test
+    fun `a fruit goes back to the list without a value or with the same one`() = runTest {
+        marks.setValues("dough", 33_000_000, 2_000_000_000)
         marks.setValues("dough", null, null)
-        assertEquals(FruitMark(), mark("dough"))
+        assertEquals(ValueList.marks["dough"], mark("dough"))
+
+        marks.setValues("dough", 33_000_000, DOUGH_PERMANENT)
+        assertEquals("only what is different is stored", BackupMark("dough", 33_000_000, null, 1_000), marks.export().single())
+        marks.setValues("dough", DOUGH, DOUGH_PERMANENT)
+        assertEquals(ValueList.marks["dough"], mark("dough"))
+        assertEquals(BackupMark("dough"), marks.export().single())
     }
 
     @Test
     fun `wishing for a fruit does not touch its value`() = runTest {
-        marks.setValues("dough", 30_000_000, null)
+        marks.setValues("dough", 33_000_000, null)
         marks.setWished("dough", true)
         clock = 5_000
         marks.setWished("ice", true)
-        assertEquals(FruitMark(30_000_000, null, valuedAt = 1_000, wished = true), mark("dough"))
-        assertEquals(FruitMark(wished = true), mark("ice"))
+        assertEquals(FruitMark(33_000_000, DOUGH_PERMANENT, valuedAt = 1_000, wished = true), mark("dough"))
+        assertEquals(ValueList.marks.getValue("ice").copy(wished = true), mark("ice"))
         marks.setWished("dough", false)
         assertEquals(false, mark("dough")!!.wished)
     }
@@ -61,9 +75,15 @@ class FruitMarkRepositoryTest {
                 BackupMark("spin", value = 1, valuedAt = 1),
             ),
         )
-        assertEquals(FruitMark(30, null, 5_000, wished = true), mark("dough"))
+        assertEquals(FruitMark(30, DOUGH_PERMANENT, 5_000, wished = true), mark("dough"))
         assertEquals(FruitMark(8, 80, 6_000, wished = true), mark("ice"))
-        assertEquals(FruitMark(1, null, 1), mark("spin"))
+        assertEquals(ValueList.marks.getValue("spin").copy(value = 1, valuedAt = 1), mark("spin"))
         assertEquals(3, marks.export().size)
+    }
+
+    private companion object {
+        /** What the list says. */
+        const val DOUGH = 30_000_000L
+        const val DOUGH_PERMANENT = 2_460_000_000L
     }
 }

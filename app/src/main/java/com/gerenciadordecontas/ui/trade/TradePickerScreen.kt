@@ -89,23 +89,27 @@ fun TradePickerScreen(
         ),
         above = { Kinds(kind, { kind = it }, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) },
         below = {
-            Row(
+            // The button only goes below when its longest word does not fit next to the slots.
+            FlowRow(
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                repeat(Trade.MAX_ITEMS) { index ->
-                    val item = items.getOrNull(index)
-                    TradeSlot(
-                        item = item,
-                        value = item?.value(marks),
-                        isNext = false,
-                        description = item?.let { stringResource(R.string.trade_remove_one, it.what.name) },
-                        onClick = { if (item != null) onChange(trade.remove(side, index)) },
-                        modifier = Modifier.size(46.dp),
-                    )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    repeat(Trade.MAX_ITEMS) { index ->
+                        val item = items.getOrNull(index)
+                        TradeSlot(
+                            item = item,
+                            value = item?.value(marks),
+                            isNext = false,
+                            description = item?.let { stringResource(R.string.trade_remove_one, it.what.name) },
+                            onClick = { if (item != null) onChange(trade.remove(side, index)) },
+                            modifier = Modifier.size(46.dp),
+                        )
+                    }
                 }
-                BlockButton(action, onClose, Modifier.weight(1f).padding(start = 6.dp), compact = true)
+                BlockButton(action, onClose, Modifier.weight(1f), compact = true)
             }
         },
     ) { Tile(TradeItem(it, permanent = kind == Kind.PERMANENT)) }

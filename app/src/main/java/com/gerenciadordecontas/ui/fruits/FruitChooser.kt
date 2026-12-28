@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -85,7 +86,9 @@ internal fun FruitChooser(
         if (passes != null && (passes.isOpen || isSearching)) GamePassCatalog.all.filter { it.matches(query) } else emptyList()
     }
 
-    LaunchedEffect(Unit) { snapshotFlow { filter to query }.drop(1).collect { grid.scrollToItem(0) } }
+    // Another list starts from the top.
+    val isShelfOpen by rememberUpdatedState(passes?.isOpen)
+    LaunchedEffect(Unit) { snapshotFlow { Triple(filter, query, isShelfOpen) }.drop(1).collect { grid.scrollToItem(0) } }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         BackBar(title, onClose, subtitle = subtitle, icon = R.drawable.ic_close)

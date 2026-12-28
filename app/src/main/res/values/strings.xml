@@ -461,15 +461,16 @@
     <string name="rule_refused_short">Mas o jogo deve recusar</string>
     <string name="rule_refused_mine">A diferença de preço na loja é de %1$s, e o limite é 40%%. Faltam pelo menos %2$s do seu lado.</string>
     <string name="rule_refused_theirs">A diferença de preço na loja é de %1$s, e o limite é 40%%. Faltam pelo menos %2$s do lado da pessoa.</string>
-    <string name="rule_raised">O jogo recusa trocas com mais de 40%% de diferença no preço da loja, mas aceita mais quando há fruta permanente ou gamepass. Confira na janela da troca.</string>
+    <string name="rule_raised">O jogo recusa trocas com mais de 40% de diferença no preço da loja, mas aceita mais quando há fruta permanente ou gamepass. Confira na janela da troca.</string>
     <string name="rule_unknown">O jogo recusa trocas com mais de 40%% de diferença no preço da loja. Aqui não dá para conferir, porque a loja não vende %s.</string>
 
     <!-- Game passes -->
     <string name="game_pass">Gamepass</string>
     <string name="game_passes">Gamepasses</string>
     <string name="passes_give">Só dá para dar um gamepass que esteja guardado no inventário. Na loja do jogo, isso é feito em “Gift” e depois “Store in Inventory”.</string>
-    <string name="passes_receive">O gamepass que você recebe é ativado na hora: não dá para guardar nem trocar de novo. E não pode ser um que a conta já tem.</string>
-    <string name="pass_receive_repeatable">O que você recebe é ativado na hora: não dá para guardar nem trocar de novo.</string>
+    <string name="passes_receive">O gamepass que você recebe é ativado na hora: não dá para guardar nem trocar de novo. Só o +1 Fruit Storage pode repetir na mesma conta.</string>
+    <string name="pass_receive">Quando você recebe, ele é ativado na hora: não dá para guardar nem trocar de novo. E a conta não pode já ter este gamepass.</string>
+    <string name="pass_receive_repeatable">Quando você recebe, ele é ativado na hora: não dá para guardar nem trocar de novo.</string>
     <string name="pass_price">%s Robux na loja do jogo</string>
     <string name="pass_fruit_notifier">Avisa quando nasce uma fruta no servidor e mostra a quantos metros você está dela.</string>
     <string name="pass_dark_blade">Dá a espada mítica Dark Blade, que ainda pode ser melhorada com uma missão.</string>

@@ -839,7 +839,10 @@ class ScreensTest {
         compose.onNodeWithText("1.200").assertExists()
         compose.onNodeWithText("–").assertExists() // The dealer does not sell it.
         scrollTo("Limite de preço do jogo")
-        compose.onNodeWithText("aceita mais quando há fruta permanente ou gamepass", substring = true).assertIsDisplayed()
+        compose.onNodeWithText(
+            "O jogo recusa trocas com mais de 40% de diferença no preço da loja, mas aceita mais quando há fruta permanente ou gamepass. " +
+                "Confira na janela da troca.",
+        ).assertIsDisplayed()
         trade = Trade(items("pass_fruit_notifier", "pass_double_money", "pass_fruit_storage", "pass_fast_boats"), items("dragon_west", "kitsune+", "dragon_east", "pass_double_drops"))
         photograph("105-troca-muitos-gamepasses")
     }
@@ -852,14 +855,14 @@ class ScreensTest {
         compose.onNodeWithText("procura alta").assertIsDisplayed()
         compose.onNodeWithText("Dá a espada mítica Dark Blade, que ainda pode ser melhorada com uma missão.").assertIsDisplayed()
         compose.onNodeWithText("1.200 Robux na loja do jogo").assertIsDisplayed()
-        compose.onNodeWithText("E não pode ser um que a conta já tem.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("E a conta não pode já ter este gamepass.", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Permanente").assertDoesNotExist()
         compose.onNodeWithText("Ver ficha da fruta").assertDoesNotExist()
         compose.onNodeWithText("Tirar da troca").performClick()
         compose.waitUntil(5_000) { trade.theirs == items("pass_fruit_storage") }
         // There is no limit to how many of this one an account can have.
         compose.onNodeWithContentDescription("+1 Fruit Storage").performClick()
-        compose.onNodeWithText("O que você recebe é ativado na hora: não dá para guardar nem trocar de novo.").assertIsDisplayed()
+        compose.onNodeWithText("Quando você recebe, ele é ativado na hora: não dá para guardar nem trocar de novo.").assertIsDisplayed()
     }
 
     @Test
@@ -888,6 +891,29 @@ class ScreensTest {
         assertEquals(items("dough", "pass_dark_blade", "pass_fruit_storage"), trade.mine)
         compose.onNodeWithContentDescription("Tirar Dark Blade da troca").performClick()
         assertEquals(items("dough", "pass_fruit_storage"), trade.mine)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w320dp-h540dp-xhdpi")
+    fun `the game passes open from the start on a small phone`() {
+        show("115-gamepasses-celular-pequeno") { TradePickerScreen(Trade.Side.THEIRS, trade, marks, emptySet(), { trade = it }, {}) }
+        scrollTo("Smoke")
+        compose.onNodeWithText("Gamepass").performClick()
+        photograph("115-gamepasses-celular-pequeno")
+        compose.onNodeWithText("O gamepass que você recebe é ativado na hora", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Fruit Notifier, Gamepass").assertIsDisplayed()
+        scrollTo("2x Boss Drops")
+        compose.onNodeWithText("Permanente").performClick()
+        compose.onNodeWithContentDescription("Dragon (East), Mítica").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w320dp-h540dp-xhdpi")
+    fun `a trade with a game pass on a small phone`() {
+        showTrade("116-troca-celular-pequeno", items("kitsune", "magnet", "pass_fruit_storage"), items("pass_dark_blade", "dragon_east"))
+        compose.onNodeWithText("Vale a pena!").assertIsDisplayed()
+        scrollTo("Limite de preço do jogo")
+        photograph("117-troca-celular-pequeno-fim")
     }
 
     @Test
@@ -927,7 +953,7 @@ class ScreensTest {
         show("111-letra-grande-gamepass", fontScale = 1.5f) { TradePickerScreen(Trade.Side.THEIRS, trade, marks, emptySet(), { trade = it }, {}) }
         compose.onNodeWithText("Gamepass").assertIsDisplayed().performClick()
         photograph("111-letra-grande-gamepass")
-        compose.onNodeWithText("E não pode ser um que a conta já tem.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Só o +1 Fruit Storage pode repetir na mesma conta.", substring = true).assertIsDisplayed()
     }
 
     @Test

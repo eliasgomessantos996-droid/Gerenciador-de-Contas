@@ -123,7 +123,7 @@ private fun PassText(pass: GamePass, side: Trade.Side, modifier: Modifier = Modi
     val rule = when {
         side == Trade.Side.MINE -> R.string.passes_give
         pass.isRepeatable -> R.string.pass_receive_repeatable
-        else -> R.string.passes_receive
+        else -> R.string.pass_receive
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(pass.text), style = MaterialTheme.typography.bodyLarge)

@@ -66,6 +66,7 @@ import com.gerenciadordecontas.ui.accounts.AccountScreen
 import com.gerenciadordecontas.ui.accounts.AccountsScreen
 import com.gerenciadordecontas.ui.components.LocalScreenTransition
 import com.gerenciadordecontas.ui.components.LocalSharedTransition
+import com.gerenciadordecontas.ui.components.rememberLast
 import com.gerenciadordecontas.ui.components.rememberNow
 import com.gerenciadordecontas.ui.fruits.AccountFruitsScreen
 import com.gerenciadordecontas.ui.fruits.FruitScreen
@@ -152,6 +153,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
     val marks by viewModel.marks.collectAsStateWithLifecycle()
     val rolls by viewModel.rolls.collectAsStateWithLifecycle()
     val stock by viewModel.stock.collectAsStateWithLifecycle()
+    val values by viewModel.values.collectAsStateWithLifecycle()
     val shopNotices by viewModel.shopNotices.collectAsStateWithLifecycle()
     val wishes = remember(marks) { marks.wishedInShop() }
     val presents by viewModel.presents.collectAsStateWithLifecycle()
@@ -168,6 +170,8 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
     var trade by rememberSaveable(stateSaver = TradeSaver) { mutableStateOf(Trade()) }
     val available by remember { derivedStateOf { accounts.orEmpty().count { Cooldown.isReady(it.readyAt, now.value) } } }
 
+    // Almost every screen shows what something is worth.
+    WhileVisible { viewModel.followValues() }
     LaunchedEffect(requests) {
         requests.collect { place ->
             nav.closeScreens()
@@ -230,7 +234,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                         )
                     }
                     screen<TimerRoute> {
-                        FollowStock(viewModel)
+                        WhileVisible { viewModel.followStock() }
                         TimerScreen(
                             accounts = accounts,
                             rolls = rolls,
@@ -290,6 +294,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                         TradeScreen(
                             trade = trade,
                             marks = marks,
+                            tableReadAt = values.table.readAt,
                             now = now,
                             onChange = { trade = it },
                             onClear = {
@@ -337,7 +342,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                         )
                     }
                     screen<ShopRoute> { entry ->
-                        FollowStock(viewModel)
+                        WhileVisible { viewModel.followStock() }
                         ShopScreen(
                             now = now,
                             stock = stock,
@@ -426,6 +431,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                             FruitScreen(
                                 fruit = fruit,
                                 mark = marks[fruit.id] ?: FruitMark(),
+                                tableReadAt = values.table.readAt,
                                 accounts = accounts.orEmpty(),
                                 stats = stats,
                                 now = now,
@@ -441,7 +447,14 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                         }
                     }
                     screen<ValuesRoute> { entry ->
-                        ValuesScreen(marks, now, onValues = viewModel::setValues, onBack = { nav.leave(entry) })
+                        ValuesScreen(
+                            marks = marks,
+                            values = values,
+                            now = now,
+                            onValues = viewModel::setValues,
+                            onRefresh = viewModel::refreshValues,
+                            onBack = { nav.leave(entry) },
+                        )
                     }
                     screen<FruitPickerRoute> { entry ->
                         val route = entry.toRoute<FruitPickerRoute>()
@@ -495,23 +508,14 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
     }
 }
 
-/** Reads what the shops are selling for as long as the screen is visible. */
+/** Does the [work] for as long as the screen is visible. */
 @Composable
-private fun FollowStock(viewModel: AppViewModel) {
+private fun WhileVisible(work: suspend () -> Unit) {
     val lifecycle = LocalLifecycleOwner.current
-    LaunchedEffect(lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followStock() } }
+    LaunchedEffect(lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { work() } }
 }
 
 private fun List<Account>.fruitIds(): Set<String> = flatMap { it.fruits }.mapTo(mutableSetOf()) { it.fruit.id }
-
-/** The last value that was not null. */
-@Composable
-private fun <T : Any> rememberLast(value: T?): T? {
-    val holder = remember { arrayOfNulls<Any>(1) }
-    if (value != null) holder[0] = value
-    @Suppress("UNCHECKED_CAST")
-    return holder[0] as T?
-}
 
 private inline fun <reified T : Any> NavGraphBuilder.screen(
     crossinline content: @Composable (NavBackStackEntry) -> Unit,

@@ -64,7 +64,6 @@ import com.gerenciadordecontas.domain.ListedValue
 import com.gerenciadordecontas.domain.Tradable
 import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.domain.TradeValue.Scale
-import com.gerenciadordecontas.domain.ValueList
 import com.gerenciadordecontas.ui.components.AppSheet
 import com.gerenciadordecontas.ui.components.BlockButton
 import com.gerenciadordecontas.ui.components.ItemImage
@@ -149,11 +148,19 @@ fun ValueSheets(
 
 @Composable
 private fun ValueForm(item: Tradable, mark: FruitMark, next: Tradable?, onSave: (value: Long?, permanent: Long?, goOn: Boolean) -> Unit) {
-    var normal by remember(item) { mutableStateOf(Typed.of(mark.value, Scale.M)) }
-    var permanent by remember(item) { mutableStateOf(Typed.of(mark.permanentValue, Scale.M)) }
+    val shownNormal = remember(item) { Typed.of(mark.value, Scale.M) }
+    val shownPermanent = remember(item) { Typed.of(mark.permanentValue, Scale.M) }
+    var normal by remember(item) { mutableStateOf(shownNormal) }
+    var permanent by remember(item) { mutableStateOf(shownPermanent) }
     val focus = remember { FocusRequester() }
     fun save(goOn: Boolean) {
-        if (!normal.isWrong && !permanent.isWrong) onSave(normal.value, permanent.value, goOn)
+        if (normal.isWrong || permanent.isWrong) return
+        onSave(
+            // What was not touched goes on following the table, which may have changed in the meantime.
+            if (normal == shownNormal) mark.ownValue else normal.value,
+            if (permanent == shownPermanent) mark.ownPermanentValue else permanent.value,
+            goOn,
+        )
     }
     LaunchedEffect(item) { focus.requestFocus() }
     Column(
@@ -176,7 +183,7 @@ private fun ValueForm(item: Tradable, mark: FruitMark, next: Tradable?, onSave: 
         ValueField(
             stringResource(if (item is GamePass) R.string.game_pass else R.string.value_normal),
             normal,
-            ValueList.of(item),
+            mark.listed,
             { normal = it },
             if (item.hasPermanent) ImeAction.Next else ImeAction.Done,
             onDone = { save(goOn = next != null) },
@@ -186,7 +193,7 @@ private fun ValueForm(item: Tradable, mark: FruitMark, next: Tradable?, onSave: 
             ValueField(
                 stringResource(R.string.value_permanent),
                 permanent,
-                ValueList.of(item, permanent = true),
+                mark.listedPermanent,
                 { permanent = it },
                 ImeAction.Done,
                 onDone = { save(goOn = next != null) },
@@ -279,14 +286,15 @@ private fun ValueField(
                     typed.isWrong -> stringResource(R.string.value_wrong)
                     listed == null -> stringResource(R.string.value_none)
                     else -> stringResource(
-                        if (listed.isShopPrice) R.string.value_none_shop else R.string.value_none_listed,
+                        if (listed.source == ListedValue.Source.SHOP) R.string.value_none_shop else R.string.value_none_listed,
                         TradeValue.compact(listed.value),
                     )
                 }
                 listed?.value -> stringResource(R.string.value_in_full, groupedNumber(value))
                 else -> listOfNotNull(
                     stringResource(R.string.value_in_full, groupedNumber(value)),
-                    listed?.takeIf { !it.isShopPrice }?.let { stringResource(R.string.value_listed, TradeValue.compact(it.value)) },
+                    listed?.takeIf { it.source != ListedValue.Source.SHOP }
+                        ?.let { stringResource(R.string.value_listed, TradeValue.compact(it.value)) },
                 ).joinToString("  ·  ")
             },
             style = MaterialTheme.typography.bodySmall,

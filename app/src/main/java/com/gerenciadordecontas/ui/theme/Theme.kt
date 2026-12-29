@@ -22,6 +22,7 @@ import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.GamePass
 import com.gerenciadordecontas.domain.Rarity
 import com.gerenciadordecontas.domain.Tradable
+import com.gerenciadordecontas.domain.Trend
 
 /** The sea at night, so that the fruits are the most colourful thing on the screen. The app is dark only. */
 object Palette {
@@ -97,6 +98,13 @@ val Demand.color: Color
         Demand.LOW -> Palette.Mist
         Demand.MEDIUM -> Palette.Tide
         Demand.HIGH -> Palette.Sea
+    }
+
+val Trend.color: Color
+    get() = when (this) {
+        Trend.OVERPAID, Trend.RISING -> Palette.Sea
+        Trend.UNDERPAID, Trend.FALLING -> Palette.Ember
+        Trend.UNSTABLE -> Palette.Orchid
     }
 
 private val Rubik = FontFamily(

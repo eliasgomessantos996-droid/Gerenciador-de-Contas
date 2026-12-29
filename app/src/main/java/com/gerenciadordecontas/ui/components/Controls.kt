@@ -256,7 +256,8 @@ fun BackBar(
             Text(
                 title,
                 style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
+                // The name of an account without spaces would be broken anywhere.
+                maxLines = if (' ' in title) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() },
             )
@@ -265,7 +266,7 @@ fun BackBar(
                     subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = Palette.Mist,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

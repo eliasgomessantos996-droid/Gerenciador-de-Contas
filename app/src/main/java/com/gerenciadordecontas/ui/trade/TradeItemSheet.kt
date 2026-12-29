@@ -85,7 +85,7 @@ fun TradeItemSheet(
                             color = if (it == null) Palette.Fog else Palette.Gold,
                         )
                     }
-                    marks[what.id]?.let { ValueNote(what, it, now, permanent = item.permanent) }
+                    marks[what.id]?.let { ValueNote(it, now, permanent = item.permanent) }
                 }
             }
             if (what is GamePass) PassText(what, side, Modifier.padding(bottom = 6.dp))

@@ -35,15 +35,19 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gerenciadordecontas.Board
 import com.gerenciadordecontas.MainActivity
+import com.gerenciadordecontas.Price
 import com.gerenciadordecontas.TestApp
 import com.gerenciadordecontas.alarm.ShopNotices
+import com.gerenciadordecontas.data.ValueRepository
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.domain.ValueList
 import com.gerenciadordecontas.domain.wishedInShop
 import com.gerenciadordecontas.stockPage
+import com.gerenciadordecontas.valuesPage
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import java.io.IOException
 import java.util.Date
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -164,13 +168,13 @@ class AppFlowTest {
         tap("Frutas")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Kitsune, Mítica"), timeoutMillis = 5_000)
         compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
-        waitFor("ou um pouco mais")
+        waitFor("pagam a mais")
         compose.onNodeWithContentDescription("Quero essa fruta").performClick()
         tap("Valor de troca")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Fruta normal"), timeoutMillis = 5_000)
         compose.onNodeWithContentDescription("Fruta normal").performTextReplacement("615")
         tap("Salvar")
-        waitFor("na wiki: 510M")
+        waitFor("na tabela: 510M")
         assertEquals(615_000_000L, mark("kitsune").value)
         assertTrue(mark("kitsune").wished)
 
@@ -178,15 +182,53 @@ class AppFlowTest {
         waitFor("615M")
         compose.onNodeWithContentDescription("Valores de troca").performClick()
 
-        // And back to the list that comes with the app.
+        // And back to the table.
         tap("1 digitado por você")
         tap("Kitsune")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Fruta normal"), timeoutMillis = 5_000)
         compose.onNodeWithContentDescription("Fruta normal").performTextClearance()
-        waitFor("Vazio, fica o da wiki: 510M")
+        waitFor("Vazio, fica o da tabela: 510M")
         tap("Salvar")
-        compose.waitUntil(5_000) { mark("kitsune") == ValueList.marks.getValue("kitsune").copy(wished = true) }
+        compose.waitUntil(5_000) { mark("kitsune") == ValueList.table.marks.getValue("kitsune").copy(wished = true) }
         compose.waitUntilDoesNotExist(hasText("1 digitado por você"), timeoutMillis = 5_000)
+    }
+
+    @Test
+    fun `the table of values renews itself as soon as there is internet`() {
+        tap("Frutas")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Valores de troca"), timeoutMillis = 5_000)
+        runBlocking { app.marks.setValues("dragon_east", 2_000_000_000, null) }
+        compose.onNodeWithContentDescription("Valores de troca").performClick()
+        waitFor("De 28/12/2026")
+        waitFor("Não deu para atualizar os valores")
+        waitFor("8,71B")
+        assertEquals("nobody knows yet what they are worth", null, mark("pass_mythical_scrolls").value)
+
+        app.valuesPage = {
+            valuesPage(
+                prices = mapOf(
+                    "dragon-east" to Price(9_990_000_000),
+                    "dragon-west" to Price(9_000_000_000, demand = 10, trend = "rising"),
+                    "mythical-scrolls" to Price(8_000_000_000, demand = 4),
+                ),
+                permanent = mapOf("dragon-west" to Price(9_500_000_000)),
+            )
+        }
+        tap("Tentar de novo")
+        waitFor("Atualizados agora mesmo")
+        waitUntilGone("Não deu para atualizar os valores")
+        waitFor("9B")
+        waitFor("subindo")
+        waitFor("8B")
+        assertEquals("what the user typed stays", 2_000_000_000L, mark("dragon_east").value)
+        waitFor("na tabela: 9,99B")
+
+        // The other screens have it as well, and it is still there without internet.
+        app.valuesPage = { throw IOException() }
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        tap("Trocas")
+        waitFor("Tabela do Vulcan, atualizada agora mesmo")
+        assertEquals(9_000_000_000L, ValueRepository(app, { error("no need") }).state.value.table.normal["dragon_west"]?.value)
     }
 
     @Test

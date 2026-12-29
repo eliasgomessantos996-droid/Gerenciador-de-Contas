@@ -43,12 +43,16 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.TestApp
 import com.gerenciadordecontas.data.AccountRepository.Password
+import com.gerenciadordecontas.data.SiteProblem
 import com.gerenciadordecontas.data.StockState
+import com.gerenciadordecontas.data.ValuesState
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
+import com.gerenciadordecontas.domain.Demand
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.GamePassCatalog
+import com.gerenciadordecontas.domain.ListedValue
 import com.gerenciadordecontas.domain.OwnedFruit
 import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.RarestFirst
@@ -60,7 +64,9 @@ import com.gerenciadordecontas.domain.Stocks
 import com.gerenciadordecontas.domain.Tradable
 import com.gerenciadordecontas.domain.Trade
 import com.gerenciadordecontas.domain.TradeItem
+import com.gerenciadordecontas.domain.Trend
 import com.gerenciadordecontas.domain.ValueList
+import com.gerenciadordecontas.domain.ValueTable
 import com.gerenciadordecontas.domain.wishedInShop
 import com.gerenciadordecontas.ui.accounts.AccountFormScreen
 import com.gerenciadordecontas.ui.accounts.AccountScreen
@@ -162,10 +168,34 @@ class ScreensTest {
         account(7, "zz", 83, "magma" to 1),
     ).map { account -> if (account.readyAt == null) account else account.copy(lastRoll = rolls.first { it.accountId == account.id }) }
 
-    private fun listed(id: String) = ValueList.marks.getValue(id)
+    /** As if the site said the same as the list that comes with the app, with the trends of the day and the scrolls. */
+    private val table = run {
+        fun read(all: Map<String, ListedValue>, vararg trends: Pair<Trend, List<String>>) = all.mapValues { (id, listed) ->
+            val trend = trends.firstOrNull { (_, ids) -> id in ids }?.first
+            listed.copy(trend = trend, demand = listed.demand ?: Demand.LOW, source = ListedValue.Source.VULCAN)
+        }
+        val list = ValueList.table
+        val scrolls = mapOf("pass_mythical_scrolls" to 1_200_000_000L, "pass_legendary_scrolls" to 480_000_000L)
+        list + ValueTable(
+            normal = read(
+                list.normal,
+                Trend.OVERPAID to listOf("dragon_west", "dragon_east", "kitsune", "gas", "pass_double_money"),
+                Trend.UNDERPAID to listOf("control"),
+                Trend.RISING to listOf("magnet", "dough", "pass_fruit_storage"),
+                Trend.FALLING to listOf("venom", "empyrean", "pass_fast_boats"),
+                Trend.UNSTABLE to listOf("werewolf"),
+            ) + scrolls.mapValues { ListedValue(it.value, demand = Demand.LOW, source = ListedValue.Source.VULCAN) },
+            permanent = read(list.permanent, Trend.OVERPAID to listOf("kitsune", "venom"), Trend.UNDERPAID to listOf("dough", "tiger")),
+        )
+    }
 
-    /** The list that comes with the app, with two values typed over it and three fruits wished for. */
-    private val marks = ValueList.marks +
+    /** Read 12 minutes ago, like the [stock]. */
+    private val values get() = ValuesState(table.copy(readAt = time - 12 * minute))
+
+    private fun listed(id: String) = table.marks.getValue(id)
+
+    /** The table, with two values typed over it and three fruits wished for. */
+    private val marks = table.marks +
         mapOf(
             "dragon_east" to listed("dragon_east").copy(value = 2_500_000_000, valuedAt = at("2026-12-01T12:00")),
             "dough" to listed("dough").copy(value = 33_000_000, valuedAt = at("2026-12-25T10:00")),
@@ -323,12 +353,12 @@ class ScreensTest {
     @Test
     fun `the shops in the timer when there is no way to know what they have`() {
         time = at("2026-12-28T14:20")
-        var stock by mutableStateOf(StockState(problem = StockState.Problem.NO_ANSWER))
+        var stock by mutableStateOf(StockState(problem = SiteProblem.NO_ANSWER))
         show("82-loja-sem-internet", Tab.TIMER) { Timer(accounts, it, stock) }
         compose.onAllNodesWithText("Sem conexão").assertCountEquals(2)
         stock = StockState(isReading = true)
         compose.onAllNodesWithText("Vendo o que tem…").assertCountEquals(2)
-        stock = StockState(problem = StockState.Problem.NOT_UNDERSTOOD)
+        stock = StockState(problem = SiteProblem.NOT_UNDERSTOOD)
         compose.onAllNodesWithText("Estoque indisponível").assertCountEquals(2)
         // What was read before the last change is not on sale any more.
         val old = this.stock.stocks!!
@@ -372,10 +402,25 @@ class ScreensTest {
     @Test
     fun `the shops without internet`() {
         time = at("2026-12-28T14:20")
-        showShop("84-loja-aberta-sem-internet") { StockState(problem = StockState.Problem.NO_ANSWER) }
+        showShop("84-loja-aberta-sem-internet") { StockState(problem = SiteProblem.NO_ANSWER) }
         compose.onNodeWithText("Não deu para ver o estoque").assertIsDisplayed()
         compose.onNodeWithText("Tentar de novo").assertIsDisplayed()
         compose.onNodeWithText("0:40:00").assertIsDisplayed()
+    }
+
+    /** A list keeps showing what is at its top, and does not move by itself to what comes before that. */
+    @Test
+    fun `the notice that there is no internet shows up on a screen that was already open`() {
+        time = at("2026-12-28T14:20")
+        var stock by mutableStateOf(StockState(isReading = true))
+        showShop("84-loja-aberta-sem-internet") { stock }
+        compose.onNodeWithText("Não deu para ver o estoque").assertDoesNotExist()
+        stock = StockState(problem = SiteProblem.NO_ANSWER)
+        photograph("84-loja-aberta-sem-internet")
+        compose.onNodeWithText("Não deu para ver o estoque").assertIsDisplayed()
+        stock = this.stock
+        compose.onNodeWithText("Não deu para ver o estoque").assertDoesNotExist()
+        compose.onNodeWithText("Loja normal").assertIsDisplayed()
     }
 
     private val manyWishes = marks + listOf("dough", "tiger", "ice", "werewolf").associateWith { FruitMark(wished = true) }
@@ -541,7 +586,7 @@ class ScreensTest {
 
     private fun showFruit(picture: String, id: String, mark: FruitMark = marks[id] ?: FruitMark(), fontScale: Float = 1f) =
         show(picture, fontScale = fontScale) {
-            FruitScreen(FruitCatalog.find(id)!!, mark, accounts, stats, it, {}, {}, { _, _ -> }, {}, {})
+            FruitScreen(FruitCatalog.find(id)!!, mark, values.table.readAt, accounts, stats, it, {}, {}, { _, _ -> }, {}, {})
         }
 
     private fun scrollTo(text: String) = compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
@@ -552,10 +597,11 @@ class ScreensTest {
         compose.onNodeWithText("Massa").assertIsDisplayed()
         compose.onNodeWithText("33M").assertIsDisplayed()
         compose.onNodeWithText("anotado há 3 dias").assertIsDisplayed()
-        compose.onNodeWithText("na wiki: 30M").assertIsDisplayed()
+        compose.onNodeWithText("na tabela: 30M").assertIsDisplayed()
         compose.onNodeWithText("Permanente: 2,46B").assertIsDisplayed()
         compose.onNodeWithText("procura alta").assertIsDisplayed()
-        compose.onNodeWithText("Blox Fruits Wiki, 28/12/2026").assertIsDisplayed()
+        compose.onNodeWithText("pagam a menos").assertIsDisplayed()
+        compose.onNodeWithText("Tabela do Vulcan, atualizada há 12 min").assertIsDisplayed()
         compose.onNodeWithText("$\u00A02.800.000").assertIsDisplayed()
         compose.onNodeWithText("2.400 Robux").assertIsDisplayed()
 
@@ -571,24 +617,26 @@ class ScreensTest {
     }
 
     @Test
-    fun `the value that comes with the app`() {
+    fun `the value of the table, with where it is going`() {
         showFruit("73-ficha-kitsune", "kitsune")
         compose.onNodeWithText("510M").assertIsDisplayed()
-        compose.onNodeWithText("ou um pouco mais").assertIsDisplayed()
         compose.onNodeWithText("Permanente: 4,95B").assertIsDisplayed()
-        compose.onAllNodesWithText("procura alta", useUnmergedTree = true).assertCountEquals(2)
-        compose.onNodeWithText("Blox Fruits Wiki, 28/12/2026").assertIsDisplayed()
+        for (note in listOf("procura alta", "pagam a mais")) compose.onAllNodesWithText(note, useUnmergedTree = true).assertCountEquals(2)
+        compose.onNodeWithText("Tabela do Vulcan, atualizada há 12 min").assertIsDisplayed()
     }
 
+    /** While there is no internet, the list that comes with the app is there for everything, even when it is already old. */
     @Test
-    fun `a cheap fruit, when the list is already old`() {
+    fun `a cheap fruit, when the app has never read the table`() {
         time = at("2027-02-10T12:00")
-        showFruit("74-ficha-rocket", "rocket")
+        show("74-ficha-rocket") {
+            FruitScreen(FruitCatalog.find("rocket")!!, ValueList.table.marks.getValue("rocket"), null, accounts, stats, it, {}, {}, { _, _ -> }, {}, {})
+        }
         compose.onNodeWithText("5K").assertIsDisplayed()
         compose.onNodeWithText("preço da loja do jogo").assertIsDisplayed()
         compose.onNodeWithText("Permanente: 10M").assertIsDisplayed()
         compose.onNodeWithText("procura baixa").assertIsDisplayed()
-        compose.onNodeWithText("Blox Fruits Wiki, 28/12/2026. Já faz 44 dias, confira se mudou.").assertIsDisplayed()
+        compose.onNodeWithText("Tabela da Blox Fruits Wiki, 28/12/2026. Confira se mudou.").assertIsDisplayed()
     }
 
     @Test
@@ -603,13 +651,14 @@ class ScreensTest {
     fun `typing the value of a fruit`() {
         var saved: Pair<Long?, Long?>? = null
         show("34-valor") {
-            ValueSheet(FruitCatalog.find("dough")!!, FruitMark(), { value, permanent -> saved = value to permanent }, {}, FruitCatalog.find("t_rex"))
+            val empty = listed("dough").copy(value = null, permanentValue = null)
+            ValueSheet(FruitCatalog.find("dough")!!, empty, { value, permanent -> saved = value to permanent }, {}, FruitCatalog.find("t_rex"))
         }
-        compose.onNodeWithText("Vazio, fica o da wiki: 30M").assertExists()
+        compose.onNodeWithText("Vazio, fica o da tabela: 30M").assertExists()
         compose.onNodeWithContentDescription("Fruta normal").performTextInput("1,25")
-        compose.onNodeWithText("= 1.250.000  ·  na wiki: 30M").assertExists()
+        compose.onNodeWithText("= 1.250.000  ·  na tabela: 30M").assertExists()
         compose.onAllNodesWithContentDescription("Bilhões").onFirst().performClick()
-        compose.onNodeWithText("= 1.250.000.000  ·  na wiki: 30M").assertExists()
+        compose.onNodeWithText("= 1.250.000.000  ·  na tabela: 30M").assertExists()
         compose.onNodeWithContentDescription("Fruta permanente").performTextInput("7,5x")
         compose.onNodeWithText("Digite só o número, como 7,5, e escolha K, M ou B").assertExists()
         photograph("35-valor-errado")
@@ -621,16 +670,47 @@ class ScreensTest {
     }
 
     @Test
+    fun `saving does not turn what the table says into something typed`() {
+        var saved: Pair<Long?, Long?>? = null
+        var mark by mutableStateOf(listed("dough"))
+        show("119-valor-tabela") { ValueSheet(FruitCatalog.find("dough")!!, mark, { value, permanent -> saved = value to permanent }, {}) }
+        // The table is read again while the sheet is open.
+        mark = mark.copy(permanentValue = 2_000_000_000, listedPermanent = ListedValue(2_000_000_000))
+        compose.onNodeWithContentDescription("Fruta normal").performTextReplacement("33")
+        compose.onNodeWithText("Salvar").performClick()
+        assertEquals(33_000_000L to null, saved)
+    }
+
+    @Test
+    fun `saving keeps what was typed before`() {
+        var saved: Pair<Long?, Long?>? = null
+        show("120-valor-digitado") {
+            ValueSheet(FruitCatalog.find("dough")!!, marks.getValue("dough"), { value, permanent -> saved = value to permanent }, {})
+        }
+        compose.onNodeWithText("= 33.000.000  ·  na tabela: 30M").assertExists()
+        compose.onNodeWithText("Salvar").performClick()
+        assertEquals(33_000_000L to null, saved)
+    }
+
+    @Test
     fun `a mutation has no permanent version`() {
         show("75-valor-mutacao") { ValueSheet(FruitCatalog.find("werewolf")!!, listed("werewolf"), { _, _ -> }, {}) }
         compose.onNodeWithText("= 1.140.000.000").assertExists()
         compose.onNodeWithContentDescription("Fruta permanente").assertDoesNotExist()
     }
 
+    private fun showValues(
+        picture: String,
+        marks: Map<String, FruitMark> = this.marks,
+        fontScale: Float = 1f,
+        onRefresh: () -> Unit = {},
+        values: () -> ValuesState = { this.values },
+    ) = show(picture, fontScale = fontScale) { ValuesScreen(marks, values(), it, { _, _, _ -> }, onRefresh, {}) }
+
     @Test
     fun `list of values`() {
-        show("36-valores") { ValuesScreen(marks, it, { _, _, _ -> }, {}) }
-        compose.onNodeWithText("Blox Fruits Wiki, 28/12/2026").assertIsDisplayed()
+        showValues("36-valores")
+        compose.onNodeWithText("Atualizados há 12 min").assertIsDisplayed()
         compose.onNodeWithText("Preencher em sequência").assertDoesNotExist()
         fun top(name: String) = compose.onNodeWithText(name).fetchSemanticsNode().positionInRoot.y
         val order = listOf("Empyrean", "Dragon (West)", "Fruit Notifier", "Dragon (East)")
@@ -638,26 +718,65 @@ class ScreensTest {
         compose.onNodeWithText("2 digitados por você").performClick()
         photograph("76-valores-digitados")
         compose.onNodeWithText("Dough").assertIsDisplayed()
+        compose.onNodeWithText("na tabela: 30M").assertIsDisplayed()
         compose.onNodeWithText("Kitsune").assertDoesNotExist()
+        compose.onNodeWithText("Estes ficam como você digitou. Para um deles voltar a seguir a tabela, toque nele e apague o número.").assertIsDisplayed()
     }
 
     @Test
-    fun `list of values as it comes, already old`() {
-        time = at("2027-02-10T12:00")
-        show("77-valores-lista-antiga") { ValuesScreen(ValueList.marks, it, { _, _, _ -> }, {}) }
-        compose.onNodeWithText("Esta lista já tem 44 dias. Se algum valor mudou, toque nele e digite o novo.").assertIsDisplayed()
+    fun `list of values as it comes with the app, before it reads the table for the first time`() {
+        var refreshes = 0
+        var values by mutableStateOf(ValuesState(problem = SiteProblem.NO_ANSWER))
+        showValues("77-valores-sem-internet", ValueList.table.marks, onRefresh = { refreshes++ }) { values }
+        compose.onNodeWithText("De 28/12/2026").assertIsDisplayed()
+        compose.onNodeWithText("Não deu para atualizar os valores").assertIsDisplayed()
+        compose.onNodeWithText("Estes valores vieram com o app. Quando tiver internet, ele troca pela tabela mais nova sozinho.").assertIsDisplayed()
+        compose.onNodeWithText("Tentar de novo").performClick()
+        compose.onNodeWithContentDescription("Atualizar os valores").performClick()
+        assertEquals(2, refreshes)
+        values = ValuesState()
+        compose.onNodeWithText("Não deu para atualizar os valores").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the notice that there are no newer values shows up in a list that was already open`() {
+        var values by mutableStateOf(ValuesState(isReading = true))
+        showValues("77-valores-sem-internet", ValueList.table.marks) { values }
+        values = ValuesState(problem = SiteProblem.NO_ANSWER)
+        photograph("77-valores-sem-internet")
+        compose.onNodeWithText("Não deu para atualizar os valores").assertIsDisplayed()
+        values = ValuesState(table)
+        compose.onNodeWithText("Não deu para atualizar os valores").assertDoesNotExist()
+        compose.onNodeWithText("Tudo").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w320dp-h540dp-xhdpi")
+    fun `list of values on a small phone`() {
+        showValues("121-valores-celular-pequeno")
+        compose.onNodeWithText("Atualizados há 12 min").assertIsDisplayed()
+        scrollTo("Dragon (East)")
+        photograph("121-valores-celular-pequeno")
+        compose.onNodeWithText("na tabela: 2,64B").assertIsDisplayed()
+    }
+
+    @Test
+    fun `list of values when the site is no longer what it was`() {
+        showValues("118-valores-site-mudou") { ValuesState(table.copy(readAt = time - 3 * 24 * 60 * minute), problem = SiteProblem.NOT_UNDERSTOOD) }
+        compose.onNodeWithText("Atualizados há 3 dias").assertIsDisplayed()
+        compose.onNodeWithText("O site do Vulcan mudou").assertIsDisplayed()
         compose.onNodeWithText("Sem valor").assertDoesNotExist()
     }
 
     @Test
     fun `the values of the game passes`() {
-        show("109-valores-gamepasses") { ValuesScreen(marks, it, { _, _, _ -> }, {}) }
+        showValues("109-valores-gamepasses")
         compose.onNodeWithText("Gamepasses").performClick()
         photograph("109-valores-gamepasses")
-        for (pass in GamePassCatalog.all.take(6)) compose.onNodeWithText(pass.name).assertIsDisplayed()
+        for (pass in GamePassCatalog.all.take(5)) compose.onNodeWithText(pass.name).assertIsDisplayed()
+        compose.onNodeWithText("2,88B").assertIsDisplayed()
         compose.onNodeWithText("Empyrean").assertDoesNotExist()
         scrollTo("2x Boss Drops")
-        compose.onNodeWithText("2,88B").assertIsDisplayed()
         // The search looks at everything, whatever the filter.
         compose.onNode(hasSetTextAction()).performTextInput("dark")
         compose.onNodeWithText("Dark").assertIsDisplayed()
@@ -674,14 +793,14 @@ class ScreensTest {
         compose.onNodeWithText("= 825.000.000").assertExists()
         compose.onNodeWithContentDescription("Fruta permanente").assertDoesNotExist()
         compose.onNodeWithContentDescription("Gamepass").performTextReplacement("900")
-        compose.onNodeWithText("= 900.000.000  ·  na wiki: 825M").assertExists()
+        compose.onNodeWithText("= 900.000.000  ·  na tabela: 825M").assertExists()
         compose.onNodeWithText("Salvar").performClick()
         assertEquals(900_000_000L to null, saved)
     }
 
     @Test
     fun `list of values with some missing`() {
-        show("37-valores-faltando") { ValuesScreen(without("kitsune", "rocket"), it, { _, _, _ -> }, {}) }
+        showValues("37-valores-faltando", without("kitsune", "rocket"))
         compose.onNodeWithText("Sem valor").performClick()
         compose.onNodeWithText("Dough").assertDoesNotExist()
         compose.onNodeWithText("Preencher em sequência").performClick()
@@ -690,7 +809,7 @@ class ScreensTest {
 
     @Test
     fun `large text in the list of values`() {
-        show("80-letra-grande-valores", fontScale = 1.5f) { ValuesScreen(marks, it, { _, _, _ -> }, {}) }
+        showValues("80-letra-grande-valores", fontScale = 1.5f)
         compose.onNodeWithText("2 digitados por você").assertIsDisplayed()
     }
 
@@ -715,7 +834,7 @@ class ScreensTest {
         marks: Map<String, FruitMark> = this.marks,
     ) {
         trade = Trade(mine, theirs)
-        show(picture, Tab.TRADE, fontScale) { now -> TradeScreen(trade, marks, now, { trade = it }, {}, {}, { _, _, _ -> }, {}, {}, {}) }
+        show(picture, Tab.TRADE, fontScale) { now -> TradeScreen(trade, marks, values.table.readAt, now, { trade = it }, {}, {}, { _, _, _ -> }, {}, {}, {}) }
     }
 
     @Test
@@ -724,7 +843,7 @@ class ScreensTest {
         compose.onNodeWithText("Toque em + para montar a troca.").assertIsDisplayed()
         compose.onAllNodesWithContentDescription("Colocar item: Você dá").onFirst().assertIsDisplayed()
         compose.onNodeWithContentDescription("Limpar troca").assertDoesNotExist()
-        compose.onNodeWithText("Valores: Blox Fruits Wiki, 28/12/2026").assertExists()
+        compose.onNodeWithText("Tabela do Vulcan, atualizada há 12 min").assertExists()
     }
 
     @Test
@@ -793,7 +912,7 @@ class ScreensTest {
         compose.onNodeWithContentDescription("Dough").performClick()
         photograph("48-troca-fruta")
         compose.onNodeWithText("anotado há 3 dias").assertIsDisplayed()
-        compose.onNodeWithText("na wiki: 30M").assertIsDisplayed()
+        compose.onNodeWithText("na tabela: 30M").assertIsDisplayed()
         compose.onNodeWithText("Permanente").performClick()
         assertEquals(items("dough+"), trade.mine)
         compose.onNodeWithText("procura alta").assertIsDisplayed()
@@ -862,7 +981,7 @@ class ScreensTest {
         compose.waitUntil(5_000) { trade.theirs == items("pass_fruit_storage") }
         // There is no limit to how many of this one an account can have.
         compose.onNodeWithContentDescription("+1 Fruit Storage").performClick()
-        compose.onNodeWithText("Quando você recebe, ele é ativado na hora: não dá para guardar nem trocar de novo.").assertIsDisplayed()
+        compose.onNodeWithText("O que você recebe entra direto na conta, e não dá para trocar de novo.").assertIsDisplayed()
     }
 
     @Test
@@ -914,6 +1033,20 @@ class ScreensTest {
         compose.onNodeWithText("Vale a pena!").assertIsDisplayed()
         scrollTo("Limite de preço do jogo")
         photograph("117-troca-celular-pequeno-fim")
+        scrollTo("Tabela do Vulcan, atualizada há 12 min")
+        compose.onNodeWithText("Tabela do Vulcan, atualizada há 12 min").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w320dp-h540dp-xhdpi")
+    fun `the scrolls in a trade on a small phone`() {
+        showTrade("122-pergaminhos", items("pass_mythical_scrolls", "pass_mythical_scrolls"), items("dragon_east"))
+        scrollTo("Limite de preço do jogo") // Clear of the tabs.
+        compose.onAllNodesWithContentDescription("Mythical Scrolls").onFirst().performScrollTo().performClick()
+        photograph("122-pergaminhos")
+        compose.onNodeWithText("São 3 de uma vez.", substring = true).assertExists()
+        compose.onNodeWithText("1.500 Robux na loja do jogo").assertExists()
+        compose.onNodeWithText("Tirar da troca").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -953,7 +1086,7 @@ class ScreensTest {
         show("111-letra-grande-gamepass", fontScale = 1.5f) { TradePickerScreen(Trade.Side.THEIRS, trade, marks, emptySet(), { trade = it }, {}) }
         compose.onNodeWithText("Gamepass").assertIsDisplayed().performClick()
         photograph("111-letra-grande-gamepass")
-        compose.onNodeWithText("Só o +1 Fruit Storage pode repetir na mesma conta.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Só o +1 Fruit Storage e os pergaminhos podem repetir na mesma conta.", substring = true).assertIsDisplayed()
     }
 
     @Test

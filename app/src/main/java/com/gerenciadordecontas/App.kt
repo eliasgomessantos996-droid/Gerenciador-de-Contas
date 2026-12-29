@@ -12,6 +12,9 @@ import com.gerenciadordecontas.data.FruitMarkRepository
 import com.gerenciadordecontas.data.KeystoreVault
 import com.gerenciadordecontas.data.StockPage
 import com.gerenciadordecontas.data.StockRepository
+import com.gerenciadordecontas.data.ValueRepository
+import com.gerenciadordecontas.data.ValuesPage
+import com.gerenciadordecontas.data.VulcanSite
 import com.gerenciadordecontas.ui.spin.SpinWindow
 import com.gerenciadordecontas.widget.AccountWidgets
 import kotlinx.coroutines.CoroutineScope
@@ -37,12 +40,14 @@ open class App : Application() {
 
     val repository: AccountRepository by lazy { AccountRepository(database.accounts(), KeystoreVault(), notices) }
 
-    val marks: FruitMarkRepository by lazy { FruitMarkRepository(database.fruitMarks()) }
+    val values: ValueRepository by lazy { ValueRepository(this, { download(ValuesPage.ADDRESS) }) }
 
-    val stock: StockRepository by lazy { StockRepository(this, ::downloadStock) }
+    val marks: FruitMarkRepository by lazy { FruitMarkRepository(database.fruitMarks(), values.state) }
 
-    /** The only thing that comes from the internet. The tests give a page of their own. */
-    protected open fun downloadStock(): String = StockPage.download()
+    val stock: StockRepository by lazy { StockRepository(this, { download(StockPage.ADDRESS) }) }
+
+    /** Everything that comes from the internet. The tests give pages of their own. */
+    protected open fun download(address: String): String = VulcanSite.download(address)
 
     val shop: ShopNotices by lazy { ShopNotices(this, stock) }
 

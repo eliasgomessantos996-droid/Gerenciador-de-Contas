@@ -75,13 +75,13 @@ import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
+import com.gerenciadordecontas.domain.ListedValue
 import com.gerenciadordecontas.domain.Move
 import com.gerenciadordecontas.domain.Moves
 import com.gerenciadordecontas.domain.RollStats
 import com.gerenciadordecontas.domain.ShopOdds
 import com.gerenciadordecontas.domain.ShopOdds.Odds
 import com.gerenciadordecontas.domain.TradeValue
-import com.gerenciadordecontas.domain.ValueList
 import com.gerenciadordecontas.domain.parseMoves
 import com.gerenciadordecontas.ui.components.AccountTile
 import com.gerenciadordecontas.ui.components.BackBar
@@ -97,10 +97,10 @@ import com.gerenciadordecontas.ui.components.sharedBlock
 import com.gerenciadordecontas.ui.edgeToEdge
 import com.gerenciadordecontas.ui.everyText
 import com.gerenciadordecontas.ui.groupedNumber
-import com.gerenciadordecontas.ui.listSourceText
 import com.gerenciadordecontas.ui.monthText
 import com.gerenciadordecontas.ui.percentText
 import com.gerenciadordecontas.ui.screenPadding
+import com.gerenciadordecontas.ui.tableText
 import com.gerenciadordecontas.ui.theme.CountdownStyle
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.theme.color
@@ -121,6 +121,8 @@ object FruitMoves {
 fun FruitScreen(
     fruit: Fruit,
     mark: FruitMark,
+    /** When the table of values was read, as in the [com.gerenciadordecontas.domain.ValueTable]. */
+    tableReadAt: Long?,
     accounts: List<Account>,
     stats: RollStats,
     now: State<Long>,
@@ -145,7 +147,7 @@ fun FruitScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item("portrait") { FruitHero(fruit, onOpenFruit) }
-            item("value") { ValueCard(fruit, mark, now, onEdit = { typing = true }) }
+            item("value") { ValueCard(mark, tableReadAt, now, onEdit = { typing = true }) }
             if (fruit.beli != null && fruit.robux != null) item("prices") { Prices(fruit.beli, fruit.robux) }
             item("chances title") { SectionTitle(stringResource(R.string.chances), Modifier.padding(top = 14.dp, bottom = 2.dp), color = Palette.Tide) }
             item("chances") { Chances(fruit, stats) }
@@ -243,7 +245,7 @@ private fun FruitHero(fruit: Fruit, onOpenFruit: (Fruit) -> Unit) {
 
 /** The number that matters for a trade, so it is the biggest one and has a colour of its own. */
 @Composable
-private fun ValueCard(fruit: Fruit, mark: FruitMark, now: State<Long>, onEdit: () -> Unit) {
+private fun ValueCard(mark: FruitMark, tableReadAt: Long?, now: State<Long>, onEdit: () -> Unit) {
     val shape = RoundedCornerShape(24.dp)
     Box(
         Modifier
@@ -258,7 +260,7 @@ private fun ValueCard(fruit: Fruit, mark: FruitMark, now: State<Long>, onEdit: (
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.trade_value), style = MaterialTheme.typography.titleSmall)
-                AnimatedContent(mark, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "value") { ValueText(fruit, it, now) }
+                AnimatedContent(mark, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "value") { ValueText(it, tableReadAt, now) }
             }
             Icon(
                 painterResource(R.drawable.ic_edit),
@@ -271,24 +273,12 @@ private fun ValueCard(fruit: Fruit, mark: FruitMark, now: State<Long>, onEdit: (
 }
 
 @Composable
-private fun ValueText(fruit: Fruit, mark: FruitMark, now: State<Long>) {
-    val normal = ValueList.of(fruit)
-    val permanent = ValueList.of(fruit, permanent = true)
+private fun ValueText(mark: FruitMark, tableReadAt: Long?, now: State<Long>) {
     Column {
         when {
             mark.value != null -> {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        TradeValue.compact(mark.value),
-                        style = MaterialTheme.typography.displayMedium,
-                        color = Palette.Gold,
-                        modifier = Modifier.alignByBaseline(),
-                    )
-                    normal?.margin?.takeIf { mark.value == normal.value }?.let {
-                        Text(stringResource(it.label), style = MaterialTheme.typography.titleSmall, color = Palette.Gold, modifier = Modifier.alignByBaseline())
-                    }
-                }
-                ValueNote(fruit, mark, now)
+                Text(TradeValue.compact(mark.value), style = MaterialTheme.typography.displayMedium, color = Palette.Gold)
+                ValueNote(mark, now)
             }
             mark.permanentValue != null -> Text(stringResource(R.string.trade_value_only_permanent), style = MaterialTheme.typography.titleMedium)
             else -> {
@@ -303,12 +293,19 @@ private fun ValueText(fruit: Fruit, mark: FruitMark, now: State<Long>) {
                 color = Palette.Gold,
                 modifier = Modifier.padding(top = 8.dp),
             )
-            ValueNote(fruit, mark, now, permanent = true)
+            ValueNote(mark, now, permanent = true)
         }
-        val isListed = (mark.value != null && mark.value == normal?.value && !normal.isShopPrice) ||
-            (mark.permanentValue != null && mark.permanentValue == permanent?.value)
-        if (isListed) {
-            Text(listSourceText(now.value), style = MaterialTheme.typography.bodySmall, color = Palette.Mist, modifier = Modifier.padding(top = 8.dp))
+        val sources = listOfNotNull(
+            mark.listed.takeIf { mark.ownValue == null },
+            mark.listedPermanent.takeIf { mark.ownPermanentValue == null },
+        ).map { it.source }
+        val source = when {
+            ListedValue.Source.VULCAN in sources -> tableText(tableReadAt, now.value)
+            ListedValue.Source.WIKI in sources -> tableText(null, now.value)
+            else -> null
+        }
+        if (source != null) {
+            Text(source, style = MaterialTheme.typography.bodySmall, color = Palette.Mist, modifier = Modifier.padding(top = 8.dp))
         }
     }
 }

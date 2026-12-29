@@ -4,7 +4,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.Board
 import com.gerenciadordecontas.TestApp
-import com.gerenciadordecontas.data.StockState.Problem
 import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.stockPage
 import java.io.IOException
@@ -98,10 +97,10 @@ class StockRepositoryTest {
         val stock = repository()
         answer = { throw IOException() }
         stock.refresh()
-        assertEquals(StockState(problem = Problem.NO_ANSWER), stock.state.value)
+        assertEquals(StockState(problem = SiteProblem.NO_ANSWER), stock.state.value)
         answer = { throw SecurityException("the user took the internet away") }
         stock.refresh()
-        assertEquals(Problem.NO_ANSWER, stock.state.value.problem)
+        assertEquals(SiteProblem.NO_ANSWER, stock.state.value.problem)
 
         answer = { page("Light") }
         stock.refresh()
@@ -109,7 +108,7 @@ class StockRepositoryTest {
         advanceTimeBy(minutes)
         answer = { "<html>new design</html>" }
         stock.refresh(askedByUser = true)
-        assertEquals(Problem.NOT_UNDERSTOOD, stock.state.value.problem)
+        assertEquals(SiteProblem.NOT_UNDERSTOOD, stock.state.value.problem)
         assertEquals(listOf("light"), stock.normal(start + 2 * minutes))
     }
 
@@ -119,7 +118,7 @@ class StockRepositoryTest {
         val stock = repository()
         stock.refresh()
         assertEquals(listOf("light"), stock.normal(start + minutes))
-        assertEquals(Problem.NOT_UNDERSTOOD, stock.state.value.problem)
+        assertEquals(SiteProblem.NOT_UNDERSTOOD, stock.state.value.problem)
     }
 
     @Test

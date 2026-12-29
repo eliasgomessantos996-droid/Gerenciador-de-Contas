@@ -70,10 +70,10 @@ import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitType
 import com.gerenciadordecontas.domain.GamePass
 import com.gerenciadordecontas.domain.GamePassCatalog
-import com.gerenciadordecontas.domain.ListedValue
 import com.gerenciadordecontas.domain.Rarity
 import com.gerenciadordecontas.domain.Tradable
 import com.gerenciadordecontas.domain.TradeValue
+import com.gerenciadordecontas.domain.Trend
 import com.gerenciadordecontas.ui.theme.CountdownStyle
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.theme.color
@@ -111,11 +111,20 @@ val Demand.label: Int
         Demand.HIGH -> R.string.demand_high
     }
 
-val ListedValue.Margin.label: Int
+val Trend.label: Int
     @StringRes get() = when (this) {
-        ListedValue.Margin.ABOVE -> R.string.margin_above
-        ListedValue.Margin.BELOW -> R.string.margin_below
-        ListedValue.Margin.EITHER -> R.string.margin_either
+        Trend.OVERPAID -> R.string.trend_overpaid
+        Trend.UNDERPAID -> R.string.trend_underpaid
+        Trend.RISING -> R.string.trend_rising
+        Trend.FALLING -> R.string.trend_falling
+        Trend.UNSTABLE -> R.string.trend_unstable
+    }
+
+val Trend.icon: Int
+    @DrawableRes get() = when (this) {
+        Trend.OVERPAID, Trend.RISING -> R.drawable.ic_trend_up
+        Trend.UNDERPAID, Trend.FALLING -> R.drawable.ic_trend_down
+        Trend.UNSTABLE -> R.drawable.ic_trend_unstable
     }
 
 /** Decoded pictures. They are few and small, and keeping them all makes the grid scroll without hiccups. */

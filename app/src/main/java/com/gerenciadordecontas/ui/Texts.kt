@@ -99,35 +99,23 @@ fun monthText(month: YearMonth): String = DateTimeFormatter.ofPattern("MMMM 'de'
 
 private const val DAY_MS = 24 * 3_600_000L
 
-/** After this long, a trade value has probably changed. */
-private const val OLD_VALUE_DAYS = 14
-
 /** "anotado há 3 dias". */
 @Composable
 fun valuedText(elapsedMs: Long): String {
     val days = (elapsedMs / DAY_MS).toInt()
-    return when {
-        days < 1 -> stringResource(R.string.valued_today)
-        days < OLD_VALUE_DAYS -> pluralStringResource(R.plurals.valued_days_ago, days, days)
-        else -> pluralStringResource(R.plurals.valued_long_ago, days, days)
-    }
+    return if (days < 1) stringResource(R.string.valued_today) else pluralStringResource(R.plurals.valued_days_ago, days, days)
 }
 
-/** "Blox Fruits Wiki, 28/12/2026", where the [ValueList] comes from. */
+/** After this long without internet, the table has probably changed. */
+private const val OLD_TABLE_DAYS = 14
+
+/** "Tabela do Vulcan, atualizada há 5 min" or, while the app has not read it even once, where the [ValueList] comes from. */
 @Composable
-fun listDateText(): String =
-    stringResource(R.string.list_source, DateTimeFormatter.ofPattern("dd/MM/yyyy", BrazilianPortuguese).format(ValueList.date))
-
-/** The same with a reminder when it is old, because the app cannot renew it by itself. */
-@Composable
-fun listSourceText(now: Long): String {
-    val source = listDateText()
-    val days = oldListDays(now) ?: return source
-    return source + ". " + pluralStringResource(R.plurals.list_old, days, days)
+fun tableText(readAt: Long?, now: Long): String {
+    val source = if (readAt == null) stringResource(R.string.table_wiki, listDateText()) else stringResource(R.string.table_read, agoText(now - readAt))
+    val since = readAt ?: ValueList.date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    return if (now - since < OLD_TABLE_DAYS * DAY_MS) source else source + ". " + stringResource(R.string.table_old)
 }
 
-/** How many days the [ValueList] has, or null while it is recent. */
-fun oldListDays(now: Long): Int? {
-    val start = ValueList.date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    return ((now - start) / DAY_MS).toInt().takeIf { it >= OLD_VALUE_DAYS }
-}
+/** "28/12/2026", the day of the [ValueList]. */
+fun listDateText(): String = DateTimeFormatter.ofPattern("dd/MM/yyyy", BrazilianPortuguese).format(ValueList.date)

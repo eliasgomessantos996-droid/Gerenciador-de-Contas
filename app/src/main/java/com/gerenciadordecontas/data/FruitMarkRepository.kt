@@ -1,36 +1,42 @@
 package com.gerenciadordecontas.data
 
 import com.gerenciadordecontas.domain.FruitMark
-import com.gerenciadordecontas.domain.ValueList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /**
- * The trade values and the fruits that the user is looking for. Only what the user typed is stored: the rest comes from
- * the [ValueList], so that a new version of the app can bring newer values.
+ * The trade values and the fruits that the user is looking for. Only what the user typed is stored here: the rest comes
+ * from the table in [values], which changes by itself.
  */
 class FruitMarkRepository(
     private val dao: FruitMarkDao,
+    private val values: StateFlow<ValuesState>,
     private val now: () -> Long = System::currentTimeMillis,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     /** By id, for every fruit and game pass. */
-    val marks: Flow<Map<String, FruitMark>> = dao.observeAll()
-        .map { rows -> ValueList.marks + rows.associate { it.fruitId to it.toMark() } }
-        .flowOn(dispatcher)
+    val marks: Flow<Map<String, FruitMark>> =
+        combine(dao.observeAll(), values.map { it.table.marks }.distinctUntilChanged()) { rows, listed ->
+            listed + rows.associate { it.fruitId to it.over(listed[it.fruitId] ?: FruitMark()) }
+        }.flowOn(dispatcher)
 
-    private fun FruitMarkEntity.toMark(): FruitMark {
-        val listed = ValueList.marks[fruitId]
-        return FruitMark(value ?: listed?.value, permanentValue ?: listed?.permanentValue, valuedAt, wished)
-    }
+    private fun FruitMarkEntity.over(listed: FruitMark) = listed.copy(
+        value = value ?: listed.value,
+        permanentValue = permanentValue ?: listed.permanentValue,
+        valuedAt = valuedAt,
+        wished = wished,
+    )
 
-    /** Without a value, or with the same one, [id] goes back to the [ValueList]. */
+    /** Without a value, or with the same one, [id] goes back to the table. */
     suspend fun setValues(id: String, value: Long?, permanentValue: Long?) = withContext(dispatcher) {
-        val listed = ValueList.marks[id]
+        val listed = values.value.table.marks[id]
         val own = value.takeIf { it != listed?.value }
         val ownPermanent = permanentValue.takeIf { it != listed?.permanentValue }
         dao.change(id) {

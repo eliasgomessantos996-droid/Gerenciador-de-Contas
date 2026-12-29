@@ -28,21 +28,13 @@ data class StockState(
     val stocks: Stocks? = null,
     val isReading: Boolean = false,
     /** Why the last attempt gave nothing. */
-    val problem: Problem? = null,
-) {
-    enum class Problem {
-        /** No internet, or the site is down. */
-        NO_ANSWER,
-
-        /** The site answered with something else, probably because it has a new design. */
-        NOT_UNDERSTOOD,
-    }
-}
+    val problem: SiteProblem? = null,
+)
 
 /** What the shops of the game are selling. The last thing that was read stays on the phone, to be there without internet. */
 class StockRepository(
     context: Context,
-    private val download: () -> String = StockPage::download,
+    private val download: () -> String,
     private val now: () -> Long = System::currentTimeMillis,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -72,16 +64,16 @@ class StockRepository(
     private fun attempt(known: Stocks?): StockState = try {
         val shops = StockPage.parse(download())
         if (shops.isEmpty()) {
-            StockState(known, problem = StockState.Problem.NOT_UNDERSTOOD)
+            StockState(known, problem = SiteProblem.NOT_UNDERSTOOD)
         } else {
             val stocks = Stocks(readAt = now(), shops = known?.shops.orEmpty() + shops)
             saved.edit { putString(SAVED, write(stocks)) }
-            StockState(stocks, problem = StockState.Problem.NOT_UNDERSTOOD.takeIf { shops.size < Shop.entries.size })
+            StockState(stocks, problem = SiteProblem.NOT_UNDERSTOOD.takeIf { shops.size < Shop.entries.size })
         }
     } catch (_: IOException) {
-        StockState(known, problem = StockState.Problem.NO_ANSWER)
+        StockState(known, problem = SiteProblem.NO_ANSWER)
     } catch (_: SecurityException) { // Some systems let the user take the internet away from an app.
-        StockState(known, problem = StockState.Problem.NO_ANSWER)
+        StockState(known, problem = SiteProblem.NO_ANSWER)
     }
 
     /** Keeps the stock up to date for as long as somebody is looking at it: reads it now and after each change. */

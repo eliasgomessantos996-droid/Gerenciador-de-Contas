@@ -28,11 +28,12 @@ data class GamePass(
 }
 
 /**
- * The game passes of Blox Fruits and the extra storage, which players trade like one, the most valuable first, as listed
- * by the Blox Fruits Wiki in December 2026. Scrolls can be traded as well, but the [ValueList] does not have them.
+ * The game passes of Blox Fruits, the extra storage and the scrolls, which players trade like one, the most valuable
+ * first, as listed by the Blox Fruits Wiki in December 2026.
  *
- * To add one: drop its image in `res/drawable-nodpi/<id>.webp`, its value in the [ValueList] and a line here. The id is
- * what the database stores, so never change the id of one that was released.
+ * To add one: drop its image in `res/drawable-nodpi/<id>.webp`, a line here and, when the site calls it something else,
+ * its address in the [com.gerenciadordecontas.data.ValuesPage]. The id is what the database stores, so never change the
+ * id of one that was released.
  */
 object GamePassCatalog {
 
@@ -42,8 +43,16 @@ object GamePassCatalog {
             R.drawable.pass_fruit_notifier, R.string.pass_fruit_notifier, aliases = "fn aviso",
         ),
         GamePass(
+            "pass_mythical_scrolls", "Mythical Scrolls", "Pergaminhos míticos", 1_500,
+            R.drawable.pass_mythical_scrolls, R.string.pass_mythical_scrolls, isRepeatable = true, aliases = "3x encantar encantamento",
+        ),
+        GamePass(
             "pass_dark_blade", "Dark Blade", "Lâmina das trevas", 1_200,
             R.drawable.pass_dark_blade, R.string.pass_dark_blade, aliases = "db yoru espada",
+        ),
+        GamePass(
+            "pass_legendary_scrolls", "Legendary Scrolls", "Pergaminhos lendários", 800,
+            R.drawable.pass_legendary_scrolls, R.string.pass_legendary_scrolls, isRepeatable = true, aliases = "5x encantar encantamento",
         ),
         GamePass(
             "pass_double_money", "2x Money", "Dinheiro em dobro", 450,

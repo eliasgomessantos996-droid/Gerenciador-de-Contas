@@ -119,3 +119,12 @@ fun Modifier.sharedBlock(key: Any): Modifier {
         )
     }
 }
+
+/** The last value that was not null, for something that goes on being shown while it leaves the screen. */
+@Composable
+fun <T : Any> rememberLast(value: T?): T? {
+    val holder = remember { arrayOfNulls<Any>(1) }
+    if (value != null) holder[0] = value
+    @Suppress("UNCHECKED_CAST")
+    return holder[0] as T?
+}

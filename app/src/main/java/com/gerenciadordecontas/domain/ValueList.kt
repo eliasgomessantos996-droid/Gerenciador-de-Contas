@@ -1,29 +1,11 @@
 package com.gerenciadordecontas.domain
 
-import androidx.compose.runtime.Immutable
+import com.gerenciadordecontas.domain.ListedValue.Source
 import java.time.LocalDate
 
-/** How many players look for something. With little demand it takes longer to find who gives all that it is worth. */
-enum class Demand { LOW, MEDIUM, HIGH }
-
-/** What something is worth in a trade before the user changes anything. */
-@Immutable
-data class ListedValue(
-    val value: Long,
-    /** Null when the list gives no more than the number. */
-    val margin: Margin? = null,
-    /** Null when the list does not say. */
-    val demand: Demand? = null,
-    /** Too cheap for the list to have it: this is what the fruit costs at the dealer. */
-    val isShopPrice: Boolean = false,
-) {
-    /** Where the offers usually end up: a little above the value, a little below or on either side. */
-    enum class Margin { ABOVE, BELOW, EITHER }
-}
-
 /**
- * The trade values that come with the app, which does not look for them on the internet. The game has no official ones:
- * these are what the editors of a wiki see players giving.
+ * The trade values that come with the app, for while it has not read newer ones on the internet: what the editors of a
+ * wiki see players giving.
  *
  * Adapted from the "Тир-Лист" of the Russian Blox Fruits Wiki, kept by Mirozvorec1 and OswinDeira
  * (https://blox-fruits.fandom.com/ru/wiki/Тир-Лист, revision 43846): here everything goes by id, and the skins were
@@ -38,8 +20,8 @@ object ValueList {
     private const val CHEAP = 1_000_000
 
     /**
-     * Fruit or game pass, normal value, permanent value. In millions and with the signs of the wiki: `+` for a little above, `-` for
-     * a little below, `±` for either. Then the demand: high, medium or low. Empyrean is the crimson one.
+     * Fruit or game pass, normal value, permanent value. In millions and with the signs of the wiki: `+` for a little
+     * above and `-` for a little below. Then the demand: high, medium or low. Empyrean is the crimson one.
      */
     private const val TABLE = """
 werewolf|1140- H|
@@ -98,38 +80,29 @@ pass_fast_boats|180+ H|
 pass_double_drops|180+ H|
 """
 
-    private val normal: Map<String, ListedValue>
-    private val permanent: Map<String, ListedValue>
+    /** Only the scrolls, which the wiki does not have, are left without a value. */
+    val table: ValueTable
 
     init {
         val rows = TABLE.trim().lines().map { it.split("|") }
         fun column(index: Int) = rows.mapNotNull { row -> parse(row[index])?.let { row[0] to it } }.toMap()
-        normal = column(1)
-        permanent = column(2)
+        val cheap = FruitCatalog.all.mapNotNull { fruit ->
+            fruit.beli?.takeIf { it < CHEAP }?.let { fruit.id to ListedValue(it.toLong(), source = Source.SHOP) }
+        }
+        table = ValueTable(normal = cheap.toMap() + column(1), permanent = column(2))
     }
 
     private fun parse(cell: String): ListedValue? {
         if (cell.isEmpty()) return null
         val (number, demand) = cell.split(" ")
         return ListedValue(
-            value = number.trimEnd('+', '-', '±').toBigDecimal().movePointRight(6).longValueExact(),
-            margin = when (number.last()) {
-                '+' -> ListedValue.Margin.ABOVE
-                '-' -> ListedValue.Margin.BELOW
-                '±' -> ListedValue.Margin.EITHER
+            value = number.trimEnd('+', '-').toBigDecimal().movePointRight(6).longValueExact(),
+            trend = when (number.last()) {
+                '+' -> Trend.OVERPAID
+                '-' -> Trend.UNDERPAID
                 else -> null
             },
             demand = Demand.entries.first { it.name.startsWith(demand) },
         )
     }
-
-    /** Null when nothing is known, as with the permanent version of a mutation, which does not exist. */
-    fun of(item: Tradable, permanent: Boolean = false): ListedValue? = when {
-        permanent -> this.permanent[item.id]
-        else -> normal[item.id] ?: item.beli?.takeIf { it < CHEAP }?.let { ListedValue(it.toLong(), isShopPrice = true) }
-    }
-
-    /** By id, what is known of every fruit and game pass while the user changes nothing. */
-    val marks: Map<String, FruitMark> =
-        (FruitCatalog.all + GamePassCatalog.all).associate { it.id to FruitMark(of(it)?.value, of(it, permanent = true)?.value) }
 }

@@ -87,9 +87,9 @@ import com.gerenciadordecontas.ui.components.rememberReveal
 import com.gerenciadordecontas.ui.components.reveal
 import com.gerenciadordecontas.ui.fruits.ValueSheets
 import com.gerenciadordecontas.ui.groupedNumber
-import com.gerenciadordecontas.ui.listSourceText
 import com.gerenciadordecontas.ui.percentText
 import com.gerenciadordecontas.ui.screenPadding
+import com.gerenciadordecontas.ui.tableText
 import com.gerenciadordecontas.ui.theme.CountdownStyle
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.theme.color
@@ -112,6 +112,8 @@ val TradeSaver: Saver<Trade, Any> = run {
 fun TradeScreen(
     trade: Trade,
     marks: Map<String, FruitMark>,
+    /** When the table of values was read, as in the [com.gerenciadordecontas.domain.ValueTable]. */
+    tableReadAt: Long?,
     now: State<Long>,
     onChange: (Trade) -> Unit,
     onClear: () -> Unit,
@@ -183,7 +185,7 @@ fun TradeScreen(
         if (trade.mine.isNotEmpty()) suggest()
         item("source") {
             Text(
-                stringResource(R.string.trade_source, listSourceText(now.value)),
+                tableText(tableReadAt, now.value),
                 style = MaterialTheme.typography.bodySmall,
                 color = Palette.Fog,
                 textAlign = TextAlign.Center,

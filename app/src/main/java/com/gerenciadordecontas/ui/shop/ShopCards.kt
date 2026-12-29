@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
+import com.gerenciadordecontas.data.SiteProblem
 import com.gerenciadordecontas.data.StockState
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.Shop
@@ -116,6 +117,6 @@ private fun ShopCard(
 private val StockState.whyEmpty: Int
     @StringRes get() = when {
         isReading || problem == null -> R.string.shop_reading
-        problem == StockState.Problem.NO_ANSWER -> R.string.shop_offline
+        problem == SiteProblem.NO_ANSWER -> R.string.shop_offline
         else -> R.string.shop_unavailable
     }

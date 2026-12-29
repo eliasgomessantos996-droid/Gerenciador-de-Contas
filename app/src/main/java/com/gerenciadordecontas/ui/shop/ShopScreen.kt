@@ -1,10 +1,5 @@
 package com.gerenciadordecontas.ui.shop
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -34,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
@@ -55,9 +48,10 @@ import com.gerenciadordecontas.ui.and
 import com.gerenciadordecontas.ui.clockText
 import com.gerenciadordecontas.ui.components.BackBar
 import com.gerenciadordecontas.ui.components.BlockCard
-import com.gerenciadordecontas.ui.components.IconBlock
 import com.gerenciadordecontas.ui.components.ItemImage
 import com.gerenciadordecontas.ui.components.ItemTile
+import com.gerenciadordecontas.ui.components.ProblemNotice
+import com.gerenciadordecontas.ui.components.RefreshButton
 import com.gerenciadordecontas.ui.components.SectionTitle
 import com.gerenciadordecontas.ui.components.SoftButton
 import com.gerenciadordecontas.ui.screenPadding
@@ -86,19 +80,21 @@ fun ShopScreen(
             stringResource(R.string.shop_title),
             onBack,
             subtitle = stock.stocks?.let { stringResource(R.string.shop_read, agoText(now.value - it.readAt)) },
-        ) { RefreshButton(stock.isReading, onRefresh) }
+        ) { RefreshButton(R.string.shop_refresh, stock.isReading, onRefresh) }
         LazyColumn(
             contentPadding = screenPadding(top = 4.dp, includeStatusBar = false),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            // While it tries again, the notice stays: it would only blink.
-            stock.problem?.let { item("problem") { ProblemCard(it, onRefresh, Modifier.animateItem()) } }
             for (shop in Shop.entries) {
                 item(shop) {
-                    Column(Modifier.animateItem(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.animateItem()) {
+                        if (shop == Shop.entries.first()) {
+                            // While it tries again, the notice stays: it would only blink.
+                            ProblemNotice(stock.problem, R.string.shop_offline_title, R.string.shop_offline_text, R.string.shop_unavailable_text, onRefresh)
+                        }
                         SectionTitle(
                             stringResource(if (shop == Shop.NORMAL) R.string.shop_normal_section else R.string.shop_mirage_section),
-                            Modifier.padding(start = 4.dp, top = 6.dp),
+                            Modifier.padding(start = 4.dp, top = 6.dp, bottom = 10.dp),
                             color = shop.color,
                         )
                         ShopSection(
@@ -123,44 +119,6 @@ fun ShopScreen(
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun RefreshButton(isReading: Boolean, onRefresh: () -> Unit) {
-    val turn = if (isReading) {
-        rememberInfiniteTransition(label = "refresh")
-            .animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "turn").value
-    } else {
-        0f
-    }
-    IconBlock(
-        R.drawable.ic_refresh,
-        stringResource(R.string.shop_refresh),
-        onRefresh,
-        tint = Palette.Mist,
-        background = Palette.Hull,
-        iconModifier = Modifier.rotate(turn),
-    )
-}
-
-@Composable
-private fun ProblemCard(problem: StockState.Problem, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    val (title, text) = when (problem) {
-        StockState.Problem.NO_ANSWER -> R.string.shop_offline_title to R.string.shop_offline_text
-        StockState.Problem.NOT_UNDERSTOOD -> R.string.shop_unavailable_title to R.string.shop_unavailable_text
-    }
-    BlockCard(modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Icon(painterResource(R.drawable.ic_offline), null, Modifier.size(26.dp), tint = Palette.Gold)
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-                    Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = Palette.Mist)
-                }
-            }
-            SoftButton(stringResource(R.string.shop_retry), onRetry, Modifier.fillMaxWidth(), icon = R.drawable.ic_refresh, color = Palette.Gold)
         }
     }
 }

@@ -184,13 +184,13 @@
     <string name="shop_waiting">Esperando o estoque novo aparecer no site…</string>
     <string name="shop_offline_title">Não deu para ver o estoque</string>
     <string name="shop_offline_text">Você está sem internet ou o site do Vulcan está fora do ar. A contagem continua certa, e o app tenta de novo sozinho.</string>
-    <string name="shop_unavailable_title">O site do Vulcan mudou</string>
+    <string name="site_changed">O site do Vulcan mudou</string>
     <string name="shop_unavailable_text">O app não conseguiu ler o estoque. Por enquanto fica só a contagem, que continua certa.</string>
-    <string name="shop_retry">Tentar de novo</string>
+    <string name="try_again">Tentar de novo</string>
     <string name="shop_refresh">Atualizar o estoque</string>
     <string name="shop_read">Visto %s</string>
     <string name="shop_mirage_text">Só dá para comprar quando a Ilha da Miragem aparece no seu servidor.</string>
-    <string name="shop_credit">O estoque vem do site do Vulcan (vulcanvalues.com), um bot feito por fãs. É a única coisa que o app busca na internet.</string>
+    <string name="shop_credit">O estoque vem do site do Vulcan (vulcanvalues.com), um bot feito por fãs.</string>
     <string name="shop_channel_name">Loja de frutas</string>
     <string name="shop_channel_description">Avisa o que chegou nas lojas de frutas, nos horários que você escolheu.</string>
     <string name="shop_notice_title">A loja atualizou</string>
@@ -323,28 +323,28 @@
     <string name="trade_value_permanent_short">perm. %s</string>
     <string name="trade_value_only_permanent">Só a permanente tem valor</string>
     <string name="trade_value_missing">Sem valor ainda</string>
-    <string name="trade_value_help">Os valores mudam com as atualizações do jogo. Se você confia mais em outra lista, digite o número dela.</string>
+    <string name="trade_value_help">O que você digita aqui fica no lugar da tabela. Para voltar a seguir a tabela, apague o número.</string>
     <string name="trade_value_type">Digitar valor</string>
     <string name="trade_value_edit">Mudar valor</string>
     <string name="value_normal">Fruta normal</string>
     <string name="value_permanent">Fruta permanente</string>
     <string name="value_none">Deixe vazio se não souber</string>
-    <string name="value_none_listed">Vazio, fica o da wiki: %s</string>
+    <string name="value_none_listed">Vazio, fica o da tabela: %s</string>
     <string name="value_none_shop">Vazio, fica o preço da loja: %s</string>
     <string name="value_in_full">= %s</string>
-    <string name="value_listed">na wiki: %s</string>
+    <string name="value_listed">na tabela: %s</string>
     <string name="value_shop_price">preço da loja do jogo</string>
-    <string name="margin_above">ou um pouco mais</string>
-    <string name="margin_below">ou um pouco menos</string>
-    <string name="margin_either">mais ou menos</string>
     <string name="demand_high">procura alta</string>
     <string name="demand_medium">procura média</string>
     <string name="demand_low">procura baixa</string>
-    <string name="list_source">Blox Fruits Wiki, %s</string>
-    <plurals name="list_old">
-        <item quantity="one">Já faz %d dia, confira se mudou.</item>
-        <item quantity="other">Já faz %d dias, confira se mudou.</item>
-    </plurals>
+    <string name="trend_overpaid">pagam a mais</string>
+    <string name="trend_underpaid">pagam a menos</string>
+    <string name="trend_rising">subindo</string>
+    <string name="trend_falling">caindo</string>
+    <string name="trend_unstable">instável</string>
+    <string name="table_read">Tabela do Vulcan, atualizada %s</string>
+    <string name="table_wiki">Tabela da Blox Fruits Wiki, %s</string>
+    <string name="table_old">Confira se mudou.</string>
     <string name="value_wrong">Digite só o número, como 7,5, e escolha K, M ou B</string>
     <string name="scale_thousands">Mil</string>
     <string name="scale_millions">Milhões</string>
@@ -357,21 +357,21 @@
         <item quantity="one">%d digitado por você</item>
         <item quantity="other">%d digitados por você</item>
     </plurals>
-    <string name="values_help">Os valores vêm junto com o app e não mudam sozinhos. Se algum mudou, toque nele e digite o novo.</string>
-    <plurals name="values_help_old">
-        <item quantity="one">Esta lista já tem %d dia. Se algum valor mudou, toque nele e digite o novo.</item>
-        <item quantity="other">Esta lista já tem %d dias. Se algum valor mudou, toque nele e digite o novo.</item>
-    </plurals>
+    <string name="values_read">Atualizados %s</string>
+    <string name="values_from">De %s</string>
+    <string name="values_refresh">Atualizar os valores</string>
+    <string name="values_help">Esta é a tabela do site do Vulcan, que se atualiza sozinha. Para usar outro valor, toque nele e digite.</string>
+    <string name="values_help_old">Estes valores vieram com o app. Quando tiver internet, ele troca pela tabela mais nova sozinho.</string>
+    <string name="values_help_yours">Estes ficam como você digitou. Para um deles voltar a seguir a tabela, toque nele e apague o número.</string>
+    <string name="values_offline_title">Não deu para atualizar os valores</string>
+    <string name="values_offline_text">Você está sem internet ou o site do Vulcan está fora do ar. Por enquanto valem os últimos que o app tem, e ele tenta de novo sozinho.</string>
+    <string name="values_unavailable_text">O app não conseguiu ler a tabela. Por enquanto valem os últimos valores que ele tem.</string>
     <string name="values_start">Preencher em sequência</string>
     <string name="values_missing_filter">Sem valor</string>
     <string name="valued_today">anotado hoje</string>
     <plurals name="valued_days_ago">
         <item quantity="one">anotado há %d dia</item>
         <item quantity="other">anotado há %d dias</item>
-    </plurals>
-    <plurals name="valued_long_ago">
-        <item quantity="one">anotado há %d dia, confira se mudou</item>
-        <item quantity="other">anotado há %d dias, confira se mudou</item>
     </plurals>
     <string name="price_in_shop">Na loja do jogo</string>
     <string name="price_permanent">Permanente</string>
@@ -427,7 +427,6 @@
         <item quantity="other">Falta o valor de %d itens</item>
     </plurals>
     <string name="trade_type_values">Digitar valores</string>
-    <string name="trade_source">Valores: %s</string>
     <string name="trade_add_to">Colocar item: %s</string>
     <string name="suggest">Sugerir com minhas frutas</string>
     <string name="suggestions_see">Ver sugestões</string>
@@ -468,12 +467,14 @@
     <string name="game_pass">Gamepass</string>
     <string name="game_passes">Gamepasses</string>
     <string name="passes_give">Só dá para dar um gamepass que esteja guardado no inventário. Na loja do jogo, isso é feito em “Gift” e depois “Store in Inventory”.</string>
-    <string name="passes_receive">O gamepass que você recebe é ativado na hora: não dá para guardar nem trocar de novo. Só o +1 Fruit Storage pode repetir na mesma conta.</string>
+    <string name="passes_receive">O gamepass que você recebe é ativado na hora: não dá para guardar nem trocar de novo. Só o +1 Fruit Storage e os pergaminhos podem repetir na mesma conta.</string>
     <string name="pass_receive">Quando você recebe, ele é ativado na hora: não dá para guardar nem trocar de novo. E a conta não pode já ter este gamepass.</string>
-    <string name="pass_receive_repeatable">Quando você recebe, ele é ativado na hora: não dá para guardar nem trocar de novo.</string>
+    <string name="pass_receive_repeatable">O que você recebe entra direto na conta, e não dá para trocar de novo.</string>
     <string name="pass_price">%s Robux na loja do jogo</string>
     <string name="pass_fruit_notifier">Avisa quando nasce uma fruta no servidor e mostra a quantos metros você está dela.</string>
+    <string name="pass_mythical_scrolls">São 3 de uma vez. Cada um encanta uma arma, com 10% de chance de uma bênção. Só dá para trocar os comprados com Robux, não os feitos no jogo.</string>
     <string name="pass_dark_blade">Dá a espada mítica Dark Blade, que ainda pode ser melhorada com uma missão.</string>
+    <string name="pass_legendary_scrolls">São 5 de uma vez. Cada um encanta uma arma, com 3% de chance de uma bênção. Só dá para trocar os comprados com Robux, não os feitos no jogo.</string>
     <string name="pass_double_money">Dobra o dinheiro que você ganha com inimigos e missões. Não vale para baús.</string>
     <string name="pass_double_mastery">Dobra a maestria que você ganha ao derrotar inimigos.</string>
     <string name="pass_fruit_storage">Abre mais um espaço para cada fruta no inventário. Dá para ter vários.</string>
@@ -551,6 +552,6 @@
     <string name="backup_nothing_new">Todas as contas da cópia já estavam aqui</string>
     <string name="section_about">Sobre</string>
     <string name="version">Versão %s</string>
-    <string name="about_offline">Suas contas e senhas ficam só neste celular. O app usa a internet para uma coisa só: ver o estoque da loja no site do Vulcan (vulcanvalues.com). O resto funciona sem internet.</string>
-    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas e dos gamepasses pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki.\n\nOs preços, os ataques e a explicação dos gamepasses (traduzidos e resumidos) e o histórico da loja são da wiki em inglês (blox-fruits.fandom.com). Os valores de troca são da lista “Тир-Лист” da wiki em russo (blox-fruits.fandom.com/ru), feita por Mirozvorec1 e OswinDeira e adaptada para o app. Esses dados são de dezembro de 2026 e estão sob a licença CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0).\n\nO estoque da loja em tempo real é do Vulcan (vulcanvalues.com).</string>
+    <string name="about_offline">Suas contas e senhas ficam só neste celular. O app só usa a internet para ler o estoque da loja e a tabela de valores no site do Vulcan (vulcanvalues.com). O resto funciona sem internet.</string>
+    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas e dos gamepasses pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki.\n\nOs preços, os ataques e a explicação dos gamepasses (traduzidos e resumidos) e o histórico da loja são da wiki em inglês (blox-fruits.fandom.com). Os valores de troca que já vêm no app, para quando ele ainda não leu a tabela da internet, são da lista “Тир-Лист” da wiki em russo (blox-fruits.fandom.com/ru), feita por Mirozvorec1 e OswinDeira e adaptada para o app. Esses dados são de dezembro de 2026 e estão sob a licença CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0).\n\nO estoque da loja e a tabela de valores que se atualizam sozinhos são do Vulcan (vulcanvalues.com).</string>
 </resources>

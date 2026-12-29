@@ -11,6 +11,7 @@ import com.gerenciadordecontas.data.AccountRepository
 import com.gerenciadordecontas.data.Backup
 import com.gerenciadordecontas.data.BackupFile
 import com.gerenciadordecontas.data.StockState
+import com.gerenciadordecontas.data.ValuesState
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitCatalog
@@ -57,6 +58,7 @@ class AppViewModel(app: App) : ViewModel() {
     private val repository = app.repository
     private val fruitMarks = app.marks
     private val stockReader = app.stock
+    private val valueReader = app.values
     private val shop = app.shop
     private val presentNotices = app.presents
     private val readyNotices = app.notices
@@ -199,6 +201,16 @@ class AppViewModel(app: App) : ViewModel() {
 
     fun changeFruit(accountId: Long, fruit: Fruit, delta: Int) {
         viewModelScope.launch { repository.changeFruit(accountId, fruit.id, delta) }
+    }
+
+    /** The table of trade values, the last time somebody looked. */
+    val values: StateFlow<ValuesState> = valueReader.state
+
+    /** Keeps [values] up to date until it is cancelled. */
+    suspend fun followValues() = valueReader.follow()
+
+    fun refreshValues() {
+        viewModelScope.launch { valueReader.refresh(askedByUser = true) }
     }
 
     /** What each fruit is worth and whether the user wants it, by id. Empty until the database answers, as [accounts]. */

@@ -147,7 +147,7 @@ class SuggestionTest {
     @Test(timeout = 5_000)
     fun `an account with every fruit does not keep anybody waiting`() {
         val everything = account("a", *FruitCatalog.all.map { it.id to 4 }.toTypedArray())
-        val prices = FruitCatalog.all.associate { it.id to FruitMark(value = ValueList.of(it)?.value ?: 1_000_000) }
+        val prices = FruitCatalog.all.associate { it.id to FruitMark(value = ValueList.table.of(it)?.value ?: 1_000_000) }
         repeat(10) { suggestionsFor(wanted("kitsune"), listOf(everything), prices) }
     }
 }

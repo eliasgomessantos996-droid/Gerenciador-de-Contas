@@ -14,10 +14,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -48,7 +50,8 @@ class StockRepository(
     suspend fun refresh(askedByUser: Boolean = false): Stocks? = oneAtATime.withLock {
         val known = state.value.stocks
         if (known != null) {
-            val goodFor = if (known.isCurrent(now()) && !askedByUser) GOOD_FOR_MS else MIN_INTERVAL_MS
+            val isGood = known.isCurrent(now()) && state.value.problem == null
+            val goodFor = if (isGood && !askedByUser) GOOD_FOR_MS else MIN_INTERVAL_MS
             if (now() - known.readAt in 0 until goodFor) return known
         }
         mutableState.update { it.copy(isReading = true) }
@@ -80,13 +83,14 @@ class StockRepository(
     suspend fun follow() {
         var misses = 0
         while (true) {
-            if (refresh()?.isCurrent(now()) == true) {
+            if (refresh()?.isCurrent(now()) == true && state.value.problem == null) {
                 misses = 0
-                delay((Shop.entries.minOf { it.nextChange(now()) } + SETTLE_MS - now()).coerceAtMost(GOOD_FOR_MS))
-            } else {
-                delay(retries[misses.coerceAtMost(retries.lastIndex)])
-                misses++
+                val goodFor = (Shop.entries.minOf { it.nextChange(now()) } + SETTLE_MS - now()).coerceAtMost(GOOD_FOR_MS)
+                // In the meantime, the user may ask for it and get nothing.
+                withTimeoutOrNull(goodFor) { state.first { it.problem != null } } ?: continue
             }
+            delay(retries[misses.coerceAtMost(retries.lastIndex)])
+            misses++
         }
     }
 

@@ -15,10 +15,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -83,11 +85,12 @@ class ValueRepository(
             val (table, _, problem) = state.value
             if (problem == null && table.readAt != null) {
                 misses = 0
-                delay((table.readAt + GOOD_FOR_MS - now()).coerceIn(MIN_INTERVAL_MS, GOOD_FOR_MS))
-            } else {
-                delay(retries[misses.coerceAtMost(retries.lastIndex)])
-                misses++
+                val goodFor = (table.readAt + GOOD_FOR_MS - now()).coerceIn(MIN_INTERVAL_MS, GOOD_FOR_MS)
+                // In the meantime, the user may ask for it and get nothing.
+                withTimeoutOrNull(goodFor) { state.first { it.problem != null } } ?: continue
             }
+            delay(retries[misses.coerceAtMost(retries.lastIndex)])
+            misses++
         }
     }
 

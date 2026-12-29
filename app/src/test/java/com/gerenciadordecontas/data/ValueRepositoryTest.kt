@@ -160,6 +160,27 @@ class ValueRepositoryTest {
     }
 
     @Test
+    fun `when the user asks without internet it goes on trying by itself`() = runTest {
+        val values = repository()
+        val looking = launch { values.follow() }
+        advanceTimeBy(5 * minutes)
+        answer = { throw IOException() }
+        values.refresh(askedByUser = true)
+        assertEquals(SiteProblem.NO_ANSWER, values.state.value.problem)
+        assertEquals(2, reads)
+        // It is back.
+        answer = { kitsune(700_000_000) }
+        advanceTimeBy(31_000)
+        assertNull(values.state.value.problem)
+        assertEquals(700_000_000L, values.kitsune)
+        advanceTimeBy(29 * minutes)
+        assertEquals("and then there is no hurry again", 3, reads)
+        advanceTimeBy(minutes)
+        assertEquals(4, reads)
+        looking.cancel()
+    }
+
+    @Test
     fun `a screen that closes halfway does not leave it reading forever`() = runTest {
         val values = repository()
         val looking = launch { values.refresh() }

@@ -157,6 +157,25 @@ class StockRepositoryTest {
     }
 
     @Test
+    fun `when the user asks without internet it goes on trying by itself`() = runTest {
+        val stock = repository()
+        val looking = launch { stock.follow() }
+        advanceTimeBy(5 * minutes)
+        answer = { throw IOException() }
+        stock.refresh(askedByUser = true)
+        assertEquals(SiteProblem.NO_ANSWER, stock.state.value.problem)
+        assertEquals("what it knows is still right", listOf("light"), stock.normal(start + 6 * minutes))
+        assertEquals(2, reads)
+        // It is back.
+        answer = { page("Light") }
+        advanceTimeBy(21_000)
+        assertNull(stock.state.value.problem)
+        advanceTimeBy(29 * minutes)
+        assertEquals("and then there is no hurry again", 3, reads)
+        looking.cancel()
+    }
+
+    @Test
     fun `a screen that closes halfway does not leave it reading forever`() = runTest {
         val stock = repository()
         val looking = launch { stock.refresh() }

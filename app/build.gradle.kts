@@ -23,8 +23,8 @@ android {
         applicationId = "com.gerenciadordecontas"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.3.0"
+        versionCode = 8
+        versionName = "1.4.0"
         androidResources.localeFilters += listOf("pt-rBR")
     }
 

@@ -6,23 +6,15 @@ import android.appwidget.AppWidgetManager
 import android.content.IntentFilter
 import android.os.SystemClock
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Chronometer
-import android.widget.TextView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
@@ -34,8 +26,7 @@ import com.gerenciadordecontas.alarmsOf
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.turns
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.captureScreenRoboImage
+import com.gerenciadordecontas.ui.shop.where
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -47,7 +38,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowLooper
 
 /** What is on the home screen. With `-Pscreenshots` it also writes pictures of it to `app/build/screens`. */
 @RunWith(AndroidJUnit4::class)
@@ -74,13 +64,6 @@ class AccountsWidgetTest {
         account(6, "farm_10", -60 * 26),
         account(7, "zz", 83),
     )
-
-    private fun texts(view: View): List<String> = when {
-        view.visibility != View.VISIBLE -> emptyList()
-        view is ViewGroup -> (0 until view.childCount).flatMap { texts(view.getChildAt(it)) }
-        view is TextView -> listOf(view.text.toString()).filter { it.isNotEmpty() }
-        else -> emptyList()
-    }
 
     private fun texts(accounts: List<Account>, width: Int, height: Int) =
         texts(widgets.views(accounts.turns(time), width, height).apply(app, null))
@@ -132,30 +115,18 @@ class AccountsWidgetTest {
 
     private val manager = AppWidgetManager.getInstance(app)
 
-    /** The receivers answer in the background, and there the drawing may still be half done. */
-    private fun waitFor(widget: Int, vararg expected: String) {
-        val countdown = Regex("\\d:\\d\\d:\\d\\d")
-        fun current() = runCatching { texts(shadowOf(manager).getViewFor(widget)) }.getOrDefault(emptyList()).map { it.replace(countdown, "h:mm:ss") }
-        val limit = System.nanoTime() + 10_000_000_000
-        while (current() != expected.toList() && System.nanoTime() < limit) {
-            ShadowLooper.idleMainLooper()
-            Thread.sleep(10)
-        }
-        assertEquals(expected.toList(), current())
-    }
-
     @Test
     fun `it follows the accounts with the app closed`() = runBlocking {
         // Robolectric does not deliver to the receivers of the manifest without a filter.
         ContextCompat.registerReceiver(app, CooldownReceiver(), IntentFilter(), ContextCompat.RECEIVER_NOT_EXPORTED)
         val id = app.repository.save(null, "farm_01", "", "", 0)!!
         val widget = shadowOf(manager).createWidget(AccountsWidget::class.java, R.layout.widget)
-        waitFor(widget, "1", "liberada", "01", "farm_01")
+        manager.waitFor(widget, "1", "liberada", "01", "farm_01")
 
         // The button of the notification.
         app.notices.show(id, "farm_01", System.currentTimeMillis())
         shadowOf(app.getSystemService<NotificationManager>()!!).allNotifications.single().actions.single().actionIntent.send()
-        waitFor(widget, "Nenhuma liberada", "h:mm:ss", "01", "farm_01", "h:mm:ss")
+        manager.waitFor(widget, "Nenhuma liberada", "h:mm:ss", "01", "farm_01", "h:mm:ss")
         val countdown = shadowOf(manager).getViewFor(widget).findViewById<Chronometer>(R.id.widget_account_countdown)
         assertTrue(countdown.isCountDown)
         assertEquals(Cooldown.DURATION_MS.toFloat(), (countdown.base - SystemClock.elapsedRealtime()).toFloat(), 5_000f)
@@ -163,7 +134,7 @@ class AccountsWidgetTest {
         // The alarm at the end of the wait.
         app.repository.setRemaining(id, 1)
         shadowOf(app.getSystemService<AlarmManager>()!!).alarmsOf<CooldownReceiver>().single().operation!!.send()
-        waitFor(widget, "1", "liberada", "01", "farm_01")
+        manager.waitFor(widget, "1", "liberada", "01", "farm_01")
     }
 
     @Test
@@ -177,24 +148,10 @@ class AccountsWidgetTest {
     // --- Pictures
 
     @Composable
-    private fun Widget(accounts: List<Account>, width: Int, height: Int) {
-        AndroidView({ widgets.views(accounts.turns(time), width, height).apply(it, null) }, Modifier.size(width.dp, height.dp))
-    }
-
-    @OptIn(ExperimentalRoborazziApi::class)
-    private fun photograph(name: String, content: @Composable () -> Unit) {
-        compose.setContent {
-            Column(
-                Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF7C9CC9), Color(0xFFE8B7A0)))).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) { content() }
-        }
-        compose.waitForIdle()
-        captureScreenRoboImage("build/screens/$name.png")
-    }
+    private fun Widget(accounts: List<Account>, width: Int, height: Int) = Drawn(widgets.views(accounts.turns(time), width, height), width, height)
 
     @Test
-    fun `pictures of every size`() = photograph("61-widget") {
+    fun `pictures of every size`() = compose.photograph("61-widget") {
         Widget(accounts, 336, 180)
         Widget(accounts, 336, 84)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -206,7 +163,7 @@ class AccountsWidgetTest {
     }
 
     @Test
-    fun `pictures of every state`() = photograph("62-widget-estados") {
+    fun `pictures of every state`() = compose.photograph("62-widget-estados") {
         Widget(emptyList(), 336, 110)
         Widget(accounts.filter { !Cooldown.isReady(it.readyAt, time) }, 336, 130)
         Widget(accounts.filter { Cooldown.isReady(it.readyAt, time) }, 336, 130)
@@ -219,7 +176,7 @@ class AccountsWidgetTest {
 
     /** The one in the list of widgets of the phone, `widget_preview.webp`. */
     @Test
-    fun `picture for the list of widgets`() = photograph("64-widget-previa") {
+    fun `picture for the list of widgets`() = compose.photograph("64-widget-previa") {
         val sample = listOf(null, 47L, null, 83L, null, 118L).mapIndexed { index, readyIn -> account(index + 1L, "farm_0${index + 1}", readyIn) }
         Widget(sample, 336, 156)
     }
@@ -227,7 +184,7 @@ class AccountsWidgetTest {
     @Test
     fun `picture with large text`() {
         RuntimeEnvironment.setFontScale(1.5f)
-        photograph("63-widget-letra-grande") {
+        compose.photograph("63-widget-letra-grande") {
             Widget(accounts, 336, 180)
             Widget(accounts.filter { !Cooldown.isReady(it.readyAt, time) }, 336, 130)
             Widget(accounts, 250, 180)

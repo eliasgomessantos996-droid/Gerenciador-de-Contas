@@ -6,6 +6,7 @@ import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.size
@@ -14,6 +15,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -33,6 +36,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
@@ -55,6 +59,8 @@ import com.gerenciadordecontas.domain.ValueList
 import com.gerenciadordecontas.domain.wishedInShop
 import com.gerenciadordecontas.stockPage
 import com.gerenciadordecontas.valuesPage
+import com.gerenciadordecontas.waitFor
+import com.gerenciadordecontas.widget.BoardReceiver
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.io.IOException
@@ -524,6 +530,27 @@ class AppFlowTest {
 
         compose.activityRule.scenario.recreate()
         waitFor("Dá para comprar Blade. Faltam 5M para Kitsune.")
+    }
+
+    @Test
+    fun `the shops stay in the notification bar and on the home screen`() {
+        val now = System.currentTimeMillis()
+        app.stockPage = { stockPage(Shop.entries.associateWith { Board(it.lastChange(now), listOf("Kitsune", "Light")) }) }
+        ContextCompat.registerReceiver(app, BoardReceiver(), IntentFilter(), ContextCompat.RECEIVER_NOT_EXPORTED)
+        openShop()
+        scrollTo("Pôr a loja na tela inicial")
+        tap("Loja fixa nas notificações")
+        compose.waitUntil(5_000) { notifications.allNotifications.any { shadowOf(it).contentTitle == "À venda agora" } }
+        compose.onNodeWithText("Loja fixa nas notificações").assertIsOn()
+
+        notifications.allNotifications.first { !it.actions.isNullOrEmpty() }.actions.single().actionIntent.send()
+        waitFor("the notification to go away") { notifications.size() == 0 }
+        compose.waitForIdle()
+        compose.onNodeWithText("Loja fixa nas notificações").assertIsOff()
+
+        // This home screen does not take requests, so the user is told how to do it.
+        tap("Pôr a loja na tela inicial")
+        waitFor("Segure um espaço vazio da tela inicial, toque em Widgets e procure o Gerenciador de Contas.")
     }
 
     @Test

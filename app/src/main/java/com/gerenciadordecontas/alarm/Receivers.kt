@@ -41,6 +41,7 @@ class ShopReceiver : BroadcastReceiver() {
             wishes = app.marks.marks.first().wishedInShop(),
             isSecondTry = intent.getBooleanExtra(SECOND_TRY, false),
         )
+        app.board.refresh()
     }
 
     companion object {
@@ -50,11 +51,24 @@ class ShopReceiver : BroadcastReceiver() {
     }
 }
 
+/** A fruit that the user is looking for may be about to leave the shops. */
+class LastCallReceiver : BroadcastReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
+        app.shop.deliverLastCall(change = intent.getLongExtra(CHANGE, 0), wishes = app.marks.marks.first().wishedInShop())
+    }
+
+    companion object {
+        const val CHANGE = "troca"
+    }
+}
+
 /** The shops have changed, whether or not the user wants to hear about it. */
 class StockReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
         app.watch.read(tries = intent.getIntExtra(TRIES, 0))
+        app.board.refresh()
     }
 
     companion object {

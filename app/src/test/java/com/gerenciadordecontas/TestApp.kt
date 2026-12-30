@@ -3,12 +3,15 @@ package com.gerenciadordecontas
 import android.content.BroadcastReceiver
 import com.gerenciadordecontas.data.StockPage
 import com.gerenciadordecontas.data.ValuesPage
+import com.gerenciadordecontas.domain.Seen
 import com.gerenciadordecontas.domain.Shop
 import java.io.IOException
 import java.time.Instant
 import java.util.Locale
+import org.junit.Assert.assertTrue
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowAlarmManager
+import org.robolectric.shadows.ShadowLooper
 
 /** The app without the internet. A test that wants something from the site says so in [stockPage] or in [valuesPage]. */
 class TestApp : App() {
@@ -35,6 +38,16 @@ class TestApp : App() {
 /** The alarms for the receiver [T], among all the ones of the app. */
 inline fun <reified T : BroadcastReceiver> ShadowAlarmManager.alarmsOf(): List<ShadowAlarmManager.ScheduledAlarm> =
     scheduledAlarms.filter { shadowOf(it.operation).savedIntent.component?.className == T::class.java.name }
+
+/** The receivers answer in the background, and what they post to the main thread only runs when a test lets it. */
+fun waitFor(what: String, condition: () -> Boolean) {
+    val limit = System.nanoTime() + 10_000_000_000
+    while (!condition() && System.nanoTime() < limit) {
+        ShadowLooper.idleMainLooper()
+        Thread.sleep(10)
+    }
+    assertTrue(what, condition())
+}
 
 /** What a shop has in a [stockPage], by the names of the fruits, and when it changed. */
 data class Board(val changedAt: Long, val fruits: List<String>, val previous: List<String> = emptyList())

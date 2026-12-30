@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Rect
 import android.text.format.DateFormat
+import androidx.annotation.PluralsRes
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -24,9 +25,11 @@ import com.gerenciadordecontas.domain.NoticeLevel
 import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.domain.ShopNoticeOptions
 import com.gerenciadordecontas.domain.Stock
+import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.ui.and
 import com.gerenciadordecontas.ui.components.ItemImages
 import com.gerenciadordecontas.ui.either
+import com.gerenciadordecontas.ui.groupedNumber
 import com.gerenciadordecontas.ui.theme.color
 import java.util.Date
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,6 +71,7 @@ class ShopNotices(
             putBoolean(LAST_CALL, options.lastCall)
             putBoolean(PINNED, options.pinned)
         }
+        scheduleLastCall()
     }
 
     fun choose(shop: Shop, changes: Set<Int>) {
@@ -76,8 +80,11 @@ class ShopNotices(
         schedule(shop, after = now())
     }
 
-    /** (Re)sets the alarms. Each shop has only one, always for the next chosen change. */
-    fun schedule() = Shop.entries.forEach { schedule(it, after = now()) }
+    /** (Re)sets the alarms. Each shop has only one, always for the next chosen change, and the last calls have another. */
+    fun schedule() {
+        Shop.entries.forEach { schedule(it, after = now()) }
+        scheduleLastCall()
+    }
 
     private fun schedule(shop: Shop, after: Long) {
         val next = shop.nextChange(after, chosen.value.getValue(shop))
@@ -85,8 +92,8 @@ class ShopNotices(
     }
 
     /**
-     * The alarm of a [change] went off. With [wishes], the fruits the user is looking for, the notice only comes if one
-     * of them is there. When there is no way to know what the shop has, it still says that it has changed.
+     * The alarm of a [change] went off. The notice only comes if there is something that the user wants to hear about, among
+     * them the [wishes]. When there is no way to know what the shop has, it still says that it has changed.
      */
     suspend fun deliver(shop: Shop, change: Long, wishes: List<Fruit> = emptyList(), isSecondTry: Boolean = false) {
         if (shop.position(change) in chosen.value.getValue(shop)) {
@@ -96,59 +103,76 @@ class ShopNotices(
                 alarms.wakeAt(now() + RETRY_MS, alarm(shop, change, isSecondTry = true))
                 return
             }
-            show(shop, change, onSale, wishes)
+            val next = change + shop.cycleMs
+            val content = if (onSale == null) unknown(shop, clock(next), wishes) else news(shop, clock(next), onSale, wishes)
+            if (content != null) post(shop, content, until = next) { setWhen(change) }
         }
         schedule(shop, after = maxOf(change, now()))
     }
 
-    @SuppressLint("MissingPermission") // areNotificationsEnabled() covers the permission.
-    private fun show(shop: Shop, change: Long, onSale: Stock?, wishes: List<Fruit>) {
-        val next = change + shop.cycleMs
-        val validFor = next - now()
-        if (validFor <= 0 || !notifications.areNotificationsEnabled()) return
-        val nextTime = DateFormat.getTimeFormat(context).format(Date(next))
-        val (title, text, fruits) = when {
-            onSale == null -> unknown(shop, nextTime, wishes)
-            wishes.isEmpty() -> everything(shop, nextTime, onSale)
-            else -> wished(shop, nextTime, wishes.filter { it in onSale.fruits }) ?: return
-        }
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(if (shop == Shop.NORMAL) R.drawable.ic_shop else R.drawable.ic_mirage)
-            .setColor(ContextCompat.getColor(context, if (shop == Shop.NORMAL) R.color.notification_shop else R.color.notification_mirage))
-            .setContentTitle(title)
-            .setContentText(text.substringBefore('\n'))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .apply { if (fruits.isNotEmpty()) setLargeIcon(picture(fruits)) }
-            .setWhen(change)
-            .setShowWhen(true)
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setContentIntent(openShop(context))
-            .setAutoCancel(true)
-            .setTimeoutAfter(validFor) // By then the shop has changed again.
-            .build()
-        notifications.notify(TAG, shop.ordinal, notification)
+    // --- Last call
+
+    private fun scheduleLastCall(after: Long = now() + LAST_CALL_MS) {
+        val change = Shop.entries.minOf { it.nextChange(after) }
+        if (options.value.lastCall) alarms.wakeAt(change - LAST_CALL_MS, lastCallAlarm(change)) else alarms.cancel(lastCallAlarm(change))
     }
+
+    /** A [change] is about to come, and one of the [wishes] may leave with it. */
+    suspend fun deliverLastCall(change: Long, wishes: List<Fruit>) {
+        val time = now()
+        if (options.value.lastCall && wishes.isNotEmpty() && time < change) {
+            val stocks = stock.state.value.stocks?.takeIf { it.isCurrent(time) } ?: stock.refresh()
+            val (leaving, staying) = stocks?.current(time).orEmpty().entries.partition { (shop, _) -> shop.nextChange(time) == change }
+            // There is no hurry for what the other shop still has, and one notice is enough for what leaves both.
+            val covered = staying.flatMapTo(mutableSetOf()) { it.value.fruits }
+            for ((shop, onSale) in leaving) {
+                val fruits = wishes.filter { it in onSale.fruits && covered.add(it) }
+                if (fruits.isNotEmpty()) post(shop, lastCall(shop, change, fruits), until = change) {
+                    setWhen(change).setUsesChronometer(true).setChronometerCountDown(true)
+                }
+            }
+        }
+        scheduleLastCall(after = maxOf(change, now() + LAST_CALL_MS))
+    }
+
+    // --- What they say
 
     private data class Content(val title: String, val text: String, val fruits: List<Fruit>)
 
-    private fun everything(shop: Shop, nextTime: String, onSale: Stock) = Content(
-        title = context.getString(if (shop == Shop.NORMAL) R.string.shop_notice_title else R.string.mirage_notice_title),
-        text = context.resources.and(onSale.fruits.map { it.name } + onSale.unknown) + ".\n" + context.getString(R.string.shop_notice_next, nextTime),
-        fruits = onSale.fruits,
+    /** What is worth telling about what has just arrived. Null when nothing is. */
+    private fun news(shop: Shop, nextTime: String, onSale: Stock, wishes: List<Fruit>): Content? {
+        val level = options.value.levelFor(wishes)
+        val fruits = onSale.fruits.filter { level.covers(it, wishes) }
+        // Nobody knows how rare the ones that are newer than the app are, so they count as rare.
+        val unknown = if (level == NoticeLevel.WISHED) emptyList() else onSale.unknown
+        val best = fruits.filter { it in wishes }.ifEmpty { if (level == NoticeLevel.EVERYTHING) emptyList() else fruits }
+        val others = (fruits - best.toSet()).map { it.name } + unknown
+        return when {
+            best.isNotEmpty() -> arrived(shop, nextTime, best, others)
+            others.isNotEmpty() -> Content(
+                title = context.getString(if (shop == Shop.NORMAL) R.string.shop_notice_title else R.string.mirage_notice_title),
+                text = context.resources.and(others) + ".\n" + context.getString(R.string.shop_notice_next, nextTime),
+                fruits = fruits,
+            )
+            else -> null
+        }
+    }
+
+    /** The [fruits] deserve the title. The [others] are only mentioned. */
+    private fun arrived(shop: Shop, nextTime: String, fruits: List<Fruit>, others: List<String>) = Content(
+        title = plural(if (shop == Shop.NORMAL) R.plurals.shop_notice_wished else R.plurals.mirage_notice_wished, fruits),
+        text = listOfNotNull(
+            context.resources.getQuantityString(R.plurals.shop_notice_until, fruits.size, nextTime),
+            fruits.singleOrNull()?.let(::price),
+            if (others.isEmpty()) null else context.getString(R.string.shop_notice_others, context.resources.and(others)),
+        ).joinToString("\n"),
+        fruits = fruits,
     )
 
-    /** Null when there is nothing to tell. */
-    private fun wished(shop: Shop, nextTime: String, fruits: List<Fruit>): Content? {
-        if (fruits.isEmpty()) return null
-        return Content(
-            title = context.resources.getQuantityString(
-                if (shop == Shop.NORMAL) R.plurals.shop_notice_wished else R.plurals.mirage_notice_wished,
-                fruits.size,
-                context.resources.and(fruits.map { it.name }),
-            ),
-            text = context.resources.getQuantityString(R.plurals.shop_notice_until, fruits.size, nextTime),
-            fruits = fruits,
-        )
+    private fun price(fruit: Fruit): String? {
+        val beli = fruit.beli ?: return null
+        val robux = fruit.robux ?: return null
+        return context.getString(R.string.shop_notice_price, TradeValue.compact(beli.toLong()), groupedNumber(robux))
     }
 
     private fun unknown(shop: Shop, nextTime: String, wishes: List<Fruit>): Content {
@@ -158,6 +182,48 @@ class ShopNotices(
             text = if (wishes.isEmpty()) look else context.getString(R.string.shop_notice_wishes, context.resources.either(wishes.map { it.name })) + "\n" + look,
             fruits = wishes,
         )
+    }
+
+    private fun lastCall(shop: Shop, change: Long, fruits: List<Fruit>): Content {
+        val minutes = ((change - now() + 59_999) / 60_000).toInt()
+        return Content(
+            title = context.getString(R.string.last_call_title, context.resources.and(fruits.map { it.name })),
+            text = context.resources.getQuantityString(
+                if (shop == Shop.NORMAL) R.plurals.last_call_normal else R.plurals.last_call_mirage,
+                fruits.size,
+                clock(change),
+            ) + " " + context.resources.getQuantityString(R.plurals.last_call_minutes, minutes, minutes),
+            fruits = fruits,
+        )
+    }
+
+    private fun plural(@PluralsRes text: Int, fruits: List<Fruit>) =
+        context.resources.getQuantityString(text, fruits.size, context.resources.and(fruits.map { it.name }))
+
+    private fun clock(time: Long): String = DateFormat.getTimeFormat(context).format(Date(time))
+
+    // --- Showing them
+
+    /** Each [shop] has only one notification, the latest. It goes away by itself when it is no longer true. */
+    @SuppressLint("MissingPermission") // areNotificationsEnabled() covers the permission.
+    private fun post(shop: Shop, content: Content, until: Long, finish: NotificationCompat.Builder.() -> Unit) {
+        val validFor = until - now()
+        if (validFor <= 0 || !notifications.areNotificationsEnabled()) return
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(if (shop == Shop.NORMAL) R.drawable.ic_shop else R.drawable.ic_mirage)
+            .setColor(ContextCompat.getColor(context, if (shop == Shop.NORMAL) R.color.notification_shop else R.color.notification_mirage))
+            .setContentTitle(content.title)
+            .setContentText(content.text.substringBefore('\n'))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(content.text))
+            .apply { if (content.fruits.isNotEmpty()) setLargeIcon(picture(content.fruits)) }
+            .setShowWhen(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(openShop(context))
+            .setAutoCancel(true)
+            .setTimeoutAfter(validFor)
+            .apply(finish)
+            .build()
+        notifications.notify(TAG, shop.ordinal, notification)
     }
 
     /** Up to four [fruits] together, to be recognised at a glance. */
@@ -187,6 +253,13 @@ class ShopNotices(
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    private fun lastCallAlarm(change: Long): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        0,
+        Intent(context, LastCallReceiver::class.java).putExtra(LastCallReceiver.CHANGE, change),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
     companion object {
         const val CHANNEL_ID = "loja"
 
@@ -197,6 +270,9 @@ class ShopNotices(
         const val DELAY_MS = 75_000L
 
         const val RETRY_MS = 2 * 60_000L
+
+        /** How long before a fruit leaves its last call comes. */
+        const val LAST_CALL_MS = 15 * 60_000L
 
         /** Side of the picture of the notification, in pixels. */
         private const val PICTURE = 256

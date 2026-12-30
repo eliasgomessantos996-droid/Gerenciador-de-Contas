@@ -15,6 +15,7 @@ import com.gerenciadordecontas.alarmsOf
 import com.gerenciadordecontas.data.StockRepository
 import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.stockPage
+import com.gerenciadordecontas.waitFor
 import java.io.IOException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -25,7 +26,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowAlarmManager
-import org.robolectric.shadows.ShadowLooper
 
 /** What fills the history with the app closed. */
 @RunWith(AndroidJUnit4::class)
@@ -117,15 +117,6 @@ class StockWatchTest {
     }
 
     // --- Everything together
-
-    private fun waitFor(what: String, condition: () -> Boolean) {
-        val limit = System.nanoTime() + 10_000_000_000
-        while (!condition() && System.nanoTime() < limit) {
-            ShadowLooper.idleMainLooper()
-            Thread.sleep(10)
-        }
-        assertTrue(what, condition())
-    }
 
     @Test
     fun `with the app closed each change goes to the history, also after the phone restarts`() {

@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,10 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -64,7 +61,6 @@ import com.gerenciadordecontas.ui.components.EmptyState
 import com.gerenciadordecontas.ui.components.IconBlock
 import com.gerenciadordecontas.ui.components.ScreenTitle
 import com.gerenciadordecontas.ui.components.SectionTitle
-import com.gerenciadordecontas.ui.components.SoftButton
 import com.gerenciadordecontas.ui.components.StatusLine
 import com.gerenciadordecontas.ui.components.cooldownColor
 import com.gerenciadordecontas.ui.components.popIn
@@ -140,7 +136,7 @@ fun TimerScreen(
                 )
             }
         }
-        if (showNoticeWarning) item("warning") { NoticeWarning(Modifier.animateItem()) }
+        if (showNoticeWarning) item("warning") { NoticeWarning(stringResource(R.string.notices_off_text), Modifier.animateItem()) }
 
         section("available", R.string.section_available, Palette.Sea, ready) { index, account ->
             TimerCard(
@@ -200,21 +196,6 @@ private fun summary(ready: List<Account>, waiting: List<Account>, now: State<Lon
         pluralStringResource(R.plurals.available_count, ready.size, ready.size)
     }
     return available + "  ·  " + stringResource(R.string.timer_next, durationText(Cooldown.remaining(next.readyAt, now.value)))
-}
-
-@Composable
-private fun NoticeWarning(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    BlockCard(modifier) {
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_notifications_off), null, Modifier.size(26.dp), tint = Palette.Gold)
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.notices_off_title), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(R.string.notices_off_text), style = MaterialTheme.typography.bodySmall, color = Palette.Mist)
-            }
-            SoftButton(stringResource(R.string.turn_on), { context.openNoticeSettings() }, color = Palette.Gold)
-        }
-    }
 }
 
 /** An account, its [status] and what can be done with it, at the side or below. */

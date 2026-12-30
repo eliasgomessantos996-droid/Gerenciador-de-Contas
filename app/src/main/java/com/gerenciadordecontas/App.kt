@@ -22,6 +22,7 @@ import com.gerenciadordecontas.data.Wallet
 import com.gerenciadordecontas.domain.parsePastSales
 import com.gerenciadordecontas.ui.spin.SpinWindow
 import com.gerenciadordecontas.widget.AccountWidgets
+import com.gerenciadordecontas.widget.ShopBoard
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -71,14 +72,19 @@ open class App : Application() {
 
     val widgets: AccountWidgets by lazy { AccountWidgets(this, repository.accounts) }
 
-    private val widgetUpdates = scope.launch(start = CoroutineStart.LAZY) { repository.accounts.collect(widgets::draw) }
+    val board: ShopBoard by lazy { ShopBoard(this, stock.state, marks.marks, shop.options) }
+
+    private val widgetUpdates = scope.launch(start = CoroutineStart.LAZY) {
+        launch { repository.accounts.collect(widgets::draw) }
+        launch { board.follow() }
+    }
 
     override fun onCreate() {
         super.onCreate()
         createNoticeChannels(this)
     }
 
-    /** From now on, any change in the accounts also shows in the widget. With the app closed, the receivers see to it. */
+    /** From now on, any change also shows outside the app. With the app closed, the receivers see to it. */
     fun keepWidgetsUpdated() {
         widgetUpdates.start()
     }
@@ -89,5 +95,6 @@ open class App : Application() {
         watch.schedule()
         presents.schedule()
         spin.restore(repository.accounts.first())
+        board.refresh()
     }
 }

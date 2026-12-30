@@ -13,6 +13,7 @@ import com.gerenciadordecontas.App
 import com.gerenciadordecontas.alarmsOf
 import com.gerenciadordecontas.data.AccountRepository.CooldownChange
 import com.gerenciadordecontas.domain.Cooldown
+import com.gerenciadordecontas.waitFor
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -22,7 +23,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowAlarmManager
-import org.robolectric.shadows.ShadowLooper
 
 /** The path the app takes while it is closed: system alarm, receiver, database, notification. */
 @RunWith(AndroidJUnit4::class)
@@ -45,15 +45,6 @@ class ReadyNoticesTest {
     }
 
     /** The receivers answer in the background. */
-    private fun waitFor(what: String, condition: () -> Boolean) {
-        val limit = System.nanoTime() + 10_000_000_000
-        while (!condition() && System.nanoTime() < limit) {
-            ShadowLooper.idleMainLooper()
-            Thread.sleep(10)
-        }
-        assertTrue(what, condition())
-    }
-
     @Test
     fun `the alarm is exact, wakes the phone and works while it sleeps`() {
         app.notices.schedule(1, 1_900_000_000_000)

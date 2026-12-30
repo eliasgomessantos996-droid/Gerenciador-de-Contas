@@ -39,6 +39,7 @@ import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitMark
+import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.domain.Worth
 import com.gerenciadordecontas.domain.formatCountdown
 import com.gerenciadordecontas.domain.search
@@ -70,6 +71,8 @@ import com.gerenciadordecontas.ui.theme.Palette
 fun AccountsScreen(
     accounts: List<Account>?,
     marks: Map<String, FruitMark>,
+    /** Where the fruits are on sale. Empty when nobody knows. */
+    onSale: Map<Fruit, List<Shop>>,
     now: State<Long>,
     onOpen: (Account) -> Unit,
     onOpenFruit: (Fruit) -> Unit,
@@ -132,12 +135,12 @@ fun AccountsScreen(
                 }
             }
             items(found?.stored.orEmpty(), key = { it.fruit.id }) {
-                StoredFruitCard(it, marks[it.fruit.id]?.value, onOpenFruit, onOpen, Modifier.animateItem())
+                StoredFruitCard(it, marks[it.fruit.id]?.value, onSale[it.fruit].orEmpty(), onOpenFruit, onOpen, Modifier.animateItem())
             }
             itemsIndexed(found?.accounts ?: all, key = { _, account -> account.id }) { index, account ->
                 AccountCard(account, marks, now, { onOpen(account) }, Modifier.animateItem().reveal(reveal, index + 1))
             }
-            found?.notStored?.ifEmpty { null }?.let { item("nobody") { NotStoredCard(it, onOpenFruit, Modifier.animateItem()) } }
+            found?.notStored?.ifEmpty { null }?.let { item("nobody") { NotStoredCard(it, onSale, onOpenFruit, Modifier.animateItem()) } }
         }
         AnimatedVisibility(
             visible = all.isNotEmpty(),

@@ -57,7 +57,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,6 +67,7 @@ import com.gerenciadordecontas.ui.AppViewModel.BackupState
 import com.gerenciadordecontas.ui.components.BackBar
 import com.gerenciadordecontas.ui.components.BlockCard
 import com.gerenciadordecontas.ui.components.SectionTitle
+import com.gerenciadordecontas.ui.rememberWidgetRequest
 import com.gerenciadordecontas.ui.screenPadding
 import com.gerenciadordecontas.ui.spin.WindowPermissionSheet
 import com.gerenciadordecontas.ui.spin.isAllowed
@@ -77,7 +77,6 @@ import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.timer.noticesEnabled
 import com.gerenciadordecontas.ui.timer.openNoticeSettings
 import java.time.LocalDate
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val MIN_BACKUP_PASSWORD = 6
@@ -148,15 +147,7 @@ fun SettingsScreen(viewModel: AppViewModel, hasAccounts: Boolean, onBack: () -> 
                 icon = R.drawable.ic_widget,
                 title = stringResource(R.string.widget_add),
                 text = stringResource(R.string.widget_add_text),
-                onClick = {
-                    scope.launch {
-                        // The home screen asks for a confirmation, in front of the app. Some phones block it and say nothing.
-                        if (viewModel.addWidget()) delay(1_500)
-                        if (lifecycle.currentState == Lifecycle.State.RESUMED) {
-                            viewModel.say { it.getString(R.string.widget_add_by_hand) }
-                        }
-                    }
-                },
+                onClick = rememberWidgetRequest(viewModel, viewModel::addWidget),
             )
             if (Build.MANUFACTURER.lowercase() in setOf("xiaomi", "redmi", "poco")) {
                 Text(

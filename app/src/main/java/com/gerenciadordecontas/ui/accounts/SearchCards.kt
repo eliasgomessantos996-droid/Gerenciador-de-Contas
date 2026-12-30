@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Fruit
+import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.domain.StoredFruit
 import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.ui.components.AccountTile
@@ -33,6 +34,7 @@ import com.gerenciadordecontas.ui.components.FruitBlock
 import com.gerenciadordecontas.ui.components.FruitChip
 import com.gerenciadordecontas.ui.components.StatusLine
 import com.gerenciadordecontas.ui.components.label
+import com.gerenciadordecontas.ui.shop.ShopMarks
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.theme.color
 
@@ -41,6 +43,7 @@ import com.gerenciadordecontas.ui.theme.color
 internal fun StoredFruitCard(
     stored: StoredFruit,
     value: Long?,
+    shops: List<Shop>,
     onOpenFruit: (Fruit) -> Unit,
     onOpenAccount: (Account) -> Unit,
     modifier: Modifier = Modifier,
@@ -55,7 +58,16 @@ internal fun StoredFruitCard(
             ) {
                 FruitBlock(fruit, 52.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(fruit.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            fruit.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (shops.isNotEmpty()) ShopMarks(shops)
+                    }
                     StatusLine(
                         stringResource(fruit.rarity.label) + "  ·  " + pluralStringResource(R.plurals.search_stored, stored.quantity, stored.quantity),
                         fruit.rarity.color,
@@ -101,12 +113,14 @@ private fun Owner(account: Account, fruit: Fruit, onClick: () -> Unit) {
 
 /** What was searched for and is in no account. */
 @Composable
-internal fun NotStoredCard(fruits: List<Fruit>, onOpenFruit: (Fruit) -> Unit, modifier: Modifier = Modifier) {
+internal fun NotStoredCard(fruits: List<Fruit>, onSale: Map<Fruit, List<Shop>>, onOpenFruit: (Fruit) -> Unit, modifier: Modifier = Modifier) {
     BlockCard(modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.search_nobody), style = MaterialTheme.typography.titleSmall, color = Palette.Mist)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (fruit in fruits) FruitChip(fruit, onClick = { onOpenFruit(fruit) })
+                for (fruit in fruits) {
+                    FruitChip(fruit, onClick = { onOpenFruit(fruit) }, badge = onSale[fruit]?.let { shops -> { ShopMarks(shops) } })
+                }
             }
         }
     }

@@ -61,6 +61,7 @@ import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.Trade
+import com.gerenciadordecontas.domain.byFruit
 import com.gerenciadordecontas.domain.wishedInShop
 import com.gerenciadordecontas.ui.Message.Next
 import com.gerenciadordecontas.ui.accounts.AccountFormScreen
@@ -179,6 +180,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
     val wishes = remember(marks) { marks.wishedInShop() }
     val presents by viewModel.presents.collectAsStateWithLifecycle()
     val now = rememberNow()
+    val onSale by remember(stock.stocks) { derivedStateOf { stock.stocks?.current(now.value)?.byFruit().orEmpty() } }
     val spinning by viewModel.spinning.collectAsStateWithLifecycle()
     val askToNotify = rememberNoticePermission()
     val goSpin = rememberGoSpin(viewModel, accounts.orEmpty())
@@ -247,6 +249,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                         AccountsScreen(
                             accounts = accounts,
                             marks = marks,
+                            onSale = onSale,
                             now = now,
                             onOpen = { nav.navigate(AccountRoute(it.id)) },
                             onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
@@ -399,7 +402,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                             },
                             onRefresh = viewModel::refreshStock,
                             onShare = { scope.launch { context.shareShops(stock.stocks?.current(now.value).orEmpty()) } },
-                            onAddWidget = {},
+                            onAddWidget = rememberWidgetRequest(viewModel, viewModel::addShopWidget),
                         )
                     }
                     screen<HistoryRoute> { entry ->
@@ -444,9 +447,11 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                         )
                     }
                     screen<FruitsRoute> {
+                        WhileVisible { viewModel.followStock() }
                         FruitsScreen(
                             accounts = accounts.orEmpty(),
                             marks = marks,
+                            onSale = onSale,
                             onOpen = { nav.navigate(FruitRoute(it.id)) },
                             onOpenValues = { nav.navigate(ValuesRoute) },
                         )

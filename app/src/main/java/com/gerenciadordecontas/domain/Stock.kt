@@ -57,3 +57,7 @@ fun Map<Shop, Stock>.best(wishes: Collection<Fruit>): BestOnSale? =
     flatMap { (shop, stock) -> stock.fruits.map { BestOnSale(shop, it, it in wishes) } }
         .filter { it.isWished || it.fruit.rarity >= Rarity.LEGENDARY }
         .minWithOrNull(compareByDescending<BestOnSale> { it.isWished }.thenBy(RarestFirst) { it.fruit }.thenBy { it.shop })
+
+/** Where each fruit is on sale, as far as it is known. */
+fun Map<Shop, Stock>.byFruit(): Map<Fruit, List<Shop>> =
+    flatMap { (shop, stock) -> (stock.fruits + FruitCatalog.alwaysSold).map { it to shop } }.groupBy({ it.first }, { it.second })

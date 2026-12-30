@@ -178,6 +178,9 @@
     <string name="shop_unknown">Também tem %s, que esta versão do app ainda não conhece.</string>
     <string name="shop_before">Antes: %s</string>
     <string name="shop_reading">Vendo o que tem…</string>
+    <string name="shop_not_known">Ainda não deu para ver o que está à venda agora.</string>
+    <string name="on_sale_normal">À venda na loja normal</string>
+    <string name="on_sale_mirage">À venda na Miragem</string>
     <string name="shop_offline">Sem conexão</string>
     <string name="shop_unavailable">Estoque indisponível</string>
     <string name="shop_waiting">Esperando o estoque novo aparecer no site…</string>
@@ -367,6 +370,7 @@
     <string name="shop_notices">Avisos da loja</string>
     <string name="shop_notices_what">O que merece um aviso, nos horários que você marcou:</string>
     <string name="shop_notices_off">Os sinos das duas lojas estão desligados. Toque em um deles para receber avisos.</string>
+    <string name="shop_notices_blocked">O celular está bloqueando as notificações do app, e nada da loja vai aparecer.</string>
     <string name="level_everything">Toda troca</string>
     <string name="level_legendary">Lendárias e míticas</string>
     <string name="level_mythical">Só míticas</string>
@@ -394,10 +398,35 @@
         <item quantity="one">Fica à venda até as %s.</item>
         <item quantity="other">Ficam à venda até as %s.</item>
     </plurals>
+    <string name="shop_notice_price">Custa %1$s de beli ou %2$s Robux.</string>
+    <string name="shop_notice_others">Também tem %s.</string>
     <string name="shop_notice_text">Dá uma olhada no jogo. A próxima troca é às %s.</string>
     <string name="shop_notice_wishes">Tem %s?</string>
+    <string name="last_call_title">Última chamada: %s</string>
+    <plurals name="last_call_normal">
+        <item quantity="one">Sai da loja às %s.</item>
+        <item quantity="other">Saem da loja às %s.</item>
+    </plurals>
+    <plurals name="last_call_mirage">
+        <item quantity="one">Sai da Miragem às %s.</item>
+        <item quantity="other">Saem da Miragem às %s.</item>
+    </plurals>
+    <plurals name="last_call_minutes">
+        <item quantity="one">Falta %d minuto.</item>
+        <item quantity="other">Faltam %d minutos.</item>
+    </plurals>
     <string name="either">%1$s ou %2$s</string>
     <string name="and">%1$s e %2$s</string>
+
+    <!-- The shops in the notification bar and on the home screen -->
+    <string name="pinned_channel_name">Loja fixa</string>
+    <string name="pinned_channel_description">Deixa na barra o que está à venda nas duas lojas. Nunca faz barulho.</string>
+    <string name="pinned_title">À venda agora</string>
+    <string name="pinned_shop">%1$s: %2$s</string>
+    <string name="pinned_off">Desligar</string>
+    <string name="board_failed">Não deu para ver. Toque aqui.</string>
+    <string name="shop_widget_name">Lojas de frutas</string>
+    <string name="shop_widget_description">Mostra o que está à venda nas duas lojas e quanto falta para elas mudarem.</string>
 
     <!-- Christmas presents -->
     <string name="present_next">Presente cai em</string>
@@ -476,6 +505,7 @@
     <string name="filter_all">Todas</string>
     <string name="filter_owned">Tenho</string>
     <string name="filter_wished">Quero</string>
+    <string name="filter_on_sale">À venda</string>
     <string name="no_wishes">Abra uma fruta e toque no coração para colocá-la na lista de desejos.</string>
     <string name="rarity_common">Comum</string>
     <string name="rarity_uncommon">Incomum</string>
@@ -719,7 +749,7 @@
     <string name="notice_test_text">Mostra agora uma notificação de exemplo</string>
     <string name="notice_test_name">Conta de teste</string>
     <string name="section_backup">Cópia de segurança</string>
-    <string name="backup_text">As contas só existem neste celular. Faça uma cópia antes de trocar de aparelho ou desinstalar o app.</string>
+    <string name="backup_text">As contas só existem neste celular. Faça uma cópia antes de trocar de aparelho ou desinstalar o app. Ela não leva o histórico das lojas.</string>
     <string name="backup_export">Salvar cópia</string>
     <string name="backup_export_text">Gera um arquivo protegido por senha</string>
     <string name="backup_import">Restaurar cópia</string>
@@ -746,6 +776,6 @@
     <string name="backup_nothing_new">Todas as contas da cópia já estavam aqui</string>
     <string name="section_about">Sobre</string>
     <string name="version">Versão %s</string>
-    <string name="about_offline">Suas contas e senhas ficam só neste celular. O app só usa a internet para ler o estoque da loja e a tabela de valores no site do Vulcan (vulcanvalues.com). O resto funciona sem internet.</string>
-    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas e dos gamepasses pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki.\n\nOs preços, os ataques e a explicação dos gamepasses (traduzidos e resumidos) e o histórico da loja são da wiki em inglês (blox-fruits.fandom.com). Os valores de troca que já vêm no app, para quando ele ainda não leu a tabela da internet, são da lista “Тир-Лист” da wiki em russo (blox-fruits.fandom.com/ru), feita por Mirozvorec1 e OswinDeira e adaptada para o app. Esses dados são de dezembro de 2026 e estão sob a licença CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0).\n\nO estoque da loja e a tabela de valores que se atualizam sozinhos são do Vulcan (vulcanvalues.com).</string>
+    <string name="about_offline">Suas contas e senhas ficam só neste celular. O app só usa a internet para ler o estoque da loja, a cada 2 horas, e a tabela de valores no site do Vulcan (vulcanvalues.com). O resto funciona sem internet.</string>
+    <string name="about_credits">App de fã, sem ligação com o Roblox ou com a Gamer Robot. As imagens das frutas e dos gamepasses pertencem aos criadores do Blox Fruits e vieram da Blox Fruits Wiki.\n\nOs preços, os ataques e a explicação dos gamepasses (traduzidos e resumidos) e o histórico da loja normal até a instalação são da wiki em inglês (blox-fruits.fandom.com). Os valores de troca que já vêm no app, para quando ele ainda não leu a tabela da internet, são da lista “Тир-Лист” da wiki em russo (blox-fruits.fandom.com/ru), feita por Mirozvorec1 e OswinDeira e adaptada para o app. Esses dados são de dezembro de 2026 e estão sob a licença CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0).\n\nO estoque da loja e a tabela de valores que se atualizam sozinhos são do Vulcan (vulcanvalues.com).</string>
 </resources>

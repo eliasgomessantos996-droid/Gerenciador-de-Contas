@@ -2,6 +2,7 @@ package com.gerenciadordecontas.domain
 
 import com.gerenciadordecontas.domain.Shop.MIRAGE
 import com.gerenciadordecontas.domain.Shop.NORMAL
+import com.gerenciadordecontas.ui.shop.where
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -76,5 +77,22 @@ class StockTest {
         assertEquals("in both, the shop that is always there", Shop.NORMAL, onSale.best(fruits("portal"))!!.shop)
         assertNull("nothing special", mapOf(Shop.NORMAL to Stock(start, fruits("light", "blade"))).best(fruits("dough")))
         assertNull(emptyMap<Shop, Stock>().best(emptyList()))
+    }
+
+    @Test
+    fun `where each fruit is on sale`() {
+        val onSale = mapOf(Shop.NORMAL to Stock(start, fruits("portal", "light")), Shop.MIRAGE to Stock(start, fruits("kitsune", "portal")))
+        assertEquals(
+            mapOf(
+                "portal" to listOf(Shop.NORMAL, Shop.MIRAGE),
+                "light" to listOf(Shop.NORMAL),
+                "kitsune" to listOf(Shop.MIRAGE),
+                // Nobody lists them, because they are always there.
+                "rocket" to listOf(Shop.NORMAL, Shop.MIRAGE),
+                "spin" to listOf(Shop.NORMAL, Shop.MIRAGE),
+            ),
+            onSale.byFruit().mapKeys { it.key.id },
+        )
+        assertTrue("nobody knows", emptyMap<Shop, Stock>().byFruit().isEmpty())
     }
 }

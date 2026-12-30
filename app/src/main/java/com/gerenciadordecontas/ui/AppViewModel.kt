@@ -73,6 +73,7 @@ class AppViewModel(app: App) : ViewModel() {
     private val readyNotices = app.notices
     private val spin = app.spin
     private val widgets = app.widgets
+    private val shopBoard = app.board
     private val files = app.contentResolver
 
     /**
@@ -258,6 +259,9 @@ class AppViewModel(app: App) : ViewModel() {
             }
         }
     }
+
+    /** Asks the home screen to add the widget of the shops. False when it has to be added there by hand. */
+    fun addShopWidget(): Boolean = shopBoard.requestPin()
 
     // --- Settings
 

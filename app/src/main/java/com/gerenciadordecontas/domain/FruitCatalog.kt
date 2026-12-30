@@ -83,8 +83,11 @@ object FruitCatalog {
     /** The ones that the shop can have: all but the mutations. */
     val sold: List<Fruit> = all.filter { it.beli != null }
 
-    /** The [sold] ones that are not always there. */
-    val rotating: List<Fruit> = sold.filterNot { it.isAlwaysSold }
+    /** The [sold] ones that are always there. */
+    val alwaysSold: List<Fruit> = sold.filter { it.isAlwaysSold }
+
+    /** The [sold] ones that come and go. */
+    val rotating: List<Fruit> = sold - alwaysSold.toSet()
 
     private val byId = all.associateBy { it.id }
     private val byName = all.associateBy { it.name.lowercase() }

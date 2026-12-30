@@ -24,6 +24,7 @@ import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.RarestFirst
+import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.ui.DockHeight
 import com.gerenciadordecontas.ui.components.IconBlock
 import com.gerenciadordecontas.ui.components.ItemTile
@@ -36,19 +37,35 @@ import com.gerenciadordecontas.ui.components.reveal
 import com.gerenciadordecontas.ui.components.sharedBlock
 import com.gerenciadordecontas.ui.edgeToEdge
 import com.gerenciadordecontas.ui.screenPadding
+import com.gerenciadordecontas.ui.shop.ShopMarks
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.theme.color
 
 /** Every fruit of the game, and which ones the user already has. */
 @Composable
-fun FruitsScreen(accounts: List<Account>, marks: Map<String, FruitMark>, onOpen: (Fruit) -> Unit, onOpenValues: () -> Unit) {
+fun FruitsScreen(
+    accounts: List<Account>,
+    marks: Map<String, FruitMark>,
+    /** Where the fruits are on sale. Empty when nobody knows. */
+    onSale: Map<Fruit, List<Shop>>,
+    onOpen: (Fruit) -> Unit,
+    onOpenValues: () -> Unit,
+) {
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(FruitFilter.ALL) }
     val owned = remember(accounts) {
         accounts.flatMap { it.fruits }.groupingBy { it.fruit.id }.fold(0) { total, fruit -> total + fruit.quantity }
     }
-    val groups = remember(filter, query, owned, marks) {
-        fruitGroups(FruitCatalog.all, filter, query, RarestFirst, isOwned = { it.id in owned }, isWished = { marks[it.id]?.wished == true })
+    val groups = remember(filter, query, owned, marks, onSale) {
+        fruitGroups(
+            FruitCatalog.all,
+            filter,
+            query,
+            RarestFirst,
+            isOwned = { it.id in owned },
+            isWished = { marks[it.id]?.wished == true },
+            isOnSale = { it in onSale },
+        )
     }
     val reveal = rememberReveal()
 
@@ -72,7 +89,7 @@ fun FruitsScreen(accounts: List<Account>, marks: Map<String, FruitMark>, onOpen:
         item("filters", span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 6.dp)) {
                 SearchField(query, { query = it }, stringResource(R.string.fruits_search))
-                FruitFilters(filter, { filter = it }, Modifier.edgeToEdge())
+                FruitFilters(filter, { filter = it }, Modifier.edgeToEdge(), FruitFilter.entries)
             }
         }
         if (groups.isEmpty()) {
@@ -94,6 +111,7 @@ fun FruitsScreen(accounts: List<Account>, marks: Map<String, FruitMark>, onOpen:
                     quantity = owned[fruit.id] ?: 0,
                     wished = mark?.wished == true,
                     value = mark?.value,
+                    badge = onSale[fruit]?.let { shops -> { ShopMarks(shops) } },
                 )
             }
             index += fruits.size

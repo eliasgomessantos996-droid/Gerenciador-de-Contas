@@ -178,9 +178,9 @@ fun FruitRow(fruits: List<Fruit>, modifier: Modifier = Modifier, max: Int = 5, s
     }
 }
 
-/** A fruit with its name, in a list that flows like text. */
+/** A fruit with its name, in a list that flows like text. The [badge] goes at the end. */
 @Composable
-fun FruitChip(fruit: Fruit, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun FruitChip(fruit: Fruit, onClick: () -> Unit, modifier: Modifier = Modifier, badge: (@Composable () -> Unit)? = null) {
     Row(
         modifier
             .clip(RoundedCornerShape(13.dp))
@@ -193,6 +193,7 @@ fun FruitChip(fruit: Fruit, onClick: () -> Unit, modifier: Modifier = Modifier) 
     ) {
         ItemImage(fruit, Modifier.size(32.dp))
         Text(fruit.name, style = MaterialTheme.typography.labelLarge)
+        badge?.invoke()
     }
 }
 
@@ -203,6 +204,7 @@ fun FruitChip(fruit: Fruit, onClick: () -> Unit, modifier: Modifier = Modifier) 
  * @param highlighted whether it is one the user has; the others are shown a little faded.
  * @param value trade value, shown instead of the [kind], which the colour already tells.
  * @param footer replaces the last line, for example with a stepper.
+ * @param badge goes in the lower corner of the picture.
  */
 @Composable
 fun ItemTile(
@@ -215,6 +217,7 @@ fun ItemTile(
     wished: Boolean = false,
     value: Long? = null,
     footer: (@Composable () -> Unit)? = null,
+    badge: (@Composable () -> Unit)? = null,
 ) {
     val color = item.color
     val shape = RoundedCornerShape(20.dp)
@@ -256,6 +259,7 @@ fun ItemTile(
                 )
             }
             if (quantity > 0) QuantityBadge(quantity, color, Modifier.align(Alignment.TopEnd))
+            if (badge != null) Box(Modifier.align(Alignment.BottomEnd)) { badge() }
         }
         Spacer(Modifier.height(4.dp))
         val nameStyle = MaterialTheme.typography.labelLarge

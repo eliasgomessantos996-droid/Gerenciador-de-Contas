@@ -77,6 +77,8 @@ import com.gerenciadordecontas.ui.groupedNumber
 import com.gerenciadordecontas.ui.screenPadding
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.theme.color
+import com.gerenciadordecontas.ui.timer.NoticeWarning
+import com.gerenciadordecontas.ui.timer.noticesEnabled
 
 /** Where the shops lead to. */
 @Immutable
@@ -174,15 +176,18 @@ fun ShopScreen(
         item("wishes") { WishesCard(wishes, onSale, past, now, links.onPast, links.onWishes, Modifier.animateItem().reveal(reveal, 3)) }
         item("beli") { BeliCard(beli, onSale, best, onEdit = { typingBeli = true }, Modifier.animateItem()) }
         item("notices") {
-            NoticesCard(
-                options = options,
-                wishes = wishes,
-                areOn = notices.values.any { it.isNotEmpty() },
-                onChoose = onChooseOptions,
-                onChooseWishes = links.onWishes,
-                onAddWidget = onAddWidget,
-                modifier = Modifier.animateItem(),
-            )
+            val areOn = notices.values.any { it.isNotEmpty() }
+            Column(Modifier.animateItem(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                NoticesCard(
+                    options = options,
+                    wishes = wishes,
+                    areOn = areOn,
+                    onChoose = onChooseOptions,
+                    onChooseWishes = links.onWishes,
+                    onAddWidget = onAddWidget,
+                )
+                if ((areOn || options.lastCall || options.pinned) && !noticesEnabled()) NoticeWarning(stringResource(R.string.shop_notices_blocked))
+            }
         }
         item("credit") {
             Text(

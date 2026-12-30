@@ -1,5 +1,7 @@
 package com.gerenciadordecontas.ui
 
+import android.app.NotificationManager
+import android.content.Context
 import android.provider.Settings
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -26,6 +28,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -43,6 +46,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.TestApp
@@ -75,6 +79,7 @@ import com.gerenciadordecontas.domain.TradeItem
 import com.gerenciadordecontas.domain.Trend
 import com.gerenciadordecontas.domain.ValueList
 import com.gerenciadordecontas.domain.ValueTable
+import com.gerenciadordecontas.domain.byFruit
 import com.gerenciadordecontas.domain.wishedInShop
 import com.gerenciadordecontas.pastSales
 import com.gerenciadordecontas.shopPast
@@ -122,6 +127,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -240,6 +246,8 @@ class ScreensTest {
             ),
         )
 
+    private val onSale get() = stock.stocks!!.current(time).byFruit()
+
     private val past get() = shopPast(time, stock.stocks)
 
     private val stats = RollStats(total = 42, times = mapOf("rocket" to 11, "spin" to 9, "dough" to 1, "flame" to 7, "ice" to 5))
@@ -280,7 +288,7 @@ class ScreensTest {
 
     @Test
     fun accounts() {
-        show("01-contas", Tab.ACCOUNTS) { AccountsScreen(accounts, marks, it, {}, {}, {}, {}, {}) }
+        show("01-contas", Tab.ACCOUNTS) { AccountsScreen(accounts, marks, emptyMap(), it, {}, {}, {}, {}, {}) }
         compose.onNodeWithText("7 contas  ·  3 disponíveis").assertIsDisplayed()
         compose.onNodeWithText("Libera em 1:58:00").assertIsDisplayed()
         compose.onNodeWithText("Tudo guardado").assertIsDisplayed()
@@ -290,21 +298,21 @@ class ScreensTest {
 
     @Test
     fun `accounts with fruits that have no value yet`() {
-        show("52-contas-sem-valores", Tab.ACCOUNTS) { AccountsScreen(accounts, without("werewolf", "portal"), it, {}, {}, {}, {}, {}) }
+        show("52-contas-sem-valores", Tab.ACCOUNTS) { AccountsScreen(accounts, without("werewolf", "portal"), emptyMap(), it, {}, {}, {}, {}, {}) }
         compose.onNodeWithContentDescription("3,09B + ?").assertIsDisplayed()
         compose.onNodeWithText("2,5B + ?").assertIsDisplayed()
     }
 
     @Test
     fun `no accounts`() {
-        show("02-contas-vazio", Tab.ACCOUNTS) { AccountsScreen(emptyList(), marks, it, {}, {}, {}, {}, {}) }
+        show("02-contas-vazio", Tab.ACCOUNTS) { AccountsScreen(emptyList(), marks, emptyMap(), it, {}, {}, {}, {}, {}) }
         compose.onNodeWithText("Nenhuma conta por aqui").assertIsDisplayed()
     }
 
     @Test
     fun `searching for a fruit in the accounts`() {
         val more = accounts.map { if (it.id == 3L) it.copy(fruits = listOf(OwnedFruit(FruitCatalog.find("kitsune")!!, 2))) else it }
-        show("80-busca-fruta", Tab.ACCOUNTS) { AccountsScreen(more, marks, it, {}, {}, {}, {}, {}) }
+        show("80-busca-fruta", Tab.ACCOUNTS) { AccountsScreen(more, marks, onSale, it, {}, {}, {}, {}, {}) }
         compose.onNode(hasSetTextAction()).performTextInput("kitsune")
         photograph("80-busca-fruta")
         compose.onNodeWithText("Mítica  ·  3 guardadas").assertIsDisplayed()
@@ -465,6 +473,28 @@ class ScreensTest {
         photograph("126-loja-avisos-ligados")
         assertEquals(ShopNoticeOptions(NoticeLevel.MYTHICAL, lastCall = true, pinned = true), noticeOptions)
         compose.onNodeWithText("Última chamada").assertIsOn()
+        assertEquals("", opened)
+    }
+
+    @Test
+    fun `the phone does not let the notices of the shops through`() {
+        shadowOf(ApplicationProvider.getApplicationContext<Context>().getSystemService<NotificationManager>()!!).setNotificationsEnabled(false)
+        showShop("167-loja-avisos-bloqueados")
+        scrollPast("Pôr a loja na tela inicial", 300)
+        compose.onNodeWithText("Avisos desligados").assertDoesNotExist()
+        compose.onNodeWithText("Loja fixa nas notificações").performClick()
+        scrollPast("Avisos desligados")
+        photograph("167-loja-avisos-bloqueados")
+        compose.onNodeWithText("Avisos desligados").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a last call needs to know what the user is looking for`() {
+        showShop("166-loja-sem-desejos", marks = emptyMap())
+        scrollPast("Pôr a loja na tela inicial")
+        compose.onNodeWithText("Última chamada").performClick()
+        assertTrue(noticeOptions.lastCall)
+        assertEquals("wishes", opened)
     }
 
     @Test
@@ -759,13 +789,36 @@ class ScreensTest {
 
     @Test
     fun fruits() {
-        show("06-frutas", Tab.FRUITS) { FruitsScreen(accounts, marks, {}, {}) }
+        show("06-frutas", Tab.FRUITS) { FruitsScreen(accounts, marks, onSale, {}, {}) }
         compose.onNodeWithText("47 frutas  ·  20 nas suas contas").assertIsDisplayed()
         compose.onNodeWithContentDescription("Dragon (East), Mítica").assertIsDisplayed()
         compose.onNodeWithText("Quero").performClick()
         photograph("07-frutas-desejos")
         compose.onNodeWithContentDescription("Kitsune, Mítica").assertIsDisplayed()
         compose.onNodeWithContentDescription("Dragon (East), Mítica").assertDoesNotExist()
+
+        // Both shops, one of them, and what is always there.
+        compose.onNodeWithText("À venda").performClick()
+        photograph("164-frutas-a-venda")
+        val signs = mapOf(
+            "Kitsune, Mítica" to listOf("À venda na loja normal"),
+            "Dragon (East), Mítica" to listOf("À venda na Miragem"),
+            "Spike, Comum" to listOf("À venda na loja normal", "À venda na Miragem"),
+        )
+        for ((fruit, shops) in signs) {
+            scrollTo(fruit.substringBefore(','))
+            for (shop in shops) compose.onNode(hasContentDescription(fruit) and hasContentDescription(shop)).assertExists()
+        }
+        compose.onNodeWithContentDescription("Dough, Mítica").assertDoesNotExist()
+        scrollTo("Rocket")
+        compose.onNode(hasContentDescription("Rocket, Comum") and hasContentDescription("À venda na Miragem")).assertExists()
+    }
+
+    @Test
+    fun `the fruits when nobody knows what is on sale`() {
+        show("165-frutas-loja-desconhecida", Tab.FRUITS) { FruitsScreen(accounts, marks, emptyMap(), {}, {}) }
+        compose.onNodeWithText("À venda").performClick()
+        compose.onNodeWithText("Ainda não deu para ver o que está à venda agora.").assertIsDisplayed()
     }
 
     // --- What came out
@@ -1697,7 +1750,7 @@ class ScreensTest {
     fun `large text in the search and in the suggestions`() {
         var searching by mutableStateOf(true)
         show("88-letra-grande-busca", fontScale = 1.5f) {
-            if (searching) AccountsScreen(accounts, marks, it, {}, {}, {}, {}, {}) else SuggestionsScreen(items("tiger"), accounts, marks, {}, {})
+            if (searching) AccountsScreen(accounts, marks, emptyMap(), it, {}, {}, {}, {}, {}) else SuggestionsScreen(items("tiger"), accounts, marks, {}, {})
         }
         compose.onNode(hasSetTextAction()).performTextInput("dragon")
         photograph("88-letra-grande-busca")

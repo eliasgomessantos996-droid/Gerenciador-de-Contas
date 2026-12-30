@@ -317,7 +317,10 @@ internal fun NoticesCard(
                 stringResource(R.string.last_call),
                 stringResource(R.string.last_call_text),
                 options.lastCall,
-                { onChoose(options.copy(lastCall = it)) },
+                {
+                    onChoose(options.copy(lastCall = it))
+                    if (it && wishes.isEmpty()) onChooseWishes()
+                },
             )
             Option(
                 R.drawable.ic_pin,

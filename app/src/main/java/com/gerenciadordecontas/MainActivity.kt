@@ -64,6 +64,12 @@ class MainActivity : ComponentActivity() {
         (application as App).spinWindow.close() // The app itself asks the same, and the window would be in the way.
     }
 
+    override fun onResume() {
+        super.onResume()
+        val app = application as App
+        app.scope.launch { app.board.refresh() } // The user may have just let the app show notifications.
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)

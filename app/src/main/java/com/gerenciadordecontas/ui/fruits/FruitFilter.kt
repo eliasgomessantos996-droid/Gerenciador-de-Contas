@@ -27,11 +27,17 @@ enum class FruitFilter(val rarity: Rarity? = null) {
     ALL,
     OWNED,
     WISHED,
+    ON_SALE,
     MYTHICAL(Rarity.MYTHICAL),
     LEGENDARY(Rarity.LEGENDARY),
     RARE(Rarity.RARE),
     UNCOMMON(Rarity.UNCOMMON),
-    COMMON(Rarity.COMMON),
+    COMMON(Rarity.COMMON);
+
+    companion object {
+        /** For choosing a fruit, whatever the shops have. */
+        val withoutShops: List<FruitFilter> = entries - ON_SALE
+    }
 }
 
 /** The [fruits] to show, grouped by rarity. A search looks at all of them, whatever the filter. */
@@ -42,12 +48,14 @@ fun fruitGroups(
     order: Comparator<Fruit>,
     isOwned: (Fruit) -> Boolean,
     isWished: (Fruit) -> Boolean,
+    isOnSale: (Fruit) -> Boolean = { false },
 ): Map<Rarity, List<Fruit>> = fruits
     .filter { fruit ->
         when {
             query.isNotBlank() -> fruit.matches(query)
             filter == FruitFilter.OWNED -> isOwned(fruit)
             filter == FruitFilter.WISHED -> isWished(fruit)
+            filter == FruitFilter.ON_SALE -> isOnSale(fruit)
             else -> filter.rarity == null || fruit.rarity == filter.rarity
         }
     }
@@ -55,7 +63,12 @@ fun fruitGroups(
     .groupBy { it.rarity }
 
 @Composable
-fun FruitFilters(selected: FruitFilter, onSelect: (FruitFilter) -> Unit, modifier: Modifier = Modifier) {
+fun FruitFilters(
+    selected: FruitFilter,
+    onSelect: (FruitFilter) -> Unit,
+    modifier: Modifier = Modifier,
+    filters: List<FruitFilter> = FruitFilter.withoutShops,
+) {
     Row(
         modifier
             .horizontalScroll(rememberScrollState())
@@ -63,18 +76,23 @@ fun FruitFilters(selected: FruitFilter, onSelect: (FruitFilter) -> Unit, modifie
             .padding(PaddingValues(horizontal = 16.dp)),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        FruitFilter.entries.forEach { filter ->
+        filters.forEach { filter ->
             val text = when (filter) {
                 FruitFilter.ALL -> R.string.filter_all
                 FruitFilter.OWNED -> R.string.filter_owned
                 FruitFilter.WISHED -> R.string.filter_wished
+                FruitFilter.ON_SALE -> R.string.filter_on_sale
                 else -> filter.rarity!!.label
             }
             FilterBlock(
                 stringResource(text),
                 selected = filter == selected,
                 onClick = { onSelect(filter) },
-                color = filter.rarity?.color ?: if (filter == FruitFilter.WISHED) Palette.Heart else Palette.Foam,
+                color = when (filter) {
+                    FruitFilter.WISHED -> Palette.Heart
+                    FruitFilter.ON_SALE -> Palette.Tide
+                    else -> filter.rarity?.color ?: Palette.Foam
+                },
             )
         }
     }
@@ -88,6 +106,7 @@ internal fun NoFruits(filter: FruitFilter, query: String, @StringRes notFound: I
             when {
                 query.isNotBlank() -> notFound
                 filter == FruitFilter.WISHED -> R.string.no_wishes
+                filter == FruitFilter.ON_SALE -> R.string.shop_not_known
                 else -> R.string.no_fruits_title
             },
         ),

@@ -6,7 +6,9 @@ import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
+import androidx.compose.foundation.layout.size
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -15,8 +17,11 @@ import com.gerenciadordecontas.TestApp
 import com.gerenciadordecontas.alarmsOf
 import com.gerenciadordecontas.data.StockRepository
 import com.gerenciadordecontas.domain.FruitCatalog
+import com.gerenciadordecontas.domain.NoticeLevel
 import com.gerenciadordecontas.domain.Shop
+import com.gerenciadordecontas.domain.ShopNoticeOptions
 import com.gerenciadordecontas.stockPage
+import com.gerenciadordecontas.waitFor
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -28,7 +33,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowAlarmManager
-import org.robolectric.shadows.ShadowLooper
 
 /** The notice of the shops, which has to come with the app closed. */
 @RunWith(AndroidJUnit4::class)
@@ -41,7 +45,7 @@ class ShopNoticesTest {
     /** What the site answers. Nothing, to begin with. */
     private var page: () -> String = { throw IOException() }
     private var time = 100 * Shop.NORMAL.cycleMs + 5_000
-    private val next = Shop.NORMAL.nextChange(time)
+    private var next = Shop.NORMAL.nextChange(time)
     private val shop = ShopNotices(app, StockRepository(app, download = { page() }, now = { time })) { time }
 
     private fun sell(shop: Shop, vararg fruits: String, at: Long = next) {
@@ -58,19 +62,17 @@ class ShopNoticesTest {
         }
     }
 
-    private fun waitFor(what: String, condition: () -> Boolean) {
-        val limit = System.nanoTime() + 10_000_000_000
-        while (!condition() && System.nanoTime() < limit) {
-            ShadowLooper.idleMainLooper()
-            Thread.sleep(10)
-        }
-        assertTrue(what, condition())
-    }
-
     private fun alarmTime() = alarms.alarmsOf<ShopReceiver>().single().triggerAtMs
     private fun notification(): Notification = notifications.allNotifications.single()
     private fun title() = shadowOf(notification()).contentTitle.toString()
     private fun text() = shadowOf(notification()).bigText.toString()
+
+    /** The same time of the following day, with nothing in the notification bar. */
+    private fun tomorrow() {
+        next += 24 * 3_600_000L
+        time = next - 60_000
+        app.getSystemService<NotificationManager>()!!.cancelAll()
+    }
 
     /** The alarm of the change at [next] goes off a moment later. */
     private fun deliver(vararg wishes: String, to: Shop = Shop.NORMAL, isSecondTry: Boolean = false) {
@@ -164,8 +166,66 @@ class ShopNoticesTest {
         sell(Shop.NORMAL, "Blade", "Kitsune", "Spike")
         deliver("kitsune", "dough")
         assertEquals("Kitsune está na loja!", title())
-        assertTrue(text(), text().startsWith("Fica à venda até as "))
+        assertTrue(text(), Regex("Fica à venda até as .*\\.\nCusta 8M de beli ou 4\\.000 Robux\\.").matches(text()))
         assertNotNull(notification().getLargeIcon())
+    }
+
+    @Test
+    fun `it can tell only about what is rare, and always about what the user is looking for`() {
+        shop.choose(Shop.NORMAL, Shop.NORMAL.everyChange)
+        shop.choose(ShopNoticeOptions(level = NoticeLevel.LEGENDARY))
+        sell(Shop.NORMAL, "Blade", "Light", "Spike")
+        deliver("dough")
+        assertEquals(0, notifications.size())
+
+        tomorrow()
+        sell(Shop.NORMAL, "Blade", "Light", "Portal", "Phoenix")
+        deliver("dough")
+        assertEquals("Portal e Phoenix estão na loja!", title())
+        assertTrue(text(), Regex("Ficam à venda até as .*\\.").matches(text()))
+
+        tomorrow()
+        sell(Shop.NORMAL, "Blade", "Light", "Portal", "Phoenix")
+        deliver("light")
+        assertEquals("Light está na loja!", title())
+        assertTrue(text(), text().endsWith("\nTambém tem Portal e Phoenix."))
+
+        tomorrow()
+        sell(Shop.NORMAL, "Blade", "Light", "Portal", "Phoenix")
+        shop.choose(ShopNoticeOptions(level = NoticeLevel.MYTHICAL))
+        deliver()
+        assertEquals("none of them is mythical", 0, notifications.size())
+    }
+
+    @Test
+    fun `it can tell everything also to who is looking for a fruit`() {
+        shop.choose(Shop.NORMAL, Shop.NORMAL.everyChange)
+        shop.choose(ShopNoticeOptions(level = NoticeLevel.EVERYTHING))
+        sell(Shop.NORMAL, "Blade", "Light", "Spike")
+        deliver("light", "dough")
+        assertEquals("Light está na loja!", title())
+        assertTrue(text(), text().endsWith("\nTambém tem Spike e Blade."))
+
+        tomorrow()
+        sell(Shop.NORMAL, "Blade", "Light", "Spike")
+        deliver("dough")
+        assertEquals("A loja atualizou", title())
+        assertTrue(text(), text().startsWith("Light, Spike e Blade.\n"))
+    }
+
+    @Test
+    fun `a fruit that is newer than the app is worth a notice, but not to who only wants another`() {
+        shop.choose(Shop.NORMAL, Shop.NORMAL.everyChange)
+        sell(Shop.NORMAL, "Blade", "Nova")
+        deliver("dough")
+        assertEquals(0, notifications.size())
+
+        tomorrow()
+        sell(Shop.NORMAL, "Blade", "Nova")
+        shop.choose(ShopNoticeOptions(level = NoticeLevel.MYTHICAL))
+        deliver("dough")
+        assertEquals("A loja atualizou", title())
+        assertTrue(text(), text().startsWith("Nova.\nA próxima troca é às "))
     }
 
     @Test
@@ -185,6 +245,82 @@ class ShopNoticesTest {
         deliver("kitsune")
         deliver("kitsune", to = Shop.MIRAGE)
         assertEquals(setOf("Kitsune está na loja!", "Kitsune está na Miragem!"), notifications.allNotifications.map { shadowOf(it).contentTitle }.toSet())
+    }
+
+    // --- Last call
+
+    private val lastCall get() = alarms.alarmsOf<LastCallReceiver>().single()
+
+    /** The alarm before [change] goes off. */
+    private fun lastCall(change: Long, vararg wishes: String) {
+        time = change - ShopNotices.LAST_CALL_MS
+        runBlocking { shop.deliverLastCall(change, wishes.map { FruitCatalog.find(it)!! }) }
+    }
+
+    @Test
+    fun `there is a last call before every change, if the user asks for it`() {
+        shop.schedule()
+        assertTrue(alarms.alarmsOf<LastCallReceiver>().isEmpty())
+        shop.choose(ShopNoticeOptions(lastCall = true))
+        val change = Shop.MIRAGE.nextChange(time)
+        assertEquals(change - ShopNotices.LAST_CALL_MS, lastCall.triggerAtMs)
+        assertEquals(ShadowAlarmManager.WINDOW_EXACT, lastCall.windowLengthMs)
+        assertTrue(lastCall.isAllowWhileIdle)
+
+        lastCall(change)
+        assertEquals("and then before the following one", next - ShopNotices.LAST_CALL_MS, lastCall.triggerAtMs)
+        time = next - ShopNotices.LAST_CALL_MS + 60_000
+        shop.schedule()
+        assertEquals("there is no time for this one", next + Shop.MIRAGE.cycleMs - ShopNotices.LAST_CALL_MS, lastCall.triggerAtMs)
+
+        assertEquals("it is remembered", ShopNoticeOptions(lastCall = true), ShopNotices(app, app.stock).options.value)
+        shop.choose(ShopNoticeOptions())
+        assertTrue(alarms.alarmsOf<LastCallReceiver>().isEmpty())
+    }
+
+    @Test
+    fun `the last call names what is about to leave, and takes the place of the notice of when it came`() {
+        shop.choose(Shop.NORMAL, Shop.NORMAL.everyChange)
+        shop.choose(ShopNoticeOptions(lastCall = true))
+        sell(Shop.NORMAL, "Kitsune", "Dough", "Light")
+        deliver("kitsune", "dough", "tiger")
+        assertEquals("Kitsune e Dough estão na loja!", title())
+
+        lastCall(next + Shop.MIRAGE.cycleMs, "kitsune", "dough", "tiger")
+        assertEquals("only the island is about to change", "Kitsune e Dough estão na loja!", title())
+        lastCall(next + Shop.NORMAL.cycleMs, "kitsune", "dough", "tiger")
+        assertEquals("Última chamada: Kitsune e Dough", title())
+        assertTrue(text(), Regex("Saem da loja às .*\\. Faltam 15 minutos\\.").matches(text()))
+        assertTrue(notification().extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN))
+        assertEquals(next + Shop.NORMAL.cycleMs, notification().`when`)
+        assertEquals(ShopNotices.LAST_CALL_MS, notification().timeoutAfter)
+    }
+
+    @Test
+    fun `there is no hurry for what the other shop still has, and what leaves both is told once`() {
+        shop.choose(ShopNoticeOptions(lastCall = true))
+        page = { stockPage(mapOf(Shop.NORMAL to Board(next, listOf("Kitsune")), Shop.MIRAGE to Board(Shop.MIRAGE.lastChange(time), listOf("Kitsune", "Dough")))) }
+        lastCall(next + Shop.MIRAGE.cycleMs, "kitsune")
+        assertEquals(0, notifications.size())
+        lastCall(next + Shop.MIRAGE.cycleMs, "kitsune", "dough")
+        assertEquals("Última chamada: Dough", title())
+        assertTrue(text(), text().startsWith("Sai da Miragem às "))
+        app.getSystemService<NotificationManager>()!!.cancelAll()
+        lastCall(next + Shop.NORMAL.cycleMs, "kitsune")
+        assertEquals("Última chamada: Kitsune", title())
+        assertTrue(text(), text().startsWith("Sai da loja às "))
+    }
+
+    @Test
+    fun `a last call that comes too late says nothing`() {
+        shop.choose(ShopNoticeOptions(lastCall = true))
+        sell(Shop.NORMAL, "Kitsune")
+        time = next + Shop.NORMAL.cycleMs + 1_000
+        runBlocking { shop.deliverLastCall(next + Shop.NORMAL.cycleMs, listOf(FruitCatalog.find("kitsune")!!)) }
+        assertEquals(0, notifications.size())
+        time = next + Shop.NORMAL.cycleMs - 50_000 // The phone was saving battery.
+        runBlocking { shop.deliverLastCall(next + Shop.NORMAL.cycleMs, listOf(FruitCatalog.find("kitsune")!!)) }
+        assertTrue(text(), text().endsWith(" Falta 1 minuto."))
     }
 
     // --- When the site does not help

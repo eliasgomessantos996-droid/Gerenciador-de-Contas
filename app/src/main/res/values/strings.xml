@@ -226,7 +226,7 @@
     <string name="dealer_third_sea">Terceiro Mar</string>
     <string name="dealer_third_sea_text">Em Port Town e na Mansão.</string>
     <string name="dealer_same">Tanto faz onde</string>
-    <string name="dealer_same_text">O vendedor tem o mesmo em todas as ilhas e em todos os servidores.</string>
+    <string name="dealer_same_text">O vendedor tem o mesmo em todas as ilhas e em todos os servidores. Rocket e Spin nunca saem da loja, por isso o app não mostra os dois.</string>
     <string name="dealer_careful">Cuidado ao comprar</string>
     <string name="dealer_careful_text">A fruta comprada com beli entra na hora no lugar da que a conta está usando. Não dá para guardar nem trocar.</string>
     <string name="mirage_guide">Como achar a Miragem</string>
@@ -241,7 +241,7 @@
     <string name="mirage_dealer">Onde fica o vendedor</string>
     <string name="mirage_dealer_text">O lugar muda a cada vez, e a névoa atrapalha. Procurem em 2 ou 3 pessoas e liguem o Fast Mode do jogo, que tira quase toda a névoa.</string>
     <string name="mirage_same">O que ele tem</string>
-    <string name="mirage_same_text">O mesmo em todos os servidores: é o que o app mostra. São pelo menos 7 frutas, e as caras vêm mais do que na loja normal.</string>
+    <string name="mirage_same_text">O mesmo em todos os servidores: é o que o app mostra. São pelo menos 5 frutas, fora Rocket e Spin, que nunca saem da loja. As caras vêm mais do que na loja normal.</string>
     <string name="guide_source">Dicas da Blox Fruits Wiki, que é feita por fãs (CC\u00A0BY-SA\u00A03.0).</string>
     <!-- The past of the shops -->
     <string name="past_now">Na loja agora</string>

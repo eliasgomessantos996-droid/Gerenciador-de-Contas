@@ -2,7 +2,7 @@
 
 App Android para cuidar das suas contas secundárias do Roblox no **Blox Fruits**: guarda nome, senha e frutas de cada uma, avisa quando já dá para rodar outra fruta e ajuda a decidir as trocas.
 
-![Telas do app: contador de tempo com as duas lojas, janelinha por cima do jogo, frutas à venda, valores de troca, troca com um gamepass, ficha de uma fruta, busca por uma fruta e widget](docs/telas.webp)
+![Telas do app: contador de tempo com as duas lojas, janelinha por cima do jogo, aba da loja, última vez de cada fruta, calendário de uma fruta na loja, valores de troca, troca com um gamepass e widget da loja](docs/telas.webp)
 
 ## O que ele faz
 

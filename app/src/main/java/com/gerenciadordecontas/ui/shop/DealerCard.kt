@@ -25,7 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -146,7 +146,7 @@ private fun GradeLine(share: Double) {
 @Composable
 private fun OnSale(fruits: List<Fruit>, marks: Map<String, FruitMark>, wishes: List<Fruit>, beli: Long?, onOpen: (Fruit) -> Unit) {
     val gap = 8
-    val columns = ((LocalConfiguration.current.screenWidthDp - 60 + gap) / (92 + gap)).coerceAtLeast(2)
+    val columns = ((LocalWindowInfo.current.containerDpSize.width.value.toInt() - 60 + gap) / (92 + gap)).coerceAtLeast(2)
     Column(verticalArrangement = Arrangement.spacedBy(gap.dp)) {
         fruits.chunked(columns).forEach { row ->
             Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(gap.dp)) {

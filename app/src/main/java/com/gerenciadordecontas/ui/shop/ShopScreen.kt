@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
@@ -113,6 +115,7 @@ fun ShopScreen(
     onRefresh: () -> Unit,
     onShare: () -> Unit,
     onAddWidget: () -> Unit,
+    list: LazyListState = rememberLazyListState(),
 ) {
     val wishes = remember(marks) { marks.wishedInShop() }
     val onSale by remember(stock.stocks) { derivedStateOf { stock.stocks?.current(now.value).orEmpty() } }
@@ -123,6 +126,7 @@ fun ShopScreen(
 
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = list,
         contentPadding = screenPadding(bottom = DockHeight + 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {

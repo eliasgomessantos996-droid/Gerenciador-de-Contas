@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
@@ -123,6 +125,7 @@ fun TradeScreen(
     onOpenFruit: (Fruit) -> Unit,
     /** Null when there is no fruit in any account to make a suggestion with. */
     onSuggest: (() -> Unit)?,
+    list: LazyListState = rememberLazyListState(),
 ) {
     val result = remember(trade, marks) { TradeResult(trade, marks) }
     var open by remember { mutableStateOf<Pair<Trade.Side, Int>?>(null) }
@@ -153,6 +156,7 @@ fun TradeScreen(
 
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = list,
         contentPadding = screenPadding(bottom = DockHeight + 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {

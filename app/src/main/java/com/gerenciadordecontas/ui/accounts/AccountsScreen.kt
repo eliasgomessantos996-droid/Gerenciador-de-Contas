@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -79,6 +81,7 @@ fun AccountsScreen(
     onAdd: () -> Unit,
     onOpenValues: () -> Unit,
     onSettings: () -> Unit,
+    list: LazyListState = rememberLazyListState(),
 ) {
     val all = accounts.orEmpty()
     var query by rememberSaveable { mutableStateOf("") }
@@ -90,6 +93,7 @@ fun AccountsScreen(
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
+            state = list,
             contentPadding = screenPadding(bottom = DockHeight + if (all.isEmpty()) 16.dp else 88.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

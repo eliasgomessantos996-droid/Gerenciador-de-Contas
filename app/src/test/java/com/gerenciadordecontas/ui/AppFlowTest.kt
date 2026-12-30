@@ -651,6 +651,31 @@ class AppFlowTest {
     }
 
     @Test
+    fun `a notification and the tab that is already open go to the top`() {
+        openShop()
+        scrollTo("Pôr a loja na tela inicial")
+        compose.onNodeWithText("Quando veio? Busque uma fruta").assertDoesNotExist()
+        openFromOutside(MainActivity::openShop)
+        waitFor("Quando veio? Busque uma fruta")
+
+        scrollTo("Pôr a loja na tela inicial")
+        tap("Loja")
+        waitFor("Quando veio? Busque uma fruta")
+
+        // The other tabs stay where they were, unless they are asked for again.
+        tap("Frutas")
+        waitFor("Buscar fruta")
+        scrollTo("Rocket")
+        tap("Loja")
+        waitFor("Quando veio? Busque uma fruta")
+        tap("Frutas")
+        waitFor("Rocket")
+        compose.onNodeWithText("Buscar fruta").assertDoesNotExist()
+        tap("Frutas")
+        waitFor("Buscar fruta")
+    }
+
+    @Test
     fun `the icon of the app leads straight to the search in the history`() {
         openFromOutside { Intent("com.gerenciadordecontas.OPEN_HISTORY").setClass(it, MainActivity::class.java) }
         waitFor("Histórico das lojas")

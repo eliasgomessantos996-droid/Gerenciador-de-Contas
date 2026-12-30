@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -191,6 +193,9 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
     val current by nav.currentBackStackEntryAsState()
     val tab = current?.tab()
     val lastTab = rememberLast(tab) ?: Tab.ACCOUNTS
+    // They are here, and not in the screens, because the dock and the notifications can ask for the top of a tab.
+    val lists = Tab.entries.associateWith { rememberLazyListState() }
+    val fruitGrid = rememberLazyGridState()
     var trade by rememberSaveable(stateSaver = TradeSaver) { mutableStateOf(Trade()) }
     val available by remember { derivedStateOf { accounts.orEmpty().count { Cooldown.isReady(it.readyAt, now.value) } } }
 
@@ -198,9 +203,11 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
     WhileVisible { viewModel.followValues() }
     LaunchedEffect(requests) {
         requests.collect { place ->
+            val asked = if (place == MainActivity.Place.TIMER) Tab.TIMER else Tab.SHOP
             nav.closeScreens()
-            nav.openTab(if (place == MainActivity.Place.TIMER) Tab.TIMER else Tab.SHOP)
+            nav.openTab(asked)
             if (place == MainActivity.Place.HISTORY) nav.navigate(HistoryRoute(search = true))
+            launch { lists.getValue(asked).scrollToItem(0) } // What the user came to see is at the top.
         }
     }
     LaunchedEffect(viewModel) {
@@ -256,6 +263,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                             onAdd = { nav.navigate(AccountFormRoute()) },
                             onOpenValues = { nav.navigate(ValuesRoute) },
                             onSettings = { nav.navigate(SettingsRoute) },
+                            list = lists.getValue(Tab.ACCOUNTS),
                         )
                     }
                     screen<TimerRoute> {
@@ -284,6 +292,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                             onOpen = { nav.navigate(AccountRoute(it.id)) },
                             onOpenRolls = { nav.navigate(RollsRoute) },
                             onAdd = { nav.navigate(AccountFormRoute()) },
+                            list = lists.getValue(Tab.TIMER),
                         )
                     }
                     screen<RollsRoute> { entry ->
@@ -334,6 +343,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                             onSuggest = {
                                 nav.navigate(if (trade.theirs.isEmpty()) TradePickerRoute(mine = false, suggest = true) else SuggestionsRoute)
                             }.takeIf { accounts.orEmpty().any { it.fruits.isNotEmpty() } },
+                            list = lists.getValue(Tab.TRADE),
                         )
                     }
                     screen<TradePickerRoute> { entry ->
@@ -403,6 +413,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                             onRefresh = viewModel::refreshStock,
                             onShare = { scope.launch { context.shareShops(stock.stocks?.current(now.value).orEmpty()) } },
                             onAddWidget = rememberWidgetRequest(viewModel, viewModel::addShopWidget),
+                            list = lists.getValue(Tab.SHOP),
                         )
                     }
                     screen<HistoryRoute> { entry ->
@@ -454,6 +465,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                             onSale = onSale,
                             onOpen = { nav.navigate(FruitRoute(it.id)) },
                             onOpenValues = { nav.navigate(ValuesRoute) },
+                            grid = fruitGrid,
                         )
                     }
                     screen<WishListRoute> { entry ->
@@ -595,7 +607,17 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
             enter = slideInVertically(tween(300, easing = EaseOutCubic)) { it } + fadeIn(),
             exit = slideOutVertically(tween(220)) { it } + fadeOut(),
         ) {
-            Dock(selected = lastTab, available = available, onSelect = nav::openTab)
+            Dock(
+                selected = lastTab,
+                available = available,
+                onSelect = {
+                    when {
+                        it != tab -> nav.openTab(it)
+                        it == Tab.FRUITS -> scope.launch { fruitGrid.animateScrollToItem(0) }
+                        else -> scope.launch { lists.getValue(it).animateScrollToItem(0) }
+                    }
+                },
+            )
         }
     }
 }

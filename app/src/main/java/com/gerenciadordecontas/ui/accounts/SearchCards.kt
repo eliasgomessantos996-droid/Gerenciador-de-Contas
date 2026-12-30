@@ -30,9 +30,9 @@ import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.ui.components.AccountTile
 import com.gerenciadordecontas.ui.components.BlockCard
 import com.gerenciadordecontas.ui.components.FruitBlock
+import com.gerenciadordecontas.ui.components.FruitChip
 import com.gerenciadordecontas.ui.components.StatusLine
 import com.gerenciadordecontas.ui.components.label
-import com.gerenciadordecontas.ui.shop.FruitChip
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.theme.color
 

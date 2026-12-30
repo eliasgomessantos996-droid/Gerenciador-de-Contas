@@ -1,5 +1,7 @@
 package com.gerenciadordecontas.domain
 
+import com.gerenciadordecontas.domain.Shop.MIRAGE
+import com.gerenciadordecontas.domain.Shop.NORMAL
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -54,5 +56,25 @@ class StockTest {
         assertEquals("the new one is still unknown", fruits("light", "spike"), stocks.previous(Shop.NORMAL, start + 4 * hours))
         assertEquals("two changes later", emptyList<Fruit>(), stocks.previous(Shop.NORMAL, start + 8 * hours))
         assertEquals(emptyList<Fruit>(), Stocks(start, emptyMap()).previous(Shop.NORMAL, start))
+    }
+
+    @Test
+    fun `what every shop is selling at a moment`() {
+        assertEquals(setOf(Shop.NORMAL, Shop.MIRAGE), stocks.current(start + hours).keys)
+        assertEquals("the island has changed", setOf(Shop.NORMAL), stocks.current(start + 2 * hours).keys)
+        assertTrue(stocks.current(start + 4 * hours).isEmpty())
+    }
+
+    @Test
+    fun `the best on sale is one the user wants or, without one, the rarest`() {
+        val onSale = mapOf(
+            Shop.NORMAL to Stock(start, fruits("portal", "light")),
+            Shop.MIRAGE to Stock(start, fruits("kitsune", "portal", "spike")),
+        )
+        assertEquals(BestOnSale(Shop.MIRAGE, FruitCatalog.find("kitsune")!!, isWished = false), onSale.best(emptyList()))
+        assertEquals(BestOnSale(Shop.MIRAGE, FruitCatalog.find("spike")!!, isWished = true), onSale.best(fruits("spike", "dough")))
+        assertEquals("in both, the shop that is always there", Shop.NORMAL, onSale.best(fruits("portal"))!!.shop)
+        assertNull("nothing special", mapOf(Shop.NORMAL to Stock(start, fruits("light", "blade"))).best(fruits("dough")))
+        assertNull(emptyMap<Shop, Stock>().best(emptyList()))
     }
 }

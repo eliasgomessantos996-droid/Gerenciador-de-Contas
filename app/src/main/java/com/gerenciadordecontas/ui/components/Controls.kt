@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.ui.theme.Palette
+import com.gerenciadordecontas.ui.theme.color
 
 /** A chunky button that sinks when pressed, like the ones in the game. For the main action of a place. */
 @Composable
@@ -373,6 +374,37 @@ fun SearchField(value: String, onValueChange: (String) -> Unit, hint: String, mo
     )
 }
 
+/** Looks like a [SearchField], but the search happens on another screen. */
+@Composable
+fun SearchButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val interactions = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(17.dp)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .pressScale(interactions)
+            .clip(shape)
+            .background(Palette.Hull)
+            .border(1.dp, Palette.Line.copy(alpha = 0.55f), shape)
+            .clickable(interactions, ripple(), role = Role.Button, onClick = onClick)
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(painterResource(R.drawable.ic_search), null, Modifier.size(22.dp), tint = Palette.Fog)
+        val style = MaterialTheme.typography.bodyLarge
+        Text(
+            text,
+            style = style,
+            color = Palette.Fog,
+            maxLines = 1,
+            softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+        )
+    }
+}
+
 @Composable
 fun FilterBlock(
     text: String,
@@ -380,8 +412,10 @@ fun FilterBlock(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     color: Color = Palette.Foam,
+    /** Has to stand out from what is behind it. */
+    unselected: Color = Palette.Hull,
 ) {
-    val background by animateColorAsState(if (selected) color else Palette.Hull, label = "filter")
+    val background by animateColorAsState(if (selected) color else unselected, label = "filter")
     val ink by animateColorAsState(if (selected) Palette.Abyss else color, label = "filterInk")
     val interactions = remember { MutableInteractionSource() }
     Box(

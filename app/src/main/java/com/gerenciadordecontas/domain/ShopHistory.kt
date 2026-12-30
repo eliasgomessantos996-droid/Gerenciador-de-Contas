@@ -55,6 +55,9 @@ class ShopHistory(sales: Collection<Sale> = emptyList(), sightings: Collection<S
     private val byShop: Map<Shop, List<Sale>>
     private val byFruit: Map<String, List<SaleTime>>
 
+    /** The changes of which everything is known, in the order they came. */
+    private val changes: Map<Shop, LongArray>
+
     init {
         val known = Shop.entries.associateWith { shop -> sales.filter { it.shop == shop }.associateByTo(mutableMapOf()) { it.at } }
 
@@ -84,6 +87,7 @@ class ShopHistory(sales: Collection<Sale> = emptyList(), sightings: Collection<S
         }
 
         byShop = known.mapValues { (_, all) -> all.values.sortedByDescending { it.at } }
+        changes = byShop.mapValues { (_, all) -> all.filter { it.isComplete }.map { it.at }.toLongArray().apply { sort() } }
         val times = byShop.values.flatten().flatMap { sale -> sale.fruits.map { it to SaleTime(sale.at, sale.shop) } } + inEither
         byFruit = times.groupBy({ (fruit, _) -> fruit.id }, { (_, time) -> time })
             .mapValues { (_, all) -> all.sortedWith(compareByDescending<SaleTime> { it.at }.thenBy(nullsLast()) { it.shop }) }
@@ -103,13 +107,59 @@ class ShopHistory(sales: Collection<Sale> = emptyList(), sightings: Collection<S
         )
     }
 
+    /**
+     * Every time that [fruit] stayed away from [shop] and came back, the latest first. Leaves out those with many changes
+     * that nobody wrote down, because it may have come in one of them.
+     */
+    fun waits(fruit: Fruit, shop: Shop): List<Wait> =
+        times(fruit).filter { it.shop == shop }.zipWithNext { later, earlier -> Wait(fruit, shop, earlier.until, later.at) }
+            .filter { it.lengthMs > 0 && isWellKnown(shop, it.from, it.until) }
+
+    private fun isWellKnown(shop: Shop, from: Long, until: Long): Boolean {
+        val changes = changes.getValue(shop)
+        fun before(time: Long) = changes.binarySearch(time).let { if (it < 0) -it - 1 else it }
+        return before(until) - before(from) >= (until - from) / shop.cycleMs * WELL_KNOWN
+    }
+
     val isEmpty: Boolean get() = byShop.values.all { it.isEmpty() }
+
+    private companion object {
+        /** The share of the changes that have to be known. */
+        const val WELL_KNOWN = 0.9
+    }
 }
 
-/** The sales of one day, from midnight to midnight on the clock of the phone. */
+/** How long a [fruit] stayed away from a [shop]: from the change that took it away to the one that brought it back. */
 @Immutable
-data class SaleDay(val date: LocalDate, val sales: List<Sale>)
+data class Wait(val fruit: Fruit, val shop: Shop, val from: Long, val until: Long) {
+    val lengthMs: Long get() = until - from
+}
+
+/** The [sales] of one day, from midnight to midnight on the clock of the phone. */
+@Immutable
+data class SaleDay(
+    val date: LocalDate,
+    val sales: List<Sale>,
+    /** The changes of that day of which nothing is known, in the order they came. */
+    val missing: List<Long> = emptyList(),
+)
+
+/** The day in which [time] falls on a clock in [zone]. */
+fun dateOf(time: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(time).atZone(zone).toLocalDate()
 
 /** Keeps the order of the sales, which come with the latest first. */
-fun List<Sale>.byDay(zone: ZoneId): List<SaleDay> =
-    groupBy { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.map { (date, sales) -> SaleDay(date, sales) }
+fun List<Sale>.byDay(zone: ZoneId): List<SaleDay> = groupBy { dateOf(it.at, zone) }.map { (date, sales) -> SaleDay(date, sales) }
+
+/**
+ * Everything that [shop] has sold until [now], day by day, the latest first. Leaves out the days without a single sale
+ * that is known. What is on sale right now does not count as missing, because it can still be read.
+ */
+fun ShopHistory.days(shop: Shop, now: Long, zone: ZoneId): List<SaleDay> {
+    val sales = of(shop).ifEmpty { return emptyList() }
+    val known = sales.mapTo(mutableSetOf()) { it.at }
+    val missing = generateSequence(shop.lastChange(now) - shop.cycleMs) { it - shop.cycleMs }
+        .takeWhile { it > sales.last().at }
+        .filterNot { it in known }
+        .groupBy { dateOf(it, zone) }
+    return sales.byDay(zone).map { it.copy(missing = missing[it.date].orEmpty().sorted()) }
+}

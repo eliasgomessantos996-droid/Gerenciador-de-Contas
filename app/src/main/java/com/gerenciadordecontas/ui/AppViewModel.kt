@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gerenciadordecontas.App
 import com.gerenciadordecontas.R
+import com.gerenciadordecontas.alarm.work
 import com.gerenciadordecontas.data.AccountRepository
 import com.gerenciadordecontas.data.Backup
 import com.gerenciadordecontas.data.BackupFile
@@ -20,9 +21,11 @@ import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.RollStats
 import com.gerenciadordecontas.domain.Shop
+import com.gerenciadordecontas.domain.ShopNoticeOptions
 import com.gerenciadordecontas.domain.ShopPast
 import com.gerenciadordecontas.domain.Tradable
 import com.gerenciadordecontas.ui.spin.SpinWindow
+import com.gerenciadordecontas.ui.theme.color
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -65,6 +68,7 @@ class AppViewModel(app: App) : ViewModel() {
     private val stockReader = app.stock
     private val valueReader = app.values
     private val shop = app.shop
+    private val wallet = app.wallet
     private val presentNotices = app.presents
     private val readyNotices = app.notices
     private val spin = app.spin
@@ -183,6 +187,15 @@ class AppViewModel(app: App) : ViewModel() {
     val shopNotices: StateFlow<Map<Shop, Set<Int>>> = shop.chosen
 
     fun chooseShopNotices(shop: Shop, changes: Set<Int>) = this.shop.choose(shop, changes)
+
+    val shopNoticeOptions: StateFlow<ShopNoticeOptions> = shop.options
+
+    fun chooseShopNoticeOptions(options: ShopNoticeOptions) = shop.choose(options)
+
+    /** How much beli the user has in the game. Null if they never typed it. */
+    val beli: StateFlow<Long?> = wallet.beli
+
+    fun setBeli(beli: Long?) = wallet.set(beli)
 
     // --- Christmas presents
 

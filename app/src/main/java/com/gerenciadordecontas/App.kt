@@ -18,6 +18,7 @@ import com.gerenciadordecontas.data.StockRepository
 import com.gerenciadordecontas.data.ValueRepository
 import com.gerenciadordecontas.data.ValuesPage
 import com.gerenciadordecontas.data.VulcanSite
+import com.gerenciadordecontas.data.Wallet
 import com.gerenciadordecontas.domain.parsePastSales
 import com.gerenciadordecontas.ui.spin.SpinWindow
 import com.gerenciadordecontas.widget.AccountWidgets
@@ -61,6 +62,8 @@ open class App : Application() {
     protected open fun download(address: String): String = VulcanSite.download(address)
 
     val shop: ShopNotices by lazy { ShopNotices(this, stock) }
+
+    val wallet: Wallet by lazy { Wallet(this) }
 
     val watch: StockWatch by lazy { StockWatch(this, stock) }
 

@@ -14,6 +14,11 @@
     <!-- Tabs -->
     <string name="tab_accounts">Contas</string>
     <string name="tab_timer">Contador de tempo</string>
+    <string name="tab_timer_short">Contador</string>
+    <string name="tab_shop">Loja</string>
+    <string name="shortcut_shop">Loja agora</string>
+    <string name="shortcut_history">Quando a fruta veio?</string>
+    <string name="shortcut_timer">Contador de tempo</string>
     <string name="tab_fruits">Frutas</string>
 
     <!-- Accounts -->
@@ -160,22 +165,16 @@
     </plurals>
 
     <!-- Shop -->
-    <string name="shop_title">Loja de frutas</string>
     <string name="shop_normal">Loja</string>
     <string name="shop_mirage">Miragem</string>
     <string name="shop_normal_section">Loja normal</string>
     <string name="shop_mirage_section">Ilha da Miragem</string>
-    <string name="shop_changes_in">Muda em</string>
     <string name="shop_normal_notice">Avisar quando a loja normal mudar</string>
     <string name="shop_mirage_notice">Avisar quando a loja da Miragem mudar</string>
     <string name="shop_notice_at">Avisar às %s</string>
     <string name="shop_times">Toque nos horários em que você quer ser avisado</string>
     <string name="on">Ligado</string>
     <string name="off">Desligado</string>
-    <plurals name="shop_has_wished">
-        <item quantity="one">%s está à venda!</item>
-        <item quantity="other">%s estão à venda!</item>
-    </plurals>
     <string name="shop_unknown">Também tem %s, que esta versão do app ainda não conhece.</string>
     <string name="shop_before">Antes: %s</string>
     <string name="shop_reading">Vendo o que tem…</string>
@@ -189,11 +188,195 @@
     <string name="try_again">Tentar de novo</string>
     <string name="shop_refresh">Atualizar o estoque</string>
     <string name="shop_read">Visto %s</string>
-    <string name="shop_mirage_text">Só dá para comprar quando a Ilha da Miragem aparece no seu servidor.</string>
     <string name="shop_credit">O estoque vem do site do Vulcan (vulcanvalues.com), um bot feito por fãs.</string>
+    <string name="shop_share">Compartilhar a loja</string>
+    <string name="share_title">Loja do Blox Fruits agora</string>
+    <string name="share_until">até %s</string>
+    <string name="share_shop">%1$s (%2$s): %3$s</string>
+    <string name="share_credit">Gerenciador de Contas  ·  estoque lido do Vulcan</string>
+    <string name="shop_search">Quando veio? Busque uma fruta</string>
+    <string name="shop_history">Histórico</string>
+    <string name="shop_records">Recordes</string>
+    <string name="shop_robux">Vale o Robux?</string>
+    <string name="shop_best">Melhor de agora</string>
+    <string name="shop_best_wished">Você quer essa!</string>
+    <string name="shop_leaves_in">sai em %s</string>
+    <string name="shop_worth">vale %s</string>
+    <string name="shop_owned">Você já tem %1$d, em %2$s.</string>
+    <string name="shop_more">mais %d</string>
+    <string name="shop_before_label">Antes</string>
+    <string name="grade_common">Loja comum</string>
+    <string name="grade_good">Loja boa</string>
+    <string name="grade_great">Loja ótima</string>
+    <string name="grade_rare">Loja rara</string>
+    <string name="grade_extremely_rare">Loja raríssima</string>
+    <string name="grade_never">Nunca tinha vindo algo assim</string>
+    <string name="grade_only_one_in">Só 1 em cada %d trocas traz algo assim</string>
+    <string name="grade_one_in">1 em cada %d trocas traz algo assim</string>
+    <string name="grade_most">A maioria das trocas traz algo assim</string>
+    <!-- Where to buy -->
+    <string name="dealer_guide">Onde comprar</string>
+    <string name="dealer_first_sea">Primeiro Mar</string>
+    <string name="dealer_first_sea_text">Nas ilhas onde piratas e marinheiros começam e em Middle Town.</string>
+    <string name="dealer_second_sea">Segundo Mar</string>
+    <string name="dealer_second_sea_text">No Kingdom of Rose e no Café.</string>
+    <string name="dealer_third_sea">Terceiro Mar</string>
+    <string name="dealer_third_sea_text">Em Port Town e na Mansão.</string>
+    <string name="dealer_same">Tanto faz onde</string>
+    <string name="dealer_same_text">O vendedor tem o mesmo em todas as ilhas e em todos os servidores.</string>
+    <string name="dealer_careful">Cuidado ao comprar</string>
+    <string name="dealer_careful_text">A fruta comprada com beli entra na hora no lugar da que a conta está usando. Não dá para guardar nem trocar.</string>
+    <string name="mirage_guide">Como achar a Miragem</string>
+    <string name="mirage_where">Onde procurar</string>
+    <string name="mirage_where_text">Só no Terceiro Mar, de barco, em águas de perigo 2 a 6. Ela aparece até com o barco parado, se você estiver sentado nele.</string>
+    <string name="mirage_group">Com quem ir</string>
+    <string name="mirage_group_text">Quanto mais barcos por perto, maior a chance. Vá em grupo, cada um no seu barco.</string>
+    <string name="mirage_when">Que horas</string>
+    <string name="mirage_when_text">Tanto faz ser dia ou noite no jogo, mas de dia é mais fácil enxergar. Depois que ela some, já pode aparecer outra.</string>
+    <string name="mirage_stays">Quanto tempo fica</string>
+    <string name="mirage_stays_text">15 minutos. Ela some antes se quem a fez aparecer se afastar, morrer ou sair do jogo.</string>
+    <string name="mirage_dealer">Onde fica o vendedor</string>
+    <string name="mirage_dealer_text">O lugar muda a cada vez, e a névoa atrapalha. Procurem em 2 ou 3 pessoas e liguem o Fast Mode do jogo, que tira quase toda a névoa.</string>
+    <string name="mirage_same">O que ele tem</string>
+    <string name="mirage_same_text">O mesmo em todos os servidores: é o que o app mostra. São pelo menos 7 frutas, e as caras vêm mais do que na loja normal.</string>
+    <string name="guide_source">Dicas da Blox Fruits Wiki, que é feita por fãs (CC\u00A0BY-SA\u00A03.0).</string>
+    <!-- The past of the shops -->
     <string name="past_now">Na loja agora</string>
+    <string name="past_now_normal">Na loja normal agora</string>
+    <string name="past_now_mirage">Na Miragem agora</string>
+    <string name="past_now_both">Nas duas lojas agora</string>
     <string name="past_last">Última vez %s</string>
+    <string name="past_gone">Parece que saiu da loja. Última vez %s</string>
+    <string name="past_never">Ainda não apareceu</string>
+    <string name="past_always">Está sempre à venda</string>
     <string name="past_open">Ver todas as vezes que veio</string>
+    <string name="in_normal">na loja normal</string>
+    <string name="in_mirage">na Miragem</string>
+    <string name="in_either">em uma das duas lojas</string>
+    <string name="moment">%1$s,\u00A0%2$s</string>
+    <string name="from_to">de %1$s a %2$s</string>
+    <plurals name="times">
+        <item quantity="one">%s vez</item>
+        <item quantity="other">%s vezes</item>
+    </plurals>
+    <string name="history_title">Histórico das lojas</string>
+    <plurals name="history_count">
+        <item quantity="one">%s troca guardada</item>
+        <item quantity="other">%s trocas guardadas</item>
+    </plurals>
+    <string name="history_search">Busque uma fruta</string>
+    <string name="history_last">Última vez</string>
+    <string name="history_always">%s está sempre à venda, nas duas lojas.</string>
+    <string name="history_mutation">%s é uma mutação, e a loja não vende mutações.</string>
+    <string name="sort_rarest">As mais raras primeiro</string>
+    <string name="sort_away">As mais sumidas primeiro</string>
+    <string name="sort_recent">As mais recentes primeiro</string>
+    <string name="history_unwritten">Sem anotação</string>
+    <string name="history_never">Não veio desde %s</string>
+    <string name="history_on_sale">À venda até %s</string>
+    <string name="history_now">agora</string>
+    <string name="history_missing">Sem anotação: %s</string>
+    <string name="history_gap">Sem anotação de %1$s a %2$s</string>
+    <string name="history_gap_day">Sem anotação em %s</string>
+    <string name="history_incomplete">e talvez outras</string>
+    <plurals name="history_came">
+        <item quantity="one">Veio %1$s vez %2$s</item>
+        <item quantity="other">Veio %1$s vezes %2$s</item>
+    </plurals>
+    <string name="history_found_none">Não tem anotação dela %s</string>
+    <plurals name="history_found">
+        <item quantity="one">%s troca com essas frutas</item>
+        <item quantity="other">%s trocas com essas frutas</item>
+    </plurals>
+    <string name="history_end_normal">O começo veio da Blox Fruits Wiki. Desde que você instalou esta versão, o app anota cada troca sozinho, até fechado.</string>
+    <string name="history_end_mirage">Ninguém publica o histórico da Miragem. Desde que você instalou esta versão, o app anota cada troca sozinho, até fechado.</string>
+    <string name="history_empty_title">Ainda não tem nada aqui</string>
+    <string name="history_empty_text">O app anota cada troca sozinho, até fechado. Ele só precisa de internet.</string>
+    <string name="history_empty_mirage">Ninguém publica o histórico da Miragem. O app anota cada troca sozinho a partir de agora, até fechado. Ele só precisa de internet.</string>
+    <string name="record_dearest">Loja mais cara</string>
+    <string name="record_dearest_text">%s somando tudo</string>
+    <string name="record_fullest">Loja mais cheia</string>
+    <plurals name="record_fullest_text">
+        <item quantity="one">%d fruta</item>
+        <item quantity="other">%d frutas de uma vez</item>
+    </plurals>
+    <string name="record_day">Melhor dia</string>
+    <plurals name="record_day_text">
+        <item quantity="one">%d mítica no mesmo dia</item>
+        <item quantity="other">%d míticas no mesmo dia</item>
+    </plurals>
+    <string name="record_wait">Maior espera</string>
+    <string name="record_wait_text">%1$s passou %2$s sem aparecer %3$s</string>
+    <string name="record_streak">Maior sequência</string>
+    <string name="record_streak_text">%1$s veio em %2$d trocas seguidas %3$s</string>
+    <string name="record_rarest">A mais difícil da loja normal</string>
+    <plurals name="record_rarest_text">
+        <item quantity="one">%1$s só veio %2$d vez</item>
+        <item quantity="other">%1$s só veio %2$d vezes</item>
+    </plurals>
+    <string name="record_since">desde %s</string>
+    <string name="record_missing">A mais sumida agora</string>
+    <string name="record_missing_text">%1$s, última vez %2$s</string>
+    <string name="record_ranking">Quem mais aparece</string>
+    <string name="record_ranking_text">Em quantas trocas da loja cada fruta vem.</string>
+    <!-- One fruit in the shops -->
+    <string name="fruit_in_shops">Na loja</string>
+    <string name="fruit_away">Fora das lojas %s</string>
+    <string name="fruit_last_at">Última vez: %1$s, %2$s</string>
+    <string name="fruit_gone">Parece que saiu da loja: pelo que vinha antes, já era para ter voltado. O jogo faz isso às vezes.</string>
+    <string name="fruit_chance">Chance de vir</string>
+    <string name="fruit_chance_note">Somando as duas lojas. Cada troca é um sorteio novo: ter sumido há muito tempo não aumenta a chance.</string>
+    <string name="fruit_chance_gone">Só dá para calcular se ela voltar para a loja.</string>
+    <string name="fruit_chance_unknown">Ela veio poucas vezes para calcular uma chance.</string>
+    <string name="in_24_hours">nas próximas 24 horas</string>
+    <string name="in_7_days">em 7 dias</string>
+    <string name="in_30_days">em 30 dias</string>
+    <string name="count_since">Contando desde %s.</string>
+    <string name="count_since_return">Contando desde %s, quando ela voltou para a loja.</string>
+    <string name="count_by_site">Pela conta do Vulcan, que olha a Miragem há mais tempo.</string>
+    <string name="calendar_title">Calendário</string>
+    <plurals name="calendar_days">
+        <item quantity="one">Veio em %d dia dos últimos 12 meses. Toque em um dia para ver.</item>
+        <item quantity="other">Veio em %d dias dos últimos 12 meses. Toque em um dia para ver.</item>
+    </plurals>
+    <string name="calendar_description">Calendário dos últimos 12 meses. A lista abaixo tem todas as datas.</string>
+    <string name="calendar_either">Uma das duas</string>
+    <string name="calendar_did_not_come">Não veio nesse dia</string>
+    <string name="calendar_came">%1$s: %2$s</string>
+    <string name="every_time">Todas as vezes</string>
+    <!-- What each Robux buys -->
+    <string name="robux_subtitle">Quanto valor de troca cada Robux rende</string>
+    <string name="robux_help">Só dá para trocar uma fruta permanente ou um gamepass que você comprou como presente para você mesmo.</string>
+    <string name="robux_up_to">Até %s Robux</string>
+    <string name="robux_nothing">Nada com esse preço.</string>
+    <string name="robux_position">%1$dº  %2$s</string>
+    <string name="robux_deal">%1$s Robux viram %2$s</string>
+    <!-- The beli of the user -->
+    <string name="beli_title">Meu beli</string>
+    <string name="beli_empty">Diga quanto você tem, e o app mostra o que dá para comprar.</string>
+    <string name="beli_type">Digitar quanto beli eu tenho</string>
+    <string name="beli_edit">Mudar quanto beli eu tenho</string>
+    <string name="beli_everything">Dá para comprar qualquer fruta que está à venda.</string>
+    <string name="beli_nothing">Ainda não dá para comprar nenhuma das que estão à venda.</string>
+    <string name="beli_buys">Dá para comprar %s.</string>
+    <string name="beli_missing">Faltam %1$s para %2$s.</string>
+    <string name="beli_label">Quanto beli você tem</string>
+    <string name="beli_none">Vazio, o app não faz essa conta</string>
+    <string name="beli_note">Na loja, o preço do que você pode comprar fica verde.</string>
+    <!-- The notices of the shop -->
+    <string name="shop_notices">Avisos da loja</string>
+    <string name="shop_notices_what">O que merece um aviso, nos horários que você marcou:</string>
+    <string name="shop_notices_off">Os sinos das duas lojas estão desligados. Toque em um deles para receber avisos.</string>
+    <string name="level_everything">Toda troca</string>
+    <string name="level_legendary">Lendárias e míticas</string>
+    <string name="level_mythical">Só míticas</string>
+    <string name="level_wished">Só as que eu quero</string>
+    <string name="level_note">As da sua lista de desejos avisam sempre.</string>
+    <string name="last_call">Última chamada</string>
+    <string name="last_call_text">Outro aviso, 15 min antes de uma desejada sair da loja</string>
+    <string name="pinned">Loja fixa nas notificações</string>
+    <string name="pinned_text">Para ver o que está à venda sem sair do jogo</string>
+    <string name="shop_widget_add">Pôr a loja na tela inicial</string>
     <string name="shop_channel_name">Loja de frutas</string>
     <string name="shop_channel_description">Avisa o que chegou nas lojas de frutas, nos horários que você escolheu.</string>
     <string name="shop_notice_title">A loja atualizou</string>
@@ -314,10 +497,16 @@
     <string name="wished">Na lista de desejos</string>
     <string name="wishes">Lista de desejos</string>
     <string name="wishes_subtitle">O aviso vem quando uma chegar na loja</string>
-    <string name="wishes_empty">Escolha as frutas que você procura, e o aviso só vem quando uma delas chegar na loja.</string>
-    <string name="wishes_text">Com o sino ligado, o aviso só vem quando uma destas chegar na loja.</string>
+    <string name="wishes_empty">Escolha as frutas que você procura, e aqui aparece quando cada uma veio e a chance de voltar. O aviso também passa a vir só quando uma delas chegar na loja.</string>
     <string name="wishes_choose">Escolher frutas</string>
     <string name="wishes_change">Mudar a lista</string>
+    <string name="wishes_yours">Frutas que você quer</string>
+    <plurals name="wishes_more">
+        <item quantity="one">Ver mais %d</item>
+        <item quantity="other">Ver mais %d</item>
+    </plurals>
+    <string name="until_it_leaves">até sair</string>
+    <string name="chance_in_day">em 24 h</string>
     <string name="wish_reminder">Você vai ser avisado quando %s chegar na loja</string>
     <string name="wish_reminder_off">%s entrou na lista de desejos. Quer um aviso quando chegar na loja?</string>
     <string name="wish_turn_on">Quero o aviso</string>

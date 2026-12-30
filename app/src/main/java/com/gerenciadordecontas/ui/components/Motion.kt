@@ -3,10 +3,15 @@ package com.gerenciadordecontas.ui.components
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseInOutSine
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.InteractionSource
@@ -86,6 +91,21 @@ fun Modifier.reveal(progress: State<Float>, index: Int): Modifier = graphicsLaye
     val t = FastOutSlowInEasing.transform(((progress.value - start) / 0.45f).coerceIn(0f, 1f))
     alpha = t
     translationY = (1 - t) * 32.dp.toPx()
+}
+
+/** Sways in the air, like a fruit that waits to be picked up. */
+@Composable
+fun Modifier.floating(): Modifier {
+    val sway by rememberInfiniteTransition(label = "floating").animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2_600, easing = EaseInOutSine), RepeatMode.Reverse),
+        label = "sway",
+    )
+    return graphicsLayer {
+        translationY = sway * 5.dp.toPx()
+        rotationZ = sway * 1.6f
+    }
 }
 
 /** Shrinks a little under the finger. */

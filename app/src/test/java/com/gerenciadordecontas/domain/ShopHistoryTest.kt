@@ -106,4 +106,30 @@ class ShopHistoryTest {
         assertEquals(listOf(LocalDate.of(2026, 12, 28), LocalDate.of(2026, 12, 27)), days.map { it.date })
         assertEquals(listOf(2, 1), days.map { it.sales.size })
     }
+
+    @Test
+    fun `the days also tell which changes nobody wrote down`() {
+        fun at(time: String) = Instant.parse(time).toEpochMilli()
+        // In Brasília: 21:00 of the 25th, 1:00 and 9:00 of the 28th. Now it is 18:00 of the 28th.
+        val history = ShopHistory(listOf("2026-12-26T00:00:00Z", "2026-12-28T04:00:00Z", "2026-12-28T12:00:00Z").map { sale(NORMAL, at(it), "light") })
+        val days = history.days(NORMAL, at("2026-12-28T21:00:00Z"), ZoneId.of("America/Sao_Paulo"))
+        assertEquals("nothing is known of the 26th and the 27th", listOf(28, 25), days.map { it.date.dayOfMonth })
+        assertEquals("the one of 17:00 can still be read", listOf(at("2026-12-28T08:00:00Z"), at("2026-12-28T16:00:00Z")), days[0].missing)
+        assertEquals("what came before the first one does not count", emptyList<Long>(), days[1].missing)
+        assertTrue(ShopHistory().days(NORMAL, start, ZoneId.of("UTC")).isEmpty())
+    }
+
+    @Test
+    fun `how long a fruit stayed away`() {
+        val all = (0..20).map { sale(NORMAL, start + it * NORMAL.cycleMs, if (it in setOf(0, 5, 6, 20)) "kitsune" else "light") }
+        val waits = ShopHistory(all).waits(kitsune, NORMAL)
+        assertEquals(listOf(13, 4), waits.map { it.lengthMs / NORMAL.cycleMs }.map { it.toInt() })
+        assertEquals(Wait(kitsune, NORMAL, from = start + 7 * NORMAL.cycleMs, until = start + 20 * NORMAL.cycleMs), waits.first())
+        assertTrue(ShopHistory(all).waits(kitsune, MIRAGE).isEmpty())
+
+        val oneMissing = ShopHistory(all.filterIndexed { index, _ -> index != 10 })
+        assertEquals("one that nobody knows in thirteen", 2, oneMissing.waits(kitsune, NORMAL).size)
+        val twoMissing = ShopHistory(all.filterIndexed { index, _ -> index !in 10..11 })
+        assertEquals("it may have come in one of the two", listOf(4), twoMissing.waits(kitsune, NORMAL).map { (it.lengthMs / NORMAL.cycleMs).toInt() })
+    }
 }

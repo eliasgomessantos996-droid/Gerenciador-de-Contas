@@ -1,5 +1,6 @@
 package com.gerenciadordecontas.ui.fruits
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -74,7 +75,7 @@ import com.gerenciadordecontas.ui.theme.Palette
 import kotlinx.coroutines.launch
 
 /** What is being typed for one value. */
-private data class Typed(val text: String, val scale: Scale) {
+internal data class Typed(val text: String, val scale: Scale) {
     val isEmpty get() = text.isBlank()
     val value get() = if (isEmpty) null else TradeValue.parse(text, scale)
     val isWrong get() = !isEmpty && value == null
@@ -221,7 +222,7 @@ private fun ValueForm(item: Tradable, mark: FruitMark, next: Tradable?, onSave: 
  * [listed] one when it is another.
  */
 @Composable
-private fun ValueField(
+internal fun ValueField(
     label: String,
     typed: Typed,
     listed: ListedValue?,
@@ -229,6 +230,7 @@ private fun ValueField(
     action: ImeAction,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    @StringRes whenEmpty: Int = R.string.value_none,
 ) {
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
@@ -284,7 +286,7 @@ private fun ValueField(
             when (val value = typed.value) {
                 null -> when {
                     typed.isWrong -> stringResource(R.string.value_wrong)
-                    listed == null -> stringResource(R.string.value_none)
+                    listed == null -> stringResource(whenEmpty)
                     else -> stringResource(
                         if (listed.source == ListedValue.Source.SHOP) R.string.value_none_shop else R.string.value_none_listed,
                         TradeValue.compact(listed.value),

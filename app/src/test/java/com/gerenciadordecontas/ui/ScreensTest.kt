@@ -1,6 +1,7 @@
 package com.gerenciadordecontas.ui
 
 import android.provider.Settings
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,11 +19,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -35,6 +38,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Density
@@ -53,12 +57,16 @@ import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.GamePassCatalog
 import com.gerenciadordecontas.domain.ListedValue
+import com.gerenciadordecontas.domain.NoticeLevel
 import com.gerenciadordecontas.domain.OwnedFruit
 import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.RarestFirst
 import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.RollStats
 import com.gerenciadordecontas.domain.Shop
+import com.gerenciadordecontas.domain.ShopHistory
+import com.gerenciadordecontas.domain.ShopNoticeOptions
+import com.gerenciadordecontas.domain.ShopPast
 import com.gerenciadordecontas.domain.Stock
 import com.gerenciadordecontas.domain.Stocks
 import com.gerenciadordecontas.domain.Tradable
@@ -68,6 +76,7 @@ import com.gerenciadordecontas.domain.Trend
 import com.gerenciadordecontas.domain.ValueList
 import com.gerenciadordecontas.domain.ValueTable
 import com.gerenciadordecontas.domain.wishedInShop
+import com.gerenciadordecontas.pastSales
 import com.gerenciadordecontas.shopPast
 import com.gerenciadordecontas.ui.accounts.AccountFormScreen
 import com.gerenciadordecontas.ui.accounts.AccountScreen
@@ -83,7 +92,13 @@ import com.gerenciadordecontas.ui.fruits.ValuesScreen
 import com.gerenciadordecontas.ui.fruits.WishListScreen
 import com.gerenciadordecontas.ui.rolls.RollsScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
+import com.gerenciadordecontas.ui.shop.FruitHistoryScreen
+import com.gerenciadordecontas.ui.shop.HistoryScreen
+import com.gerenciadordecontas.ui.shop.HistoryView
+import com.gerenciadordecontas.ui.shop.RobuxScreen
+import com.gerenciadordecontas.ui.shop.ShopLinks
 import com.gerenciadordecontas.ui.shop.ShopScreen
+import com.gerenciadordecontas.ui.shop.where
 import com.gerenciadordecontas.ui.spin.SpinPanel
 import com.gerenciadordecontas.ui.spin.SpinPanelSize
 import com.gerenciadordecontas.ui.spin.WindowPermission
@@ -100,6 +115,7 @@ import java.time.ZoneId
 import java.util.TimeZone
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.advanceTimeBy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -333,14 +349,44 @@ class ScreensTest {
     // --- The shops
 
     private var notices by mutableStateOf(Shop.entries.associateWith { emptySet<Int>() })
+    private var noticeOptions by mutableStateOf(ShopNoticeOptions())
+    private var beli by mutableStateOf<Long?>(null)
+
+    /** The last place the user went to. */
+    private var opened = ""
 
     private fun showShop(
         picture: String,
         fontScale: Float = 1f,
         marks: Map<String, FruitMark> = this.marks,
+        past: ShopPast? = this.past,
         stock: (now: Long) -> StockState = { this.stock },
-    ) = show(picture, fontScale = fontScale) { now ->
-        ShopScreen(now, stock(now.value), marks, notices, { shop, times -> notices = notices + (shop to times) }, marks.wishedInShop(), {}, {}, {}, {})
+    ) = show(picture, Tab.SHOP, fontScale) { now ->
+        ShopScreen(
+            now = now,
+            stock = stock(now.value),
+            past = past,
+            marks = marks,
+            accounts = accounts,
+            notices = notices,
+            onChooseNotices = { shop, times -> notices = notices + (shop to times) },
+            options = noticeOptions,
+            onChooseOptions = { noticeOptions = it },
+            beli = beli,
+            onBeli = { beli = it },
+            links = ShopLinks(
+                onFruit = { opened = "fruit ${it.id}" },
+                onPast = { opened = "past of ${it.id}" },
+                onSearch = { opened = "search" },
+                onHistory = { opened = "history" },
+                onRecords = { opened = "records" },
+                onRobux = { opened = "robux" },
+                onWishes = { opened = "wishes" },
+            ),
+            onRefresh = { opened = "refresh" },
+            onShare = { opened = "share" },
+            onAddWidget = { opened = "widget" },
+        )
     }
 
     @Test
@@ -375,19 +421,216 @@ class ScreensTest {
         time = at("2026-12-28T14:20")
         showShop("65-loja-aberta")
         compose.onNodeWithText("Visto há 12 min").assertIsDisplayed()
-        compose.onNodeWithText("Kitsune e Light estão à venda!").assertIsDisplayed()
+        // The best of now is the one the user is looking for.
+        compose.onNodeWithText("Você quer essa!").assertIsDisplayed()
+        compose.onNodeWithText("sai em 2:40:00").assertIsDisplayed()
+        compose.onNodeWithText("Você já tem 1, em farm_01.").assertIsDisplayed().performClick()
+        assertEquals("fruit kitsune", opened)
+        for ((text, place) in listOf("Quando veio? Busque uma fruta" to "search", "Histórico" to "history", "Recordes" to "records", "Vale o Robux?" to "robux")) {
+            compose.onNodeWithText(text).assertIsDisplayed().performClick()
+            assertEquals(place, opened)
+        }
+        compose.onNodeWithContentDescription("Compartilhar a loja").performClick()
+        assertEquals("share", opened)
+
+        scrollPast("Loja normal", 260)
+        photograph("123-loja-normal")
         compose.onNodeWithText("às 17:00").assertIsDisplayed()
         compose.onNodeWithText("$\u00A08M").assertExists()
-        compose.onNodeWithText("Antes: Quake, Rubber, Smoke").assertExists()
-        scrollTo("Mudar a lista")
+        compose.onNodeWithContentDescription("Antes: Quake, Rubber, Smoke").assertExists()
+        scrollPast("Como achar a Miragem")
         photograph("66-loja-aberta-miragem")
-        compose.onNodeWithText("Só dá para comprar quando a Ilha da Miragem aparece no seu servidor.").assertExists()
+        scrollPast("Mudar a lista")
+        photograph("124-loja-desejadas")
+        compose.onAllNodesWithText("Na loja normal agora").assertCountEquals(2)
+        compose.onNodeWithText("Portal").performClick()
+        assertEquals("past of portal", opened)
+        scrollPast("Pôr a loja na tela inicial")
+        photograph("125-loja-avisos")
+        compose.onNodeWithText("Pôr a loja na tela inicial").performClick()
+        assertEquals("widget", opened)
+    }
+
+    @Test
+    fun `what is worth a notice of the shops`() {
+        showShop("125-loja-avisos")
+        scrollPast("Avisos da loja")
+        compose.onNodeWithText("Os sinos das duas lojas estão desligados. Toque em um deles para receber avisos.").assertIsDisplayed()
+        notices = Shop.entries.associateWith { it.everyChange }
+        scrollPast("Pôr a loja na tela inicial")
+        compose.onNodeWithText("Só as que eu quero").assertIsSelected()
+        compose.onNodeWithText("Só míticas").performClick()
+        compose.onNodeWithText("Última chamada").performClick()
+        compose.onNodeWithText("Loja fixa nas notificações").performClick()
+        photograph("126-loja-avisos-ligados")
+        assertEquals(ShopNoticeOptions(NoticeLevel.MYTHICAL, lastCall = true, pinned = true), noticeOptions)
+        compose.onNodeWithText("Última chamada").assertIsOn()
+    }
+
+    @Test
+    fun `the beli of the user tells what they can buy`() {
+        time = at("2026-12-28T14:20")
+        showShop("127-meu-beli")
+        scrollPast("Meu beli")
+        compose.onNodeWithText("Diga quanto você tem, e o app mostra o que dá para comprar.").performClick()
+        compose.onNodeWithContentDescription("Quanto beli você tem").performTextInput("2,5")
+        photograph("127-meu-beli")
+        compose.onNodeWithText("Salvar").performClick()
+        compose.waitForIdle()
+        assertEquals(2_500_000L, beli)
+        scrollPast("Meu beli")
+        photograph("128-meu-beli-pronto")
+        compose.onNodeWithText("$\u00A02.500.000").assertIsDisplayed()
+        compose.onNodeWithText("Dá para comprar Magma, Ghost, Light, Dark e mais 5. Faltam 5,5M para Kitsune.").assertIsDisplayed()
+        beli = 10_000
+        compose.onNodeWithText("Ainda não dá para comprar nenhuma das que estão à venda. Faltam 7,99M para Kitsune.").assertIsDisplayed()
+        beli = 90_000_000
+        compose.onNodeWithText("Dá para comprar qualquer fruta que está à venda.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `how to find the island`() {
+        showShop("129-como-achar-a-miragem")
+        scrollPast("Como achar a Miragem")
+        compose.onNodeWithText("Como achar a Miragem").performClick()
+        photograph("129-como-achar-a-miragem")
+        compose.onNodeWithText("Onde procurar").assertIsDisplayed()
+    }
+
+    @Test
+    fun `where to buy`() {
+        showShop("130-onde-comprar")
+        scrollPast("Onde comprar")
+        compose.onNodeWithText("Onde comprar").performClick()
+        photograph("130-onde-comprar")
+        compose.onNodeWithText("Cuidado ao comprar").assertIsDisplayed()
+    }
+
+    // --- The history of the shops
+
+    private fun showHistory(picture: String, view: HistoryView, fontScale: Float = 1f, past: ShopPast? = this.past, opensKeyboard: Boolean = false) =
+        show(picture, fontScale = fontScale) { now ->
+            HistoryScreen(past, now, marks.wishedInShop(), view, opensKeyboard, { opened = "past of ${it.id}" }, { opened = "back" })
+        }
+
+    @Test
+    fun `when each fruit was last in the shops`() {
+        showHistory("131-historico", HistoryView.LAST)
+        compose.onNodeWithText("Última vez").assertIsSelected()
+        compose.onNodeWithText("Dragon (West)").assertIsDisplayed().performClick()
+        assertEquals("past of dragon_west", opened)
+        compose.onNodeWithText("As mais raras primeiro").performClick()
+        photograph("132-historico-sumidas")
+        compose.onNodeWithText("As mais sumidas primeiro").performClick()
+        photograph("133-historico-recentes")
+        compose.onNodeWithText("As mais recentes primeiro").assertIsDisplayed()
+
+        compose.onNode(hasSetTextAction()).performTextInput("venom")
+        photograph("134-historico-busca")
+        compose.onNodeWithText("Venom").assertIsDisplayed()
+        compose.onNodeWithText("Dragon (West)").assertDoesNotExist()
+        compose.onNode(hasSetTextAction()).performTextReplacement("rocket")
+        compose.onNodeWithText("Rocket está sempre à venda, nas duas lojas.").assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).performTextReplacement("werewolf")
+        compose.onNodeWithText("Werewolf é uma mutação, e a loja não vende mutações.").assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).performTextReplacement("xyz")
+        compose.onNodeWithText("Nenhuma fruta encontrada").assertIsDisplayed()
+    }
+
+    @Test
+    fun `everything the normal shop sold`() {
+        showHistory("135-historico-loja-normal", HistoryView.NORMAL)
+        compose.onNodeWithText("Hoje").assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).performTextInput("kitsune")
+        photograph("136-historico-loja-kitsune")
+        compose.onNode(hasSetTextAction()).performTextReplacement("")
+        compose.onNodeWithText("jul").performClick()
+        photograph("137-historico-julho")
+        compose.onNodeWithText("Recordes").performScrollTo().performClick()
+        photograph("138-recordes")
+        scrollTo("Maior espera")
+        compose.onNodeWithText("Tiger passou 86 dias sem aparecer na loja normal").assertIsDisplayed()
+    }
+
+    @Test
+    fun `everything the island sold, and an island without a history`() {
+        var past by mutableStateOf<ShopPast?>(this.past)
+        show("139-historico-miragem") { now -> HistoryScreen(past, now, emptyList(), HistoryView.MIRAGE, false, {}, {}) }
+        compose.onNodeWithText("Hoje").assertIsDisplayed()
+        past = ShopPast(ShopHistory(pastSales), emptyMap())
+        photograph("140-historico-miragem-vazio")
+        compose.onNodeWithText("Ainda não tem nada aqui").assertIsDisplayed()
+        past = null
+        compose.onNodeWithText("Ainda não tem nada aqui").assertDoesNotExist()
+        past = ShopPast(ShopHistory(), emptyMap())
+        for (view in listOf("Loja", "Última vez", "Recordes")) {
+            compose.onNodeWithText(view).performScrollTo().performClick()
+            compose.waitForIdle()
+        }
+        photograph("141-recordes-vazio")
+    }
+
+    @Test
+    fun `the records of the year`() {
+        showHistory("138-recordes", HistoryView.RECORDS)
+        compose.onNodeWithText("Recordes").assertIsSelected()
+        scrollTo("Quem mais aparece")
+        photograph("142-quem-mais-aparece")
+        compose.onNode(hasSetTextAction()).performTextInput("dough")
+        compose.onNodeWithText("Última vez").assertIsSelected()
+        compose.onNodeWithText("Dough").assertIsDisplayed()
+    }
+
+    private fun showPast(picture: String, id: String, fontScale: Float = 1f, past: ShopPast? = this.past) {
+        var wished by mutableStateOf(marks[id]?.wished == true)
+        show(picture, fontScale = fontScale) { now ->
+            FruitHistoryScreen(FruitCatalog.find(id)!!, wished, past, now, { wished = it }, { opened = "fruit $id" }, { opened = "past of ${it.id}" }, {})
+        }
+    }
+
+    @Test
+    fun `everything about a fruit in the shops`() {
+        time = at("2026-12-28T14:20")
+        showPast("143-fruta-na-loja", "kitsune")
+        compose.onNodeWithText("Na loja normal agora").assertIsDisplayed()
+        compose.onNodeWithText("sai em 2:40:00").assertIsDisplayed()
+        compose.onNodeWithText("Ver ficha da fruta").performClick()
+        assertEquals("fruit kitsune", opened)
+        scrollTo("Todas as vezes")
+        photograph("144-fruta-calendario")
+    }
+
+    @Test
+    fun `a fruit that is away, one that nobody sees any more and one that never came`() {
+        var fruit by mutableStateOf("dough")
+        val past = shopPast(time, weeks = 0) // Before the app has written down what the island sells.
+        show("145-fruta-fora") { now -> FruitHistoryScreen(FruitCatalog.find(fruit)!!, false, past, now, {}, {}, {}, {}) }
+        compose.onNodeWithText("Chance de vir").assertIsDisplayed()
+        fruit = "venom"
+        photograph("146-fruta-sumida")
+        compose.onNodeWithText("Parece que saiu da loja", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Só dá para calcular se ela voltar para a loja.").assertIsDisplayed()
+        fruit = "dragon_west"
+        photograph("147-fruta-que-nunca-veio")
+        compose.onNodeWithText("Ainda não apareceu").assertIsDisplayed()
+    }
+
+    @Test
+    fun `how much each Robux yields`() {
+        show("148-vale-o-robux") { now -> RobuxScreen(marks, values.table.readAt, now, { opened = "fruit ${it.id}" }, {}) }
+        photograph("148-vale-o-robux")
+        compose.onNodeWithText("Gamepasses").performClick()
+        photograph("149-vale-o-robux-gamepasses")
+        scrollTo("Até 500 Robux")
+        compose.onNodeWithText("Até 500 Robux").performClick()
+        photograph("150-vale-o-robux-baratos")
     }
 
     @Test
     fun `when to give notice of the shops`() {
         time = at("2026-12-28T14:20")
-        showShop("65-loja-aberta")
+        showShop("24-loja-horarios")
+        scrollPast("Loja normal")
         compose.onNodeWithContentDescription("Avisar quando a loja normal mudar").performClick()
         compose.onNodeWithContentDescription("Avisar às 05:00").performClick()
         photograph("24-loja-horarios")
@@ -396,7 +639,7 @@ class ScreensTest {
         assertEquals(5, notices.getValue(Shop.NORMAL).size)
         assertEquals(0, notices.getValue(Shop.MIRAGE).size)
 
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Ilha da Miragem"))
+        scrollPast("Ilha da Miragem")
         compose.onNodeWithContentDescription("Avisar quando a loja da Miragem mudar").performClick()
         photograph("83-loja-horarios-miragem")
         assertEquals(12, notices.getValue(Shop.MIRAGE).size)
@@ -408,7 +651,7 @@ class ScreensTest {
         showShop("84-loja-aberta-sem-internet") { StockState(problem = SiteProblem.NO_ANSWER) }
         compose.onNodeWithText("Não deu para ver o estoque").assertIsDisplayed()
         compose.onNodeWithText("Tentar de novo").assertIsDisplayed()
-        compose.onNodeWithText("0:40:00").assertIsDisplayed()
+        compose.onNodeWithText("2:40:00").assertIsDisplayed()
     }
 
     /** A list keeps showing what is at its top, and does not move by itself to what comes before that. */
@@ -423,18 +666,23 @@ class ScreensTest {
         compose.onNodeWithText("Não deu para ver o estoque").assertIsDisplayed()
         stock = this.stock
         compose.onNodeWithText("Não deu para ver o estoque").assertDoesNotExist()
-        compose.onNodeWithText("Loja normal").assertIsDisplayed()
+        compose.onNodeWithText("Você quer essa!").assertIsDisplayed()
     }
 
     private val manyWishes = marks + listOf("dough", "tiger", "ice", "werewolf").associateWith { FruitMark(wished = true) }
 
     @Test
     fun `wish list in the shop`() {
-        showShop("67-loja-desejos", marks = manyWishes) { StockState() }
+        val sevenWishes = manyWishes + ("venom" to FruitMark(wished = true))
+        showShop("67-loja-desejos", marks = sevenWishes) { StockState() }
         compose.onAllNodesWithText("Esperando o estoque novo aparecer no site…").assertCountEquals(2)
+        compose.onNodeWithText("Você quer essa!").assertDoesNotExist()
         scrollTo("Mudar a lista")
         photograph("67-loja-desejos")
-        for (name in listOf("Kitsune", "Tiger", "Dough", "Portal", "Light", "Ice")) compose.onNodeWithText(name).assertIsDisplayed()
+        for (name in listOf("Kitsune", "Venom", "Tiger", "Dough", "Portal")) compose.onNodeWithText(name).assertExists()
+        for (name in listOf("Light", "Ice")) compose.onNodeWithText(name).assertDoesNotExist()
+        compose.onNodeWithText("Ver mais 2").performClick()
+        for (name in listOf("Light", "Ice")) compose.onNodeWithText(name).assertExists()
         compose.onNodeWithText("Werewolf").assertDoesNotExist() // The shop does not sell mutations.
     }
 
@@ -443,8 +691,11 @@ class ScreensTest {
         val new = stock.stocks!!
         val shops = new.shops + (Shop.NORMAL to new.shops.getValue(Shop.NORMAL).copy(unknown = listOf("Meteor")))
         showShop("85-loja-sem-desejos", marks = marks.mapValues { it.value.copy(wished = false) }) { StockState(new.copy(shops = shops)) }
-        compose.onNodeWithText("Também tem Meteor, que esta versão do app ainda não conhece.").assertIsDisplayed()
-        compose.onNodeWithText("Kitsune e Light estão à venda!").assertDoesNotExist()
+        // Now it is the turn of the rarest one.
+        compose.onNodeWithText("Você quer essa!").assertDoesNotExist()
+        compose.onNodeWithText("Melhor de agora").assertIsDisplayed()
+        scrollTo("Loja normal")
+        compose.onNodeWithText("Também tem Meteor, que esta versão do app ainda não conhece.").assertExists()
         scrollTo("Escolher frutas")
         compose.onNodeWithText("Escolher frutas").assertIsDisplayed()
     }
@@ -593,6 +844,13 @@ class ScreensTest {
         }
 
     private fun scrollTo(text: String) = compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
+
+    /** Goes on by [dp] after the [text], as when it is behind the dock. */
+    private fun scrollPast(text: String, dp: Int = 160) {
+        scrollTo(text)
+        compose.onNode(hasScrollToNodeAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, dp * compose.density.density) }
+        compose.waitForIdle()
+    }
 
     @Test
     fun `everything about a fruit`() {
@@ -1404,13 +1662,35 @@ class ScreensTest {
     @Test
     fun `large text in the shop`() {
         time = at("2026-12-28T14:20")
-        showShop("25-letra-grande-loja", fontScale = 1.5f)
+        showShop("151-letra-grande-aba-loja", fontScale = 1.5f)
+        scrollPast("Loja normal")
         compose.onNodeWithContentDescription("Avisar quando a loja normal mudar").performClick()
         photograph("25-letra-grande-loja")
         compose.onNodeWithText("21h").assertExists().assertIsOn()
         scrollTo("Mudar a lista")
         photograph("71-letra-grande-desejos")
         compose.onNodeWithText("Mudar a lista").assertIsDisplayed()
+        scrollTo("Pôr a loja na tela inicial")
+        photograph("152-letra-grande-avisos")
+    }
+
+    @Test
+    fun `large text in the history of the shops`() {
+        var fruit by mutableStateOf<String?>(null)
+        show("153-letra-grande-historico", fontScale = 1.5f) { now ->
+            when (val id = fruit) {
+                null -> HistoryScreen(past, now, marks.wishedInShop(), HistoryView.LAST, false, { fruit = it.id }, {})
+                else -> FruitHistoryScreen(FruitCatalog.find(id)!!, false, past, now, {}, {}, {}, {})
+            }
+        }
+        for ((view, picture) in listOf("Loja" to "154-letra-grande-historico-loja", "Recordes" to "155-letra-grande-recordes")) {
+            compose.onNodeWithText(view).performScrollTo().performClick()
+            photograph(picture)
+        }
+        fruit = "kitsune"
+        photograph("156-letra-grande-fruta-na-loja")
+        scrollTo("Todas as vezes")
+        photograph("157-letra-grande-calendario")
     }
 
     @Test

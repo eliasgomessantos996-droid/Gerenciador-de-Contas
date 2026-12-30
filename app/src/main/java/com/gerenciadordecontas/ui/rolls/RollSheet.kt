@@ -30,7 +30,9 @@ import com.gerenciadordecontas.ui.components.BlockButton
 import com.gerenciadordecontas.ui.components.FilterBlock
 import com.gerenciadordecontas.ui.components.SoftButton
 import com.gerenciadordecontas.ui.components.popIn
+import com.gerenciadordecontas.ui.dayTitle
 import com.gerenciadordecontas.ui.theme.Palette
+import com.gerenciadordecontas.ui.theme.color
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.launch

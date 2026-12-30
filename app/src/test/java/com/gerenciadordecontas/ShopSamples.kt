@@ -18,15 +18,15 @@ import kotlin.random.Random
 val pastSales: List<Sale> by lazy { File("src/main/res/raw/stock_history.txt").useLines(block = ::parsePastSales) }
 
 /**
- * What the app knows about the shops after some weeks on the phone: the real past of the normal shop, an invented one
+ * What the app knows about the shops after some [weeks] on the phone: the real past of the normal shop, an invented one
  * for the island, what the site saw before that, also invented, and what is on sale in the [stocks].
  */
-fun shopPast(now: Long, stocks: Stocks? = null): ShopPast {
+fun shopPast(now: Long, stocks: Stocks? = null, weeks: Int = 4): ShopPast {
     val before = pastSales.filter { it.at + Shop.NORMAL.cycleMs <= Shop.NORMAL.lastChange(now) }
     val times = before.flatMap { it.fruits }.groupingBy { it.id }.eachCount()
     val chance = FruitCatalog.rotating.associateWith { (times[it.id] ?: 0) * 1.5 / before.size }
     val luck = Random(31)
-    val island = (1..WEEKS_ON_THE_PHONE * 7 * 12).map { back ->
+    val island = (1..weeks * 7 * 12).map { back ->
         val fruits = chance.filter { (_, share) -> luck.nextDouble() < share }.keys.ifEmpty { setOf(FruitCatalog.find("blade")!!) }
         Sale(Shop.MIRAGE, Shop.MIRAGE.lastChange(now) - back * Shop.MIRAGE.cycleMs, fruits.sortedWith(RarestFirst))
     }
@@ -37,5 +37,3 @@ fun shopPast(now: Long, stocks: Stocks? = null): ShopPast {
         times.mapValues { (_, count) -> Seen(until = null, mapOf(Shop.NORMAL to count, Shop.MIRAGE to count * 3)) },
     )
 }
-
-private const val WEEKS_ON_THE_PHONE = 4

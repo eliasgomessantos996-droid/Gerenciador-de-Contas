@@ -13,8 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,18 +25,10 @@ import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.RollDay
 import com.gerenciadordecontas.domain.byDay
 import com.gerenciadordecontas.ui.components.Strip
+import com.gerenciadordecontas.ui.rememberToday
 import com.gerenciadordecontas.ui.theme.Palette
-import java.time.Instant
-import java.time.LocalDate
+import com.gerenciadordecontas.ui.theme.color
 import java.time.ZoneId
-
-/** Changes at midnight. */
-@Composable
-internal fun rememberToday(now: State<Long>): LocalDate {
-    val zone = remember { ZoneId.systemDefault() }
-    val today by remember { derivedStateOf { Instant.ofEpochMilli(now.value).atZone(zone).toLocalDate() } }
-    return today
-}
 
 @Composable
 internal fun rememberDays(rolls: List<Roll>): List<RollDay> = remember(rolls) { rolls.byDay(ZoneId.systemDefault()) }

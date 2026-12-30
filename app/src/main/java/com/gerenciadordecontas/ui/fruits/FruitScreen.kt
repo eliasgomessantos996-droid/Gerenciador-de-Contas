@@ -2,11 +2,6 @@ package com.gerenciadordecontas.ui.fruits
 
 import android.content.res.Resources
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.EaseInOutSine
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -54,7 +49,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -83,6 +77,7 @@ import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.domain.ShopPast
 import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.domain.parseMoves
+import com.gerenciadordecontas.domain.price
 import com.gerenciadordecontas.ui.components.AccountTile
 import com.gerenciadordecontas.ui.components.BackBar
 import com.gerenciadordecontas.ui.components.BlockCard
@@ -90,6 +85,7 @@ import com.gerenciadordecontas.ui.components.FilterBlock
 import com.gerenciadordecontas.ui.components.IconBlock
 import com.gerenciadordecontas.ui.components.ItemImage
 import com.gerenciadordecontas.ui.components.SectionTitle
+import com.gerenciadordecontas.ui.components.floating
 import com.gerenciadordecontas.ui.components.glow
 import com.gerenciadordecontas.ui.components.label
 import com.gerenciadordecontas.ui.components.popIn
@@ -98,10 +94,12 @@ import com.gerenciadordecontas.ui.edgeToEdge
 import com.gerenciadordecontas.ui.groupedNumber
 import com.gerenciadordecontas.ui.percentText
 import com.gerenciadordecontas.ui.screenPadding
+import com.gerenciadordecontas.ui.shop.DAY_MS
 import com.gerenciadordecontas.ui.shop.chanceText
 import com.gerenciadordecontas.ui.shop.color
 import com.gerenciadordecontas.ui.shop.icon
 import com.gerenciadordecontas.ui.shop.lastTimeText
+import com.gerenciadordecontas.ui.shop.mark
 import com.gerenciadordecontas.ui.shop.title
 import com.gerenciadordecontas.ui.tableText
 import com.gerenciadordecontas.ui.theme.CountdownStyle
@@ -192,7 +190,7 @@ fun FruitScreen(
 }
 
 @Composable
-private fun WishButton(wished: Boolean, onWish: (Boolean) -> Unit) {
+internal fun WishButton(wished: Boolean, onWish: (Boolean) -> Unit) {
     val haptics = LocalHapticFeedback.current
     val state = stringResource(if (wished) R.string.on else R.string.off)
     IconBlock(
@@ -212,24 +210,9 @@ private fun WishButton(wished: Boolean, onWish: (Boolean) -> Unit) {
 @Composable
 private fun FruitHero(fruit: Fruit, onOpenFruit: (Fruit) -> Unit) {
     val color = fruit.rarity.color
-    val sway by rememberInfiniteTransition(label = "hero").animateFloat(
-        initialValue = -1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2_600, easing = EaseInOutSine), RepeatMode.Reverse),
-        label = "sway",
-    )
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(212.dp).glow(color, strength = 0.42f, spread = 0.52f), contentAlignment = Alignment.Center) {
-            ItemImage(
-                fruit,
-                Modifier
-                    .sharedBlock("fruit ${fruit.id}")
-                    .graphicsLayer {
-                        translationY = sway * 5.dp.toPx()
-                        rotationZ = sway * 1.6f
-                    }
-                    .size(172.dp),
-            )
+            ItemImage(fruit, Modifier.sharedBlock("fruit ${fruit.id}").floating().size(172.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Tag(stringResource(fruit.rarity.label), background = color, ink = Palette.Abyss)
@@ -365,7 +348,7 @@ private fun ShopChancesCard(fruit: Fruit, past: ShopPast, now: State<Long>, onOp
                     source = last.inShop[shop]?.let { lastTimeText(it, now.value) },
                 )
             }
-            past.chances.within(fruit, DAY_MS)?.let { share ->
+            past.chance(fruit, DAY_MS, now.value)?.let { share ->
                 Chance(
                     R.drawable.ic_percent,
                     Palette.Gold,
@@ -381,8 +364,6 @@ private fun ShopChancesCard(fruit: Fruit, past: ShopPast, now: State<Long>, onOp
         }
     }
 }
-
-private const val DAY_MS = 24 * 60 * 60 * 1000L
 
 @Composable
 private fun SpinChance(fruit: Fruit, stats: RollStats) {

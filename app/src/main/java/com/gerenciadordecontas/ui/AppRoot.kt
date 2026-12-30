@@ -29,6 +29,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,6 +55,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.gerenciadordecontas.MainActivity
 import com.gerenciadordecontas.R
+import com.gerenciadordecontas.alarm.work
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.FruitCatalog
@@ -76,7 +78,13 @@ import com.gerenciadordecontas.ui.fruits.ValuesScreen
 import com.gerenciadordecontas.ui.fruits.WishListScreen
 import com.gerenciadordecontas.ui.rolls.RollsScreen
 import com.gerenciadordecontas.ui.settings.SettingsScreen
+import com.gerenciadordecontas.ui.shop.FruitHistoryScreen
+import com.gerenciadordecontas.ui.shop.HistoryScreen
+import com.gerenciadordecontas.ui.shop.HistoryView
+import com.gerenciadordecontas.ui.shop.RobuxScreen
+import com.gerenciadordecontas.ui.shop.ShopLinks
 import com.gerenciadordecontas.ui.shop.ShopScreen
+import com.gerenciadordecontas.ui.shop.shareShops
 import com.gerenciadordecontas.ui.spin.rememberGoSpin
 import com.gerenciadordecontas.ui.theme.Palette
 import com.gerenciadordecontas.ui.timer.TimerScreen
@@ -88,6 +96,7 @@ import com.gerenciadordecontas.ui.trade.TradeSaver
 import com.gerenciadordecontas.ui.trade.TradeScreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -104,6 +113,10 @@ data object RollsRoute
 @Serializable
 data class RollFruitRoute(val rollId: Long)
 
+/** What the shops of the game are selling. */
+@Serializable
+data object ShopRoute
+
 @Serializable
 data object TradeRoute
 
@@ -118,9 +131,17 @@ data object SuggestionsRoute
 @Serializable
 data object FruitsRoute
 
-/** What the shops of the game are selling. */
+/** What the shops have sold, starting from the records or from the search. */
 @Serializable
-data object ShopRoute
+data class HistoryRoute(val records: Boolean = false, val search: Boolean = false)
+
+/** Every time that a fruit came to the shops. */
+@Serializable
+data class FruitHistoryRoute(val id: String)
+
+/** What each Robux buys. */
+@Serializable
+data object RobuxRoute
 
 /** Chooses the fruits to look for in the shops. */
 @Serializable
@@ -162,6 +183,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
     val askToNotify = rememberNoticePermission()
     val goSpin = rememberGoSpin(viewModel, accounts.orEmpty())
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     val resources = LocalResources.current
     val context = LocalContext.current
     val current by nav.currentBackStackEntryAsState()
@@ -175,8 +197,8 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
     LaunchedEffect(requests) {
         requests.collect { place ->
             nav.closeScreens()
-            nav.openTab(Tab.TIMER)
-            if (place == MainActivity.Place.SHOP) nav.navigate(ShopRoute)
+            nav.openTab(if (place == MainActivity.Place.TIMER) Tab.TIMER else Tab.SHOP)
+            if (place == MainActivity.Place.HISTORY) nav.navigate(HistoryRoute(search = true))
         }
     }
     LaunchedEffect(viewModel) {
@@ -242,7 +264,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                             stock = stock,
                             wishes = wishes,
                             expectsShopNotice = shopNotices.values.any { it.isNotEmpty() },
-                            onOpenShop = { nav.navigate(ShopRoute) },
+                            onOpenShop = { nav.openTab(Tab.SHOP) },
                             presents = presents,
                             onChoosePresents = {
                                 viewModel.choosePresents(it)
@@ -341,21 +363,83 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                             onBack = { nav.leave(entry) },
                         )
                     }
-                    screen<ShopRoute> { entry ->
+                    screen<ShopRoute> {
                         WhileVisible { viewModel.followStock() }
+                        val past by viewModel.shopPast.collectAsStateWithLifecycle()
+                        val options by viewModel.shopNoticeOptions.collectAsStateWithLifecycle()
+                        val beli by viewModel.beli.collectAsStateWithLifecycle()
                         ShopScreen(
                             now = now,
                             stock = stock,
+                            past = past,
                             marks = marks,
+                            accounts = accounts.orEmpty(),
                             notices = shopNotices,
                             onChooseNotices = { shop, changes ->
                                 viewModel.chooseShopNotices(shop, changes)
                                 if (changes.isNotEmpty()) askToNotify()
                             },
-                            wishes = wishes,
-                            onChooseWishes = { nav.navigate(WishListRoute) },
-                            onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
+                            options = options,
+                            onChooseOptions = {
+                                viewModel.chooseShopNoticeOptions(it)
+                                if (it.lastCall || it.pinned) askToNotify()
+                            },
+                            beli = beli,
+                            onBeli = viewModel::setBeli,
+                            links = remember(nav) {
+                                ShopLinks(
+                                    onFruit = { nav.navigate(FruitRoute(it.id)) },
+                                    onPast = { nav.navigate(FruitHistoryRoute(it.id)) },
+                                    onSearch = { nav.navigate(HistoryRoute(search = true)) },
+                                    onHistory = { nav.navigate(HistoryRoute()) },
+                                    onRecords = { nav.navigate(HistoryRoute(records = true)) },
+                                    onRobux = { nav.navigate(RobuxRoute) },
+                                    onWishes = { nav.navigate(WishListRoute) },
+                                )
+                            },
                             onRefresh = viewModel::refreshStock,
+                            onShare = { scope.launch { context.shareShops(stock.stocks?.current(now.value).orEmpty()) } },
+                            onAddWidget = {},
+                        )
+                    }
+                    screen<HistoryRoute> { entry ->
+                        val route = entry.toRoute<HistoryRoute>()
+                        val past by viewModel.shopPast.collectAsStateWithLifecycle()
+                        HistoryScreen(
+                            past = past,
+                            now = now,
+                            wishes = wishes,
+                            start = if (route.records) HistoryView.RECORDS else HistoryView.LAST,
+                            opensKeyboard = route.search,
+                            onOpenFruit = { nav.navigate(FruitHistoryRoute(it.id)) },
+                            onBack = { nav.leave(entry) },
+                        )
+                    }
+                    screen<FruitHistoryRoute> { entry ->
+                        val fruit = FruitCatalog.find(entry.toRoute<FruitHistoryRoute>().id)
+                        val past by viewModel.shopPast.collectAsStateWithLifecycle()
+                        if (fruit != null) {
+                            FruitHistoryScreen(
+                                fruit = fruit,
+                                wished = marks[fruit.id]?.wished == true,
+                                past = past,
+                                now = now,
+                                onWish = {
+                                    viewModel.setWished(fruit, it)
+                                    if (it) viewModel.sayWished(fruit)
+                                },
+                                onOpenFruit = { nav.navigate(FruitRoute(fruit.id)) },
+                                onOpenOther = { nav.navigate(FruitHistoryRoute(it.id)) },
+                                onBack = { nav.leave(entry) },
+                            )
+                        }
+                    }
+                    screen<RobuxRoute> { entry ->
+                        RobuxScreen(
+                            marks = marks,
+                            tableReadAt = values.table.readAt,
+                            now = now,
+                            onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
                             onBack = { nav.leave(entry) },
                         )
                     }
@@ -443,7 +527,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                                     if (it) viewModel.sayWished(fruit)
                                 },
                                 onValues = { value, permanent -> viewModel.setValues(fruit, value, permanent) },
-                                onOpenPast = {},
+                                onOpenPast = { nav.navigate(FruitHistoryRoute(fruit.id)) },
                                 onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
                                 onOpenAccount = { nav.navigate(AccountRoute(it.id)) },
                             )

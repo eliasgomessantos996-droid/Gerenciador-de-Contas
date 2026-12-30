@@ -51,10 +51,12 @@ import com.gerenciadordecontas.ui.components.popIn
 import com.gerenciadordecontas.ui.components.rememberReveal
 import com.gerenciadordecontas.ui.components.reveal
 import com.gerenciadordecontas.ui.components.valueText
-import com.gerenciadordecontas.ui.longDayText
+import com.gerenciadordecontas.ui.dayTitle
+import com.gerenciadordecontas.ui.rememberToday
 import com.gerenciadordecontas.ui.screenPadding
 import com.gerenciadordecontas.ui.theme.CountdownStyle
 import com.gerenciadordecontas.ui.theme.Palette
+import com.gerenciadordecontas.ui.theme.color
 import java.time.LocalDate
 
 /** Everything that came out of the gacha lately, day by day, to look back at and to correct. */
@@ -190,14 +192,6 @@ private fun DayHeader(day: RollDay, today: LocalDate, marks: Map<String, FruitMa
         val worth = day.worth(marks)
         if (worth.value > 0) Text(worth.valueText, style = MaterialTheme.typography.titleSmall, color = Palette.Gold)
     }
-}
-
-/** "Hoje", "Ontem" or "Sábado, 26 de dezembro". */
-@Composable
-internal fun dayTitle(date: LocalDate, today: LocalDate): String = when (date) {
-    today -> stringResource(R.string.today)
-    today.minusDays(1) -> stringResource(R.string.yesterday)
-    else -> longDayText(date)
 }
 
 @Composable

@@ -68,14 +68,20 @@ enum class Tab(
     @param:DrawableRes val selectedIcon: Int,
     /** Share of the bar; the longest name needs more of it. */
     val weight: Float,
+    /** For who uses large text. */
+    @param:StringRes val shortLabel: Int = label,
 ) {
     ACCOUNTS(AccountsRoute, R.string.tab_accounts, R.drawable.ic_group, R.drawable.ic_group_fill, 1f),
-    TIMER(TimerRoute, R.string.tab_timer, R.drawable.ic_timer, R.drawable.ic_timer_fill, 1.6f),
+    TIMER(TimerRoute, R.string.tab_timer, R.drawable.ic_timer, R.drawable.ic_timer_fill, 1.7f, R.string.tab_timer_short),
+    SHOP(ShopRoute, R.string.tab_shop, R.drawable.ic_shop_outline, R.drawable.ic_shop, 1f),
     TRADE(TradeRoute, R.string.tab_trade, R.drawable.ic_calculate, R.drawable.ic_calculate_fill, 1f),
     FRUITS(FruitsRoute, R.string.tab_fruits, R.drawable.ic_fruit, R.drawable.ic_fruit_fill, 1f),
 }
 
 private val totalWeight = Tab.entries.map { it.weight }.sum()
+
+/** From this text size on, the longest name would be too small to read. */
+private const val LARGE_TEXT = 1.2f
 
 /** Space the dock takes above the system bar. Tab screens leave this free at the end of their lists. */
 val DockHeight = 84.dp
@@ -147,7 +153,7 @@ private fun DockItem(tab: Tab, selected: Boolean, onClick: () -> Unit, modifier:
         // The bar does not grow with the text size of the phone, so a long name may get smaller than usual instead of being cut.
         val textScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
         BasicText(
-            text = stringResource(tab.label),
+            text = stringResource(if (textScale > LARGE_TEXT) tab.shortLabel else tab.label),
             style = MaterialTheme.typography.labelMedium.copy(textAlign = TextAlign.Center),
             color = { color },
             maxLines = 1,

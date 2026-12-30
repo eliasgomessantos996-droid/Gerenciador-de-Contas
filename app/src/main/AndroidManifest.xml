@@ -40,6 +40,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- "Marcar feito" in a notification. It is on its own, so that it does not bring the rest of the app in front of the game,
@@ -54,6 +57,17 @@
             android:taskAffinity=""
             android:theme="@style/Theme.App.OverGame"
             tools:ignore="DiscouragedApi" />
+
+        <!-- Lets the app that the user chooses read the picture of the shop that they are sharing, and nothing else. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.arquivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
 
         <!-- The 2 h alarm of one account, and the buttons of its notifications that do not open anything. -->
         <receiver

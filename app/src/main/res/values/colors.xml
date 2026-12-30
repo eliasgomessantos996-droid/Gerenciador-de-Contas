@@ -6,6 +6,7 @@
     <color name="notification_shop">#FF62C8FF</color>
     <color name="notification_mirage">#FFC79BFF</color>
     <color name="notification_present">#FFFF6F7D</color>
+    <color name="shortcut_background">#FF122232</color>
 
     <color name="widget_top">#FF0F1F2E</color>
     <color name="widget_bottom">#FF07101A</color>

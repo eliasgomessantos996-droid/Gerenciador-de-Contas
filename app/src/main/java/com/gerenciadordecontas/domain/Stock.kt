@@ -38,9 +38,22 @@ data class Stocks(
     /** What [shop] is selling at [now], or null if it has changed since it was read. */
     fun current(shop: Shop, now: Long): Stock? = shops[shop]?.takeIf { shop.changeSeenAt(it.changedAt) >= shop.lastChange(now) }
 
+    /** What all the shops are selling at [now], as far as it is known. */
+    fun current(now: Long): Map<Shop, Stock> = buildMap { for (shop in Shop.entries) current(shop, now)?.let { put(shop, it) } }
+
     /** What [shop] had before what is on sale at [now], as far as it is known. */
     fun previous(shop: Shop, now: Long): List<Fruit> =
         current(shop, now)?.previous ?: shops[shop]?.takeIf { shop.changeSeenAt(it.changedAt) == shop.lastChange(now) - shop.cycleMs }?.fruits.orEmpty()
 
     fun isCurrent(now: Long): Boolean = Shop.entries.all { current(it, now) != null }
 }
+
+/** The best thing on sale: a [fruit] that [isWished] by the user or, without one, the rarest. */
+@Immutable
+data class BestOnSale(val shop: Shop, val fruit: Fruit, val isWished: Boolean)
+
+/** Null when there is nothing special. In both shops, it is the one of the normal shop that counts: that one is always there. */
+fun Map<Shop, Stock>.best(wishes: Collection<Fruit>): BestOnSale? =
+    flatMap { (shop, stock) -> stock.fruits.map { BestOnSale(shop, it, it in wishes) } }
+        .filter { it.isWished || it.fruit.rarity >= Rarity.LEGENDARY }
+        .minWithOrNull(compareByDescending<BestOnSale> { it.isWished }.thenBy(RarestFirst) { it.fruit }.thenBy { it.shop })

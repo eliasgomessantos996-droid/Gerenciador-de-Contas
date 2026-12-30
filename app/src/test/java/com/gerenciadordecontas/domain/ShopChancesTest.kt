@@ -2,6 +2,7 @@ package com.gerenciadordecontas.domain
 
 import com.gerenciadordecontas.domain.Shop.MIRAGE
 import com.gerenciadordecontas.domain.Shop.NORMAL
+import com.gerenciadordecontas.shopPast
 import java.io.File
 import java.time.Instant
 import org.junit.Assert.assertEquals
@@ -100,6 +101,18 @@ class ShopChancesTest {
         assertFalse(chances.isGone(fruit("dough"), now - 3 * day, now))
         assertFalse("rare, but not gone", chances.isGone(fruit("kitsune"), now - 30 * day, now))
         assertFalse("nobody knows", chances.isGone(fruit("tiger"), now - 300 * day, now))
+    }
+
+    @Test
+    fun `there is no chance for a fruit that is gone, until it comes back`() {
+        val now = Instant.parse("2026-12-28T17:20:00Z").toEpochMilli()
+        val past = shopPast(now, weeks = 0)
+        assertTrue(past.isGone(fruit("venom"), now))
+        assertNull(past.chance(fruit("venom"), day, now))
+        assertFalse("then it was still coming", past.isGone(fruit("venom"), now - 56 * day))
+        assertFalse(past.isGone(fruit("dough"), now))
+        assertEquals(past.chances.within(fruit("dough"), day), past.chance(fruit("dough"), day, now))
+        assertFalse("it never came", past.isGone(fruit("dragon_west"), now))
     }
 
     @Test

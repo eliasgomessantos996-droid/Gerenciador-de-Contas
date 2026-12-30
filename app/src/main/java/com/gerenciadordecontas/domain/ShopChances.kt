@@ -121,6 +121,16 @@ class ShopChances(history: ShopHistory = ShopHistory(), seen: Map<String, Seen> 
 @Immutable
 class ShopPast(val history: ShopHistory = ShopHistory(), seen: Map<String, Seen> = emptyMap()) {
     val chances = ShopChances(history, seen)
+    val records = ShopRecords(history)
+
+    /** Whether the [fruit] was probably taken out of the shops. */
+    fun isGone(fruit: Fruit, now: Long): Boolean {
+        val until = history.last(fruit).latest?.until ?: return false
+        return until <= now && chances.isGone(fruit, until, now)
+    }
+
+    /** The chance of coming to one of the shops in the next [ms]. Null for one that does not come any more, or when it is not known. */
+    fun chance(fruit: Fruit, ms: Long, now: Long): Double? = if (isGone(fruit, now)) null else chances.within(fruit, ms)
 }
 
 /** How good what a shop has is, by how often it gets something like that. */

@@ -8,6 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import android.text.format.DateFormat
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,6 +19,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -25,6 +29,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -40,8 +45,10 @@ import com.gerenciadordecontas.TestApp
 import com.gerenciadordecontas.alarm.CooldownReceiver
 import com.gerenciadordecontas.alarm.ShopNotices
 import com.gerenciadordecontas.alarm.ShopReceiver
+import com.gerenciadordecontas.alarm.openTimer
 import com.gerenciadordecontas.alarmsOf
 import com.gerenciadordecontas.data.ValueRepository
+import com.gerenciadordecontas.data.Wallet
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.domain.ValueList
@@ -399,11 +406,21 @@ class AppFlowTest {
         assertTrue(runBlocking { app.repository.accounts.first() }.isEmpty())
     }
 
+    private fun openShop() {
+        tap("Loja")
+        waitFor("Quando veio? Busque uma fruta")
+    }
+
+    /** And a little further, because the end of the screen is behind the dock. */
+    private fun scrollTo(text: String) {
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text)).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 300f) }
+        compose.waitForIdle()
+    }
+
     @Test
     fun `the shop gives notice only at the chosen times`() {
-        tap("Contador de tempo")
-        tap("Miragem")
-        waitFor("Ilha da Miragem")
+        openShop()
+        scrollTo("Loja normal")
         assertTrue(alarms.alarmsOf<ShopReceiver>().isEmpty())
 
         compose.onNodeWithContentDescription("Avisar quando a loja normal mudar").performClick()
@@ -424,7 +441,7 @@ class AppFlowTest {
     fun `the timer shows what the shops are selling as soon as there is internet`() {
         tap("Contador de tempo")
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Sem conexão").fetchSemanticsNodes().size == 2 }
-        tap("Miragem")
+        tap("Miragem") // Leads to the tab of the shops.
         waitFor("Não deu para ver o estoque")
 
         val now = System.currentTimeMillis()
@@ -437,16 +454,76 @@ class AppFlowTest {
             )
         }
         tap("Tentar de novo")
-        waitFor("Antes: Quake")
         waitFor("Visto agora mesmo")
-        compose.onNodeWithContentDescription("Kitsune, Mítica").performClick()
+        waitFor("Melhor de agora")
+        compose.onNodeWithText("Melhor de agora").performClick()
         waitFor("Valor de troca")
 
         compose.onNodeWithContentDescription("Voltar").performClick()
-        waitFor("Antes: Quake")
-        compose.onNodeWithContentDescription("Voltar").performClick()
+        waitFor("Melhor de agora")
+        scrollTo("Onde comprar")
+        compose.onNodeWithContentDescription("Antes: Quake").assertExists()
+        tap("Contador de tempo")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Kitsune, Blade"), timeoutMillis = 5_000)
         compose.waitUntilAtLeastOneExists(hasContentDescription("Dough, Bomb"), timeoutMillis = 5_000)
+    }
+
+    @Test
+    fun `the history keeps what the shops sell and tells when a fruit was last there`() {
+        val now = System.currentTimeMillis()
+        app.stockPage = {
+            stockPage(
+                mapOf(
+                    Shop.NORMAL to Board(Shop.NORMAL.lastChange(now), listOf("Blade", "Kitsune")),
+                    Shop.MIRAGE to Board(Shop.MIRAGE.lastChange(now), listOf("Bomb", "Dough")),
+                ),
+            )
+        }
+        openShop()
+        waitFor("Visto agora mesmo")
+        tap("Quando veio? Busque uma fruta")
+        waitFor("Histórico das lojas")
+        // The keyboard is already open to type.
+        compose.waitUntilAtLeastOneExists(hasSetTextAction() and isFocused(), timeoutMillis = 5_000)
+        compose.onNode(hasSetTextAction()).performTextInput("dough")
+        compose.waitUntilAtLeastOneExists(hasText("À venda até", substring = true), timeoutMillis = 5_000)
+        waitUntilGone("Kitsune")
+        tap("Miragem")
+        waitFor("Veio 1 vez na Miragem")
+        waitFor("Hoje")
+
+        tap("Dough")
+        waitFor("Na Miragem agora")
+        waitFor("Chance de vir")
+        compose.onNodeWithContentDescription("Quero essa fruta").performClick()
+        waitFor("Dough entrou na lista de desejos. Quer um aviso quando chegar na loja?")
+        assertTrue(mark("dough").wished)
+        tap("Ver ficha da fruta")
+        waitFor("Valor de troca")
+        for (screen in listOf("Chance de vir", "Histórico das lojas", "Você quer essa!")) {
+            compose.onNodeWithContentDescription("Voltar").performClick()
+            waitFor(screen)
+        }
+        compose.onNodeWithContentDescription("Compartilhar a loja").performClick()
+        compose.waitUntil(5_000) { opened() == Intent.ACTION_CHOOSER }
+    }
+
+    @Test
+    fun `the beli of the user is remembered and tells what it buys`() {
+        val now = System.currentTimeMillis()
+        app.stockPage = { stockPage(mapOf(Shop.NORMAL to Board(Shop.NORMAL.lastChange(now), listOf("Blade", "Kitsune")))) }
+        openShop()
+        waitFor("Visto agora mesmo")
+        scrollTo("Meu beli")
+        tap("Meu beli")
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Quanto beli você tem"), timeoutMillis = 5_000)
+        compose.onNodeWithContentDescription("Quanto beli você tem").performTextInput("3")
+        tap("Salvar")
+        waitFor("Dá para comprar Blade. Faltam 5M para Kitsune.")
+        assertEquals(3_000_000L, Wallet(app).beli.value)
+
+        compose.activityRule.scenario.recreate()
+        waitFor("Dá para comprar Blade. Faltam 5M para Kitsune.")
     }
 
     @Test
@@ -515,10 +592,8 @@ class AppFlowTest {
         assertEquals(Shop.entries.associateWith { it.everyChange }, app.shop.chosen.value)
 
         compose.onNodeWithContentDescription("Voltar").performClick()
-        tap("Contador de tempo")
-        tap("Miragem")
-        waitFor("Ilha da Miragem")
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Mudar a lista"))
+        openShop()
+        scrollTo("Mudar a lista")
         waitFor("Kitsune")
         tap("Mudar a lista")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Dough, Mítica"), timeoutMillis = 5_000)
@@ -527,7 +602,7 @@ class AppFlowTest {
         compose.waitUntil(5_000) { runBlocking { app.marks.marks.first() }.wishedInShop().map { it.id } == listOf("dough") }
         tap("Concluir")
         tap("Dough")
-        waitFor("Valor de troca")
+        waitFor("Chance de vir")
     }
 
     /** What a tap on a notification or on the widget does while the app is open. */
@@ -543,9 +618,18 @@ class AppFlowTest {
         tap("farm_01")
         waitFor("Marcar como feito")
         openFromOutside(MainActivity::openShop)
-        waitFor("Ilha da Miragem")
+        waitFor("Quando veio? Busque uma fruta")
+        tap("Contas")
+        waitFor("Minhas contas") // And not the account that was open before.
+    }
+
+    @Test
+    fun `the icon of the app leads straight to the search in the history`() {
+        openFromOutside { Intent("com.gerenciadordecontas.OPEN_HISTORY").setClass(it, MainActivity::class.java) }
+        waitFor("Histórico das lojas")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction() and isFocused(), timeoutMillis = 5_000)
         compose.onNodeWithContentDescription("Voltar").performClick()
-        waitFor("Disponíveis")
+        waitFor("Quando veio? Busque uma fruta")
     }
 
     @Test

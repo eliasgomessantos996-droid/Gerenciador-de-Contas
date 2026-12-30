@@ -20,11 +20,14 @@ import androidx.core.graphics.createBitmap
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.data.StockRepository
 import com.gerenciadordecontas.domain.Fruit
+import com.gerenciadordecontas.domain.NoticeLevel
 import com.gerenciadordecontas.domain.Shop
+import com.gerenciadordecontas.domain.ShopNoticeOptions
 import com.gerenciadordecontas.domain.Stock
 import com.gerenciadordecontas.ui.and
 import com.gerenciadordecontas.ui.components.ItemImages
 import com.gerenciadordecontas.ui.either
+import com.gerenciadordecontas.ui.theme.color
 import java.util.Date
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,6 +50,25 @@ class ShopNotices(
 
     /** The changes of each shop to give notice of, by their [Shop.position]. */
     val chosen: StateFlow<Map<Shop, Set<Int>>> = mutableChosen.asStateFlow()
+
+    private val mutableOptions = MutableStateFlow(
+        ShopNoticeOptions(
+            level = NoticeLevel.entries.firstOrNull { it.name == saved.getString(LEVEL, null) } ?: NoticeLevel.WISHED,
+            lastCall = saved.getBoolean(LAST_CALL, false),
+            pinned = saved.getBoolean(PINNED, false),
+        ),
+    )
+
+    val options: StateFlow<ShopNoticeOptions> = mutableOptions.asStateFlow()
+
+    fun choose(options: ShopNoticeOptions) {
+        mutableOptions.value = options
+        saved.edit {
+            putString(LEVEL, options.level.name)
+            putBoolean(LAST_CALL, options.lastCall)
+            putBoolean(PINNED, options.pinned)
+        }
+    }
 
     fun choose(shop: Shop, changes: Set<Int>) {
         mutableChosen.update { it + (shop to changes) }
@@ -178,6 +200,11 @@ class ShopNotices(
 
         /** Side of the picture of the notification, in pixels. */
         private const val PICTURE = 256
+
+        // Where the options are saved.
+        private const val LEVEL = "avisar_de"
+        private const val LAST_CALL = "ultima_chamada"
+        private const val PINNED = "fixa"
 
         /** Where the choice is saved. The normal shop came first and keeps the name it had. */
         private val Shop.key: String get() = if (this == Shop.NORMAL) "avisos" else "avisos_miragem"

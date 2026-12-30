@@ -4,12 +4,17 @@ import android.content.res.Resources
 import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.domain.BrazilianPortuguese
 import com.gerenciadordecontas.domain.ValueList
+import java.math.RoundingMode
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -46,9 +51,29 @@ fun hourText(time: Long): String {
 /** "30/12". */
 fun dayText(time: Long): String = DateTimeFormatter.ofPattern("d/M", BrazilianPortuguese).format(Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()))
 
+/** "30/12/26". */
+fun fullDayText(time: Long): String =
+    DateTimeFormatter.ofPattern("d/M/yy", BrazilianPortuguese).format(Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()))
+
 /** "Sábado, 26 de dezembro". */
 fun longDayText(day: LocalDate): String =
     DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", BrazilianPortuguese).format(day).replaceFirstChar { it.titlecase(BrazilianPortuguese) }
+
+/** Changes at midnight. */
+@Composable
+fun rememberToday(now: State<Long>): LocalDate {
+    val zone = remember { ZoneId.systemDefault() }
+    val today by remember { derivedStateOf { Instant.ofEpochMilli(now.value).atZone(zone).toLocalDate() } }
+    return today
+}
+
+/** "Hoje", "Ontem" or "Sábado, 26 de dezembro". */
+@Composable
+fun dayTitle(date: LocalDate, today: LocalDate): String = when (date) {
+    today -> stringResource(R.string.today)
+    today.minusDays(1) -> stringResource(R.string.yesterday)
+    else -> longDayText(date)
+}
 
 /** "há 12 min". */
 @Composable
@@ -76,15 +101,24 @@ fun durationText(durationMs: Long): String {
 
 fun groupedNumber(value: Number): String = NumberFormat.getIntegerInstance(BrazilianPortuguese).format(value)
 
-/** "35%", "4,2%" or "0,43%": more digits the smaller it is, because that is where they matter. */
+/**
+ * "35%", "4,2%" or "0,43%": more digits the smaller it is, because that is where they matter. What is almost certain
+ * is "99,9%", and not "100%".
+ */
 fun percentText(share: Double): String {
     val percent = share * 100
+    val isAlmostCertain = percent >= 99.5 && share < 1
     val decimals = when {
+        isAlmostCertain -> 1
         percent >= 10 -> 0
         percent >= 1 -> 1
         else -> 2
     }
-    return NumberFormat.getNumberInstance(BrazilianPortuguese).apply { maximumFractionDigits = decimals }.format(percent) + "%"
+    val format = NumberFormat.getNumberInstance(BrazilianPortuguese).apply {
+        maximumFractionDigits = decimals
+        if (isAlmostCertain) roundingMode = RoundingMode.DOWN
+    }
+    return format.format(percent) + "%"
 }
 
 /** "11 horas" or "39 dias", for something that happens once in a while. */
@@ -93,6 +127,13 @@ fun everyText(ms: Long): String {
     val hours = (ms / 3_600_000.0).roundToInt()
     return if (hours < 48) stringResource(R.string.every_hours, hours) else stringResource(R.string.every_days, (hours / 24.0).roundToInt())
 }
+
+/** "28/12", for a day of the last months. */
+fun shortDateText(day: LocalDate): String = DateTimeFormatter.ofPattern("d/M", BrazilianPortuguese).format(day)
+
+/** "dez" or, in January, "jan 26", so that the turn of the year can be seen. */
+fun shortMonthText(month: YearMonth): String =
+    DateTimeFormatter.ofPattern(if (month.monthValue == 1) "MMM yy" else "MMM", BrazilianPortuguese).format(month).replace(".", "")
 
 /** "dezembro de 2025". */
 fun monthText(month: YearMonth): String = DateTimeFormatter.ofPattern("MMMM 'de' yyyy", BrazilianPortuguese).format(month)

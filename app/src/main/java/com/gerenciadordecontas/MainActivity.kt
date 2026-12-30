@@ -24,10 +24,16 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: AppViewModel by viewModels { viewModelFactory { initializer { AppViewModel(application as App) } } }
 
-    /** Where a notification can lead to. */
-    enum class Place { TIMER, SHOP }
+    /** Where a notification, a widget or a shortcut can lead to. */
+    enum class Place(internal val action: String) {
+        TIMER("com.gerenciadordecontas.OPEN_TIMER"),
+        SHOP("com.gerenciadordecontas.OPEN_SHOP"),
 
-    /** One event per tap on a notification. */
+        /** The search of the history of the shops. */
+        HISTORY("com.gerenciadordecontas.OPEN_HISTORY"),
+    }
+
+    /** One event per tap on one of them. */
     private val requests = Channel<Place>(Channel.CONFLATED)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,22 +70,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handle(intent: Intent) {
-        when (intent.action) {
-            ACTION_OPEN_TIMER -> requests.trySend(Place.TIMER)
-            ACTION_OPEN_SHOP -> requests.trySend(Place.SHOP)
-        }
+        Place.entries.firstOrNull { it.action == intent.action }?.let { requests.trySend(it) }
     }
 
     companion object {
-        private const val ACTION_OPEN_TIMER = "com.gerenciadordecontas.OPEN_TIMER"
+        fun openTimer(context: Context): Intent = open(context, Place.TIMER)
 
-        private const val ACTION_OPEN_SHOP = "com.gerenciadordecontas.OPEN_SHOP"
+        fun openShop(context: Context): Intent = open(context, Place.SHOP)
 
-        fun openTimer(context: Context): Intent = open(context, ACTION_OPEN_TIMER)
-
-        fun openShop(context: Context): Intent = open(context, ACTION_OPEN_SHOP)
-
-        private fun open(context: Context, action: String) = Intent(action, null, context, MainActivity::class.java)
+        private fun open(context: Context, place: Place) = Intent(place.action, null, context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 }

@@ -1,11 +1,14 @@
 package com.gerenciadordecontas
 
+import android.content.BroadcastReceiver
 import com.gerenciadordecontas.data.StockPage
 import com.gerenciadordecontas.data.ValuesPage
 import com.gerenciadordecontas.domain.Shop
 import java.io.IOException
 import java.time.Instant
+import java.util.Locale
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAlarmManager
 
 /** The app without the internet. A test that wants something from the site says so in [stockPage] or in [valuesPage]. */
 class TestApp : App() {
@@ -29,11 +32,24 @@ class TestApp : App() {
     }
 }
 
+/** The alarms for the receiver [T], among all the ones of the app. */
+inline fun <reified T : BroadcastReceiver> ShadowAlarmManager.alarmsOf(): List<ShadowAlarmManager.ScheduledAlarm> =
+    scheduledAlarms.filter { shadowOf(it.operation).savedIntent.component?.className == T::class.java.name }
+
 /** What a shop has in a [stockPage], by the names of the fruits, and when it changed. */
 data class Board(val changedAt: Long, val fruits: List<String>, val previous: List<String> = emptyList())
 
-/** A page with the same structure as the one of the site, with less around it. */
-fun stockPage(shops: Map<Shop, Board>): String = buildString {
+/** What a [stockPage] has counted about a fruit. It is on sale right now when there is no [until]. */
+data class Tally(val until: Long?, val normal: Int, val mirage: Int)
+
+/** The address of a fruit in the site. */
+private fun addressOf(name: String) = "/values/" + name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+
+/** A page with the same structure as the one of the site, with less around it. The fruits go by their names. */
+fun stockPage(
+    shops: Map<Shop, Board>,
+    counts: Map<String, Tally> = mapOf("Venom" to Tally(Instant.parse("2026-10-31T14:00:11.431Z").toEpochMilli(), normal = 17, mirage = 80)),
+): String = buildString {
     append("<!doctype html><html lang=\"en\"><body><nav><a href=\"/values/kitsune\">Values</a></nav><main>")
     for ((shop, board) in shops) {
         val id = if (shop == Shop.NORMAL) "board-normal" else "board-mirage"
@@ -51,7 +67,7 @@ fun stockPage(shops: Map<Shop, Board>): String = buildString {
             append(
                 """
 
-                <a class="tile" href="/values/${name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')}" style="--rc:#b4b4b4">
+                <a class="tile" href="${addressOf(name)}" style="--rc:#b4b4b4">
                   <span class="tile-img"><img src="https://vulcanvalues.com/img/items/x.webp" alt="" loading="lazy" width="72" height="72"></span>
                   <span class="tile-name">$name</span>
                   <span class="tile-rar">Common</span>
@@ -71,8 +87,41 @@ fun stockPage(shops: Map<Shop, Board>): String = buildString {
             """.trimIndent(),
         )
     }
-    append("<section class=\"seen\"><h2>Last seen</h2><a class=\"tile\" href=\"/values/dragon-east\"><span class=\"tile-name\">Dragon (East)</span></a>")
-    append("<time data-ago=\"2026-12-01T00:00:00.000Z\">weeks ago</time></section></main></body></html>")
+    append(
+        """
+
+        <section class="lastseen seen-box" aria-labelledby="ls-title">
+          <h2 id="ls-title">Last Seen</h2>
+          <p class="muted">Fruits in stock now come first, then the most recently seen. Counts are since tracking began.</p>
+          <ul class="seen-grid">
+        """.trimIndent(),
+    )
+    for ((name, count) in counts) {
+        val (total, normal, mirage) = listOf(count.normal + count.mirage, count.normal, count.mirage).map { "%,d".format(Locale.US, it) }
+        val time = count.until?.let(Instant::ofEpochMilli)
+        append(
+            """
+
+            <li>
+              <a class="seen-card${if (time == null) " is-now" else ""}" href="${addressOf(name)}">
+                <span class="tile-img"><img src="https://vulcanvalues.com/img/items/x.webp" alt="" loading="lazy" width="44" height="44"></span>
+                <span class="seen-main">
+                  <span class="seen-name">$name</span>
+                  <span class="seen-when">
+                    ${if (time == null) "<span class=\"badge-on\">In mirage stock now</span>" else "Last seen <time data-ago=\"$time\" datetime=\"$time\">3 days ago</time>"}
+                  </span>
+                </span>
+                <span class="seen-stats">
+                  <span><strong>$total</strong><small>Times seen</small></span>
+                  <span><strong>$normal</strong><small>Normal</small></span>
+                  <span><strong>$mirage</strong><small>Mirage</small></span>
+                </span>
+              </a>
+            </li>
+            """.trimIndent(),
+        )
+    }
+    append("</ul></section></main></body></html>")
 }
 
 /** What a [valuesPage] says of one thing. The [trend] is in the words of the site. */

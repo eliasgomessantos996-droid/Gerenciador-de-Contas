@@ -12,6 +12,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.Board
 import com.gerenciadordecontas.TestApp
+import com.gerenciadordecontas.alarmsOf
 import com.gerenciadordecontas.data.StockRepository
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.Shop
@@ -66,7 +67,7 @@ class ShopNoticesTest {
         assertTrue(what, condition())
     }
 
-    private fun alarmTime() = alarms.scheduledAlarms.single().triggerAtMs
+    private fun alarmTime() = alarms.alarmsOf<ShopReceiver>().single().triggerAtMs
     private fun notification(): Notification = notifications.allNotifications.single()
     private fun title() = shadowOf(notification()).contentTitle.toString()
     private fun text() = shadowOf(notification()).bigText.toString()
@@ -82,26 +83,26 @@ class ShopNoticesTest {
     @Test
     fun `it stays silent until the user asks`() {
         shop.schedule()
-        assertTrue(alarms.scheduledAlarms.isEmpty())
+        assertTrue(alarms.alarmsOf<ShopReceiver>().isEmpty())
     }
 
     @Test
     fun `the alarm is exact and each shop has only one`() {
         shop.choose(Shop.NORMAL, Shop.NORMAL.everyChange)
         shop.choose(Shop.NORMAL, Shop.NORMAL.everyChange - Shop.NORMAL.position(next))
-        val alarm = alarms.scheduledAlarms.single()
+        val alarm = alarms.alarmsOf<ShopReceiver>().single()
         assertEquals("a moment after the change, for the site to notice it", next + Shop.NORMAL.cycleMs + ShopNotices.DELAY_MS, alarm.triggerAtMs)
         assertEquals(ShadowAlarmManager.WINDOW_EXACT, alarm.windowLengthMs)
         assertTrue(alarm.isAllowWhileIdle)
 
         shop.choose(Shop.MIRAGE, Shop.MIRAGE.everyChange)
-        assertEquals(2, alarms.scheduledAlarms.size)
-        assertEquals(Shop.MIRAGE.nextChange(time) + ShopNotices.DELAY_MS, alarms.scheduledAlarms.minOf { it.triggerAtMs })
+        assertEquals(2, alarms.alarmsOf<ShopReceiver>().size)
+        assertEquals(Shop.MIRAGE.nextChange(time) + ShopNotices.DELAY_MS, alarms.alarmsOf<ShopReceiver>().minOf { it.triggerAtMs })
 
         shop.choose(Shop.NORMAL, emptySet())
-        assertEquals(1, alarms.scheduledAlarms.size)
+        assertEquals(1, alarms.alarmsOf<ShopReceiver>().size)
         shop.choose(Shop.MIRAGE, emptySet())
-        assertTrue(alarms.scheduledAlarms.isEmpty())
+        assertTrue(alarms.alarmsOf<ShopReceiver>().isEmpty())
     }
 
     @Test
@@ -231,17 +232,17 @@ class ShopNoticesTest {
         val first = alarmTime()
         val change = first - ShopNotices.DELAY_MS
         shop.choose(Shop.NORMAL, emptySet()) // Drops the alarm, as the system does when it turns off.
-        assertTrue(alarms.scheduledAlarms.isEmpty())
+        assertTrue(alarms.alarmsOf<ShopReceiver>().isEmpty())
 
         app.sendBroadcast(Intent(Intent.ACTION_BOOT_COMPLETED))
-        waitFor("alarm back") { alarms.scheduledAlarms.isNotEmpty() }
+        waitFor("alarm back") { alarms.alarmsOf<ShopReceiver>().isNotEmpty() }
         assertEquals(first, alarmTime())
 
         app.stockPage = { stockPage(mapOf(Shop.NORMAL to Board(change, listOf("Blade", "Dough", "Kitsune", "Light")))) }
-        alarms.scheduledAlarms.single().operation!!.send()
+        alarms.alarmsOf<ShopReceiver>().single().operation!!.send()
         waitFor("notification") { notifications.size() == 1 }
         // The rarest first, and not the mutation, which the shop does not sell.
         assertEquals("Kitsune e Dough estão na loja!", title())
-        waitFor("following alarm") { alarms.scheduledAlarms.singleOrNull()?.triggerAtMs == change + Shop.NORMAL.cycleMs + ShopNotices.DELAY_MS }
+        waitFor("following alarm") { alarms.alarmsOf<ShopReceiver>().singleOrNull()?.triggerAtMs == change + Shop.NORMAL.cycleMs + ShopNotices.DELAY_MS }
     }
 }

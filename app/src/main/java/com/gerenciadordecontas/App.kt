@@ -4,17 +4,21 @@ import android.app.Application
 import com.gerenciadordecontas.alarm.PresentNotices
 import com.gerenciadordecontas.alarm.ShopNotices
 import com.gerenciadordecontas.alarm.SpinNotice
+import com.gerenciadordecontas.alarm.StockWatch
 import com.gerenciadordecontas.alarm.SystemReadyNotices
 import com.gerenciadordecontas.alarm.createNoticeChannels
 import com.gerenciadordecontas.data.AccountRepository
 import com.gerenciadordecontas.data.AppDatabase
 import com.gerenciadordecontas.data.FruitMarkRepository
+import com.gerenciadordecontas.data.HistoryDatabase
+import com.gerenciadordecontas.data.HistoryRepository
 import com.gerenciadordecontas.data.KeystoreVault
 import com.gerenciadordecontas.data.StockPage
 import com.gerenciadordecontas.data.StockRepository
 import com.gerenciadordecontas.data.ValueRepository
 import com.gerenciadordecontas.data.ValuesPage
 import com.gerenciadordecontas.data.VulcanSite
+import com.gerenciadordecontas.domain.parsePastSales
 import com.gerenciadordecontas.ui.spin.SpinWindow
 import com.gerenciadordecontas.widget.AccountWidgets
 import kotlinx.coroutines.CoroutineScope
@@ -44,12 +48,21 @@ open class App : Application() {
 
     val marks: FruitMarkRepository by lazy { FruitMarkRepository(database.fruitMarks(), values.state) }
 
-    val stock: StockRepository by lazy { StockRepository(this, { download(StockPage.ADDRESS) }) }
+    val history: HistoryRepository by lazy {
+        HistoryRepository(
+            HistoryDatabase.open(this).history(),
+            loadPast = { resources.openRawResource(R.raw.stock_history).bufferedReader().useLines(::parsePastSales) },
+        )
+    }
+
+    val stock: StockRepository by lazy { StockRepository(this, { download(StockPage.ADDRESS) }, onRead = history::record) }
 
     /** Everything that comes from the internet. The tests give pages of their own. */
     protected open fun download(address: String): String = VulcanSite.download(address)
 
     val shop: ShopNotices by lazy { ShopNotices(this, stock) }
+
+    val watch: StockWatch by lazy { StockWatch(this, stock) }
 
     val presents: PresentNotices by lazy { PresentNotices(this) }
 
@@ -70,6 +83,7 @@ open class App : Application() {
     /** Puts back what the system may have dropped. The alarms of the accounts are up to [repository]. */
     suspend fun restoreNotices() {
         shop.schedule()
+        watch.schedule()
         presents.schedule()
         spin.restore(repository.accounts.first())
     }

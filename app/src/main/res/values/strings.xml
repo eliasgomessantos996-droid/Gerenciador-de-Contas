@@ -191,6 +191,9 @@
     <string name="shop_read">Visto %s</string>
     <string name="shop_mirage_text">Só dá para comprar quando a Ilha da Miragem aparece no seu servidor.</string>
     <string name="shop_credit">O estoque vem do site do Vulcan (vulcanvalues.com), um bot feito por fãs.</string>
+    <string name="past_now">Na loja agora</string>
+    <string name="past_last">Última vez %s</string>
+    <string name="past_open">Ver todas as vezes que veio</string>
     <string name="shop_channel_name">Loja de frutas</string>
     <string name="shop_channel_description">Avisa o que chegou nas lojas de frutas, nos horários que você escolheu.</string>
     <string name="shop_notice_title">A loja atualizou</string>
@@ -377,15 +380,17 @@
     <string name="price_permanent">Permanente</string>
     <string name="chances">Chance de aparecer</string>
     <string name="chance_shop">Loja</string>
-    <string name="chance_shop_always">Está sempre na loja.</string>
+    <string name="chance_shop_always">Está sempre à venda, nas duas lojas.</string>
     <string name="chance_shop_not_sold">A loja não vende mutações. Elas vêm de eventos e de trocas.</string>
-    <string name="chance_shop_share">Aparece em %1$s das atualizações, mais ou menos uma vez a cada %2$s.</string>
-    <string name="chance_shop_too_rare">Rara demais para calcular uma chance.</string>
-    <string name="chance_shop_never">Ainda não apareceu na loja.</string>
-    <plurals name="chance_shop_source">
-        <item quantity="one">Estimativa: apareceu %1$d vez em %2$s atualizações da loja anotadas pela Blox Fruits Wiki desde %3$s.</item>
-        <item quantity="other">Estimativa: apareceu %1$d vezes em %2$s atualizações da loja anotadas pela Blox Fruits Wiki desde %3$s.</item>
+    <string name="chance_shop_share">Aparece em %1$s das trocas, mais ou menos uma vez a cada %2$s.</string>
+    <plurals name="chance_shop_too_rare">
+        <item quantity="one">Só apareceu %d vez, pouco para calcular uma chance.</item>
+        <item quantity="other">Só apareceu %d vezes, pouco para calcular uma chance.</item>
     </plurals>
+    <string name="chance_shop_never">Ainda não apareceu.</string>
+    <string name="chance_shop_unknown">Ainda não dá para calcular. O app precisa ler o site ou anotar a loja por três semanas.</string>
+    <string name="chance_day">Nas próximas 24 horas</string>
+    <string name="chance_day_text">%s de chance de vir, somando as duas lojas.</string>
     <string name="chance_spin">Giro</string>
     <string name="chance_spin_unknown">O jogo não divulga as chances do giro. Registre o que sair e o app conta para você.</string>
     <plurals name="chance_spin_yours">

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.core.content.edit
 import com.gerenciadordecontas.domain.FruitCatalog
+import com.gerenciadordecontas.domain.Seen
 import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.domain.Stock
 import com.gerenciadordecontas.domain.Stocks
@@ -39,6 +40,8 @@ class StockRepository(
     private val download: () -> String,
     private val now: () -> Long = System::currentTimeMillis,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    /** Gets everything that is read, and only what is read. */
+    private val onRead: suspend (Stocks) -> Unit = {},
 ) {
     private val saved = context.getSharedPreferences("estoque", Context.MODE_PRIVATE)
     private val mutableState = MutableStateFlow(StockState(saved.getString(SAVED, null)?.let(::read)))
@@ -50,7 +53,8 @@ class StockRepository(
     suspend fun refresh(askedByUser: Boolean = false): Stocks? = oneAtATime.withLock {
         val known = state.value.stocks
         if (known != null) {
-            val isGood = known.isCurrent(now()) && state.value.problem == null
+            // Without the counts of the site, what is known was read by a version of the app that did not look at them.
+            val isGood = known.isCurrent(now()) && known.seen.isNotEmpty() && state.value.problem == null
             val goodFor = if (isGood && !askedByUser) GOOD_FOR_MS else MIN_INTERVAL_MS
             if (now() - known.readAt in 0 until goodFor) return known
         }
@@ -64,14 +68,16 @@ class StockRepository(
         return result.stocks
     }
 
-    private fun attempt(known: Stocks?): StockState = try {
-        val shops = StockPage.parse(download())
-        if (shops.isEmpty()) {
+    private suspend fun attempt(known: Stocks?): StockState = try {
+        val page = download()
+        val read = Stocks(readAt = now(), shops = StockPage.parse(page), seen = StockPage.seen(page))
+        if (read.shops.isEmpty()) {
             StockState(known, problem = SiteProblem.NOT_UNDERSTOOD)
         } else {
-            val stocks = Stocks(readAt = now(), shops = known?.shops.orEmpty() + shops)
+            onRead(read)
+            val stocks = read.copy(shops = known?.shops.orEmpty() + read.shops, seen = read.seen.ifEmpty { known?.seen.orEmpty() })
             saved.edit { putString(SAVED, write(stocks)) }
-            StockState(stocks, problem = SiteProblem.NOT_UNDERSTOOD.takeIf { shops.size < Shop.entries.size })
+            StockState(stocks, problem = SiteProblem.NOT_UNDERSTOOD.takeIf { read.shops.size < Shop.entries.size })
         }
     } catch (_: IOException) {
         StockState(known, problem = SiteProblem.NO_ANSWER)
@@ -97,10 +103,18 @@ class StockRepository(
     // --- What stays on the phone
 
     @Serializable
-    private data class Saved(val readAt: Long, val shops: Map<Shop, SavedStock>)
+    private data class Saved(
+        val readAt: Long,
+        val shops: Map<Shop, SavedStock>,
+        /** Not there in what was saved before version 1.5.0. */
+        val seen: Map<String, SavedSeen> = emptyMap(),
+    )
 
     @Serializable
     private data class SavedStock(val changedAt: Long, val fruits: List<String>, val previous: List<String>, val unknown: List<String>)
+
+    @Serializable
+    private data class SavedSeen(val until: Long?, val times: Map<Shop, Int>)
 
     private fun write(stocks: Stocks): String = Json.encodeToString(
         Saved(
@@ -108,6 +122,7 @@ class StockRepository(
             stocks.shops.mapValues { (_, stock) ->
                 SavedStock(stock.changedAt, stock.fruits.map { it.id }, stock.previous.map { it.id }, stock.unknown)
             },
+            stocks.seen.mapValues { (_, seen) -> SavedSeen(seen.until, seen.times) },
         ),
     )
 
@@ -118,6 +133,7 @@ class StockRepository(
             content.shops.mapValues { (_, stock) ->
                 Stock(stock.changedAt, stock.fruits.mapNotNull(FruitCatalog::find), stock.previous.mapNotNull(FruitCatalog::find), stock.unknown)
             },
+            content.seen.mapValues { (_, seen) -> Seen(seen.until, seen.times) },
         )
     } catch (_: SerializationException) {
         null

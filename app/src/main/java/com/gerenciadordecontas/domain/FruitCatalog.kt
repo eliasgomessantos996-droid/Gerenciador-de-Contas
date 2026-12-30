@@ -83,8 +83,15 @@ object FruitCatalog {
     /** The ones that the shop can have: all but the mutations. */
     val sold: List<Fruit> = all.filter { it.beli != null }
 
+    /** The [sold] ones that are not always there. */
+    val rotating: List<Fruit> = sold.filterNot { it.isAlwaysSold }
+
     private val byId = all.associateBy { it.id }
+    private val byName = all.associateBy { it.name.lowercase() }
 
     /** Null when the id is unknown, for example in a backup made by a newer version of the app. */
     fun find(id: String): Fruit? = byId[id]
+
+    /** By the exact name that the game shows. */
+    fun named(name: String): Fruit? = byName[name.trim().lowercase()]
 }

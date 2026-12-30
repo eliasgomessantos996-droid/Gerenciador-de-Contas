@@ -50,6 +50,18 @@ class ShopReceiver : BroadcastReceiver() {
     }
 }
 
+/** The shops have changed, whether or not the user wants to hear about it. */
+class StockReceiver : BroadcastReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
+        app.watch.read(tries = intent.getIntExtra(TRIES, 0))
+    }
+
+    companion object {
+        const val TRIES = "tentativas"
+    }
+}
+
 /** It is almost time for a Christmas present. */
 class PresentReceiver : BroadcastReceiver() {
 

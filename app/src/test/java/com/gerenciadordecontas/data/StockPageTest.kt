@@ -1,6 +1,8 @@
 package com.gerenciadordecontas.data
 
 import com.gerenciadordecontas.Board
+import com.gerenciadordecontas.Tally
+import com.gerenciadordecontas.domain.Seen
 import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.stockPage
 import java.time.Instant
@@ -18,6 +20,11 @@ class StockPageTest {
         mapOf(
             Shop.NORMAL to Board(normalChange, listOf("Blade", "Spike", "Light"), listOf("Smoke", "Rubber", "Quake")),
             Shop.MIRAGE to Board(mirageChange, listOf("Bomb", "T-Rex", "Dragon (East)"), listOf("Spring", "Eagle")),
+        ),
+        counts = mapOf(
+            "Bomb" to Tally(until = null, normal = 316, mirage = 1_106),
+            "T-Rex" to Tally(until = null, normal = 26, mirage = 91),
+            "Kitsune" to Tally(Instant.parse("2026-12-21T07:59:36.380Z").toEpochMilli(), normal = 8, mirage = 33),
         ),
     )
 
@@ -50,6 +57,30 @@ class StockPageTest {
         val name = StockPage.parse(changed).getValue(Shop.NORMAL).unknown.single()
         assertEquals(24, name.length)
         assertTrue(name, name.all { it.isLetterOrDigit() })
+    }
+
+    @Test
+    fun `what came before can also have a fruit that the app does not know`() {
+        val normal = StockPage.parse(page.replace("Smoke, Rubber, Quake", "Smoke, Phoenix 2, Quake")).getValue(Shop.NORMAL)
+        assertEquals(listOf("quake", "smoke"), normal.previous.map { it.id })
+        assertEquals(listOf("Phoenix 2"), normal.unknownPrevious)
+
+        // As when the site has just begun to watch the shops.
+        val nothing = StockPage.parse(page.replace("Smoke, Rubber, Quake", "None yet")).getValue(Shop.NORMAL)
+        assertTrue(nothing.previous.isEmpty() && nothing.unknownPrevious.isEmpty())
+    }
+
+    @Test
+    fun `reads when each fruit was last there and how many times it came`() {
+        val seen = StockPage.seen(page)
+        assertEquals(setOf("bomb", "t_rex", "kitsune"), seen.keys)
+        assertEquals("it is there now", Seen(until = null, mapOf(Shop.NORMAL to 316, Shop.MIRAGE to 1_106)), seen["bomb"])
+        assertEquals(Seen(Instant.parse("2026-12-21T07:59:36.380Z").toEpochMilli(), mapOf(Shop.NORMAL to 8, Shop.MIRAGE to 33)), seen["kitsune"])
+
+        assertTrue(StockPage.seen("").isEmpty())
+        assertTrue(StockPage.seen(page.replace("lastseen", "history")).isEmpty())
+        assertTrue(StockPage.seen(page.replace("/values/", "/fruits/")).isEmpty())
+        assertEquals("half of it", Seen(until = null, mapOf(Shop.NORMAL to 316)), StockPage.seen(page.replace("<small>Mirage", "<small>Island"))["bomb"])
     }
 
     @Test

@@ -26,6 +26,9 @@ data class Fruit(
     /** Mutations only exist as fruits to eat. */
     override val hasPermanent: Boolean get() = robux != null
 
+    /** The shops never lack these two, so nobody writes down when they come. */
+    val isAlwaysSold: Boolean get() = id == "rocket" || id == "spin"
+
     private val searchText = "$name $portugueseName $aliases".foldForSearch()
 
     override fun matches(query: String): Boolean = searchText.contains(query.trim().foldForSearch())

@@ -37,7 +37,10 @@ import com.gerenciadordecontas.Board
 import com.gerenciadordecontas.MainActivity
 import com.gerenciadordecontas.Price
 import com.gerenciadordecontas.TestApp
+import com.gerenciadordecontas.alarm.CooldownReceiver
 import com.gerenciadordecontas.alarm.ShopNotices
+import com.gerenciadordecontas.alarm.ShopReceiver
+import com.gerenciadordecontas.alarmsOf
 import com.gerenciadordecontas.data.ValueRepository
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.Shop
@@ -113,7 +116,7 @@ class AppFlowTest {
         captureScreenRoboImage("build/screens/22-feito.png")
         val readyAt = account().readyAt!!
         assertTrue(readyAt in before + Cooldown.DURATION_MS..System.currentTimeMillis() + Cooldown.DURATION_MS)
-        assertEquals(readyAt, alarms.scheduledAlarms.single().triggerAtMs)
+        assertEquals(readyAt, alarms.alarmsOf<CooldownReceiver>().single().triggerAtMs)
 
         tap("Qual fruta saiu?")
         compose.waitUntilAtLeastOneExists(hasContentDescription("Rocket, Comum"), timeoutMillis = 5_000)
@@ -315,7 +318,7 @@ class AppFlowTest {
         tap("Desfazer")
         waitFor("Disponíveis")
         assertEquals(null, account().readyAt)
-        assertTrue(alarms.scheduledAlarms.isEmpty())
+        assertTrue(alarms.alarmsOf<CooldownReceiver>().isEmpty())
     }
 
     private val notifications = shadowOf(app.getSystemService<NotificationManager>()!!)
@@ -401,20 +404,20 @@ class AppFlowTest {
         tap("Contador de tempo")
         tap("Miragem")
         waitFor("Ilha da Miragem")
-        assertTrue(alarms.scheduledAlarms.isEmpty())
+        assertTrue(alarms.alarmsOf<ShopReceiver>().isEmpty())
 
         compose.onNodeWithContentDescription("Avisar quando a loja normal mudar").performClick()
         waitFor("Toque nos horários em que você quer ser avisado")
-        val next = alarms.scheduledAlarms.single().triggerAtMs - ShopNotices.DELAY_MS
+        val next = alarms.alarmsOf<ShopReceiver>().single().triggerAtMs - ShopNotices.DELAY_MS
         assertEquals(Shop.NORMAL.nextChange(System.currentTimeMillis()), next)
 
         // Leaving out the next change moves the alarm to the one after it.
         val time = DateFormat.getTimeFormat(app).format(Date(next))
         compose.onNodeWithContentDescription("Avisar às $time").performClick()
-        compose.waitUntil(5_000) { alarms.scheduledAlarms.single().triggerAtMs == next + Shop.NORMAL.cycleMs + ShopNotices.DELAY_MS }
+        compose.waitUntil(5_000) { alarms.alarmsOf<ShopReceiver>().single().triggerAtMs == next + Shop.NORMAL.cycleMs + ShopNotices.DELAY_MS }
 
         compose.onNodeWithContentDescription("Avisar quando a loja normal mudar").performClick()
-        compose.waitUntil(5_000) { alarms.scheduledAlarms.isEmpty() }
+        compose.waitUntil(5_000) { alarms.alarmsOf<ShopReceiver>().isEmpty() }
     }
 
     @Test
@@ -508,7 +511,7 @@ class AppFlowTest {
         waitFor("Kitsune entrou na lista de desejos. Quer um aviso quando chegar na loja?")
         captureScreenRoboImage("build/screens/72-desejo-aviso.png")
         tap("Quero o aviso")
-        compose.waitUntil(5_000) { alarms.scheduledAlarms.size == 2 }
+        compose.waitUntil(5_000) { alarms.alarmsOf<ShopReceiver>().size == 2 }
         assertEquals(Shop.entries.associateWith { it.everyChange }, app.shop.chosen.value)
 
         compose.onNodeWithContentDescription("Voltar").performClick()

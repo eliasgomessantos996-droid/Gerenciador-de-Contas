@@ -68,6 +68,7 @@ import com.gerenciadordecontas.domain.Trend
 import com.gerenciadordecontas.domain.ValueList
 import com.gerenciadordecontas.domain.ValueTable
 import com.gerenciadordecontas.domain.wishedInShop
+import com.gerenciadordecontas.shopPast
 import com.gerenciadordecontas.ui.accounts.AccountFormScreen
 import com.gerenciadordecontas.ui.accounts.AccountScreen
 import com.gerenciadordecontas.ui.accounts.AccountsScreen
@@ -222,6 +223,8 @@ class ScreensTest {
                 ),
             ),
         )
+
+    private val past get() = shopPast(time, stock.stocks)
 
     private val stats = RollStats(total = 42, times = mapOf("rocket" to 11, "spin" to 9, "dough" to 1, "flame" to 7, "ice" to 5))
 
@@ -586,7 +589,7 @@ class ScreensTest {
 
     private fun showFruit(picture: String, id: String, mark: FruitMark = marks[id] ?: FruitMark(), fontScale: Float = 1f) =
         show(picture, fontScale = fontScale) {
-            FruitScreen(FruitCatalog.find(id)!!, mark, values.table.readAt, accounts, stats, it, {}, {}, { _, _ -> }, {}, {})
+            FruitScreen(FruitCatalog.find(id)!!, mark, values.table.readAt, accounts, stats, past, it, {}, {}, { _, _ -> }, {}, {}, {})
         }
 
     private fun scrollTo(text: String) = compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
@@ -630,7 +633,7 @@ class ScreensTest {
     fun `a cheap fruit, when the app has never read the table`() {
         time = at("2027-02-10T12:00")
         show("74-ficha-rocket") {
-            FruitScreen(FruitCatalog.find("rocket")!!, ValueList.table.marks.getValue("rocket"), null, accounts, stats, it, {}, {}, { _, _ -> }, {}, {})
+            FruitScreen(FruitCatalog.find("rocket")!!, ValueList.table.marks.getValue("rocket"), null, accounts, stats, past, it, {}, {}, { _, _ -> }, {}, {}, {})
         }
         compose.onNodeWithText("5K").assertIsDisplayed()
         compose.onNodeWithText("preço da loja do jogo").assertIsDisplayed()

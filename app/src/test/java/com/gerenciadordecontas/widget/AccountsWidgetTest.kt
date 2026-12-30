@@ -30,6 +30,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.App
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.alarm.CooldownReceiver
+import com.gerenciadordecontas.alarmsOf
 import com.gerenciadordecontas.domain.Account
 import com.gerenciadordecontas.domain.Cooldown
 import com.gerenciadordecontas.domain.turns
@@ -161,7 +162,7 @@ class AccountsWidgetTest {
 
         // The alarm at the end of the wait.
         app.repository.setRemaining(id, 1)
-        shadowOf(app.getSystemService<AlarmManager>()!!).scheduledAlarms.single().operation!!.send()
+        shadowOf(app.getSystemService<AlarmManager>()!!).alarmsOf<CooldownReceiver>().single().operation!!.send()
         waitFor(widget, "1", "liberada", "01", "farm_01")
     }
 

@@ -10,6 +10,7 @@ import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.App
+import com.gerenciadordecontas.alarmsOf
 import com.gerenciadordecontas.data.AccountRepository.CooldownChange
 import com.gerenciadordecontas.domain.Cooldown
 import kotlinx.coroutines.flow.first
@@ -56,7 +57,7 @@ class ReadyNoticesTest {
     @Test
     fun `the alarm is exact, wakes the phone and works while it sleeps`() {
         app.notices.schedule(1, 1_900_000_000_000)
-        val alarm = alarms.scheduledAlarms.single()
+        val alarm = alarms.alarmsOf<CooldownReceiver>().single()
         assertEquals(1_900_000_000_000, alarm.triggerAtMs)
         assertEquals(AlarmManager.RTC_WAKEUP, alarm.getType())
         assertEquals(ShadowAlarmManager.WINDOW_EXACT, alarm.windowLengthMs)
@@ -69,23 +70,23 @@ class ReadyNoticesTest {
         notices.schedule(1, 1_900_000_000_000)
         notices.schedule(2, 1_900_000_500_000)
         notices.schedule(1, 1_900_000_900_000)
-        assertEquals(listOf(1_900_000_500_000, 1_900_000_900_000), alarms.scheduledAlarms.map { it.triggerAtMs }.sorted())
+        assertEquals(listOf(1_900_000_500_000, 1_900_000_900_000), alarms.alarmsOf<CooldownReceiver>().map { it.triggerAtMs }.sorted())
         notices.clear(2)
-        assertEquals(listOf(1_900_000_900_000), alarms.scheduledAlarms.map { it.triggerAtMs })
+        assertEquals(listOf(1_900_000_900_000), alarms.alarmsOf<CooldownReceiver>().map { it.triggerAtMs })
     }
 
     @Test
     fun `without permission for exact alarms it still sets one`() {
         ShadowAlarmManager.setCanScheduleExactAlarms(false)
         app.notices.schedule(1, 1_900_000_000_000)
-        assertTrue(alarms.scheduledAlarms.single().isAllowWhileIdle)
+        assertTrue(alarms.alarmsOf<CooldownReceiver>().single().isAllowWhileIdle)
     }
 
     @Test
     fun `when the alarm fires the notification appears and its button starts the next two hours`() = runBlocking {
         val id = add("farm_01")
         app.repository.undo(id, CooldownChange(System.currentTimeMillis(), notified = false))
-        alarms.scheduledAlarms.single().operation!!.send()
+        alarms.alarmsOf<CooldownReceiver>().single().operation!!.send()
         waitFor("notification") { notifications.size() == 1 }
 
         val notification = notifications.allNotifications.single()
@@ -95,22 +96,22 @@ class ReadyNoticesTest {
         val before = System.currentTimeMillis()
         notification.actions.single().actionIntent.send()
         waitFor("notification gone") { notifications.size() == 0 }
-        waitFor("next alarm") { alarms.scheduledAlarms.isNotEmpty() }
+        waitFor("next alarm") { alarms.alarmsOf<CooldownReceiver>().isNotEmpty() }
         val readyAt = app.repository.accounts.first().single().readyAt!!
         assertTrue(readyAt in before + Cooldown.DURATION_MS..System.currentTimeMillis() + Cooldown.DURATION_MS)
-        assertEquals(readyAt, alarms.scheduledAlarms.single().triggerAtMs)
+        assertEquals(readyAt, alarms.alarmsOf<CooldownReceiver>().single().triggerAtMs)
     }
 
     @Test
     fun `the alarms come back after the phone restarts`() = runBlocking {
         val id = add("farm_02")
         app.repository.markRolled(id)
-        val readyAt = alarms.scheduledAlarms.single().triggerAtMs
+        val readyAt = alarms.alarmsOf<CooldownReceiver>().single().triggerAtMs
         app.notices.clear(id) // What the system does when it turns off.
-        assertTrue(alarms.scheduledAlarms.isEmpty())
+        assertTrue(alarms.alarmsOf<CooldownReceiver>().isEmpty())
 
         app.sendBroadcast(Intent(Intent.ACTION_BOOT_COMPLETED))
-        waitFor("alarm back") { alarms.scheduledAlarms.isNotEmpty() }
-        assertEquals(readyAt, alarms.scheduledAlarms.single().triggerAtMs)
+        waitFor("alarm back") { alarms.alarmsOf<CooldownReceiver>().isNotEmpty() }
+        assertEquals(readyAt, alarms.alarmsOf<CooldownReceiver>().single().triggerAtMs)
     }
 }

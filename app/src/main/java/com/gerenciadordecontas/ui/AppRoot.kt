@@ -427,6 +427,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                     screen<FruitRoute> { entry ->
                         val fruit = FruitCatalog.find(entry.toRoute<FruitRoute>().id)
                         val stats by viewModel.rollStats.collectAsStateWithLifecycle()
+                        val past by viewModel.shopPast.collectAsStateWithLifecycle()
                         if (fruit != null) {
                             FruitScreen(
                                 fruit = fruit,
@@ -434,6 +435,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                                 tableReadAt = values.table.readAt,
                                 accounts = accounts.orEmpty(),
                                 stats = stats,
+                                past = past,
                                 now = now,
                                 onBack = { nav.leave(entry) },
                                 onWish = {
@@ -441,6 +443,7 @@ fun AppRoot(viewModel: AppViewModel, requests: Flow<MainActivity.Place>) {
                                     if (it) viewModel.sayWished(fruit)
                                 },
                                 onValues = { value, permanent -> viewModel.setValues(fruit, value, permanent) },
+                                onOpenPast = {},
                                 onOpenFruit = { nav.navigate(FruitRoute(it.id)) },
                                 onOpenAccount = { nav.navigate(AccountRoute(it.id)) },
                             )

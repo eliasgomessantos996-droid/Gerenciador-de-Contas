@@ -23,6 +23,12 @@ enum class Shop(hours: Int) {
     /** The change that brought what is on sale at [now]. */
     fun lastChange(now: Long): Long = now.floorDiv(cycleMs) * cycleMs
 
+    /**
+     * The change that somebody saw at [time], which can be a little before the hour: the site notices it some seconds
+     * early, and the clock of the phone may be a little off.
+     */
+    fun changeSeenAt(time: Long): Long = lastChange(time + EARLY_MS)
+
     /** The first change after [now]. At the very moment of a change, it is the following one. */
     fun nextChange(now: Long): Long = lastChange(now) + cycleMs
 
@@ -34,4 +40,8 @@ enum class Shop(hours: Int) {
 
     /** 0 right after a change, almost 1 just before the next. */
     fun progress(now: Long): Float = now.mod(cycleMs).toFloat() / cycleMs
+
+    private companion object {
+        const val EARLY_MS = 5 * 60 * 1000L
+    }
 }

@@ -79,8 +79,8 @@ import com.gerenciadordecontas.domain.ListedValue
 import com.gerenciadordecontas.domain.Move
 import com.gerenciadordecontas.domain.Moves
 import com.gerenciadordecontas.domain.RollStats
-import com.gerenciadordecontas.domain.ShopOdds
-import com.gerenciadordecontas.domain.ShopOdds.Odds
+import com.gerenciadordecontas.domain.Shop
+import com.gerenciadordecontas.domain.ShopPast
 import com.gerenciadordecontas.domain.TradeValue
 import com.gerenciadordecontas.domain.parseMoves
 import com.gerenciadordecontas.ui.components.AccountTile
@@ -95,11 +95,14 @@ import com.gerenciadordecontas.ui.components.label
 import com.gerenciadordecontas.ui.components.popIn
 import com.gerenciadordecontas.ui.components.sharedBlock
 import com.gerenciadordecontas.ui.edgeToEdge
-import com.gerenciadordecontas.ui.everyText
 import com.gerenciadordecontas.ui.groupedNumber
-import com.gerenciadordecontas.ui.monthText
 import com.gerenciadordecontas.ui.percentText
 import com.gerenciadordecontas.ui.screenPadding
+import com.gerenciadordecontas.ui.shop.chanceText
+import com.gerenciadordecontas.ui.shop.color
+import com.gerenciadordecontas.ui.shop.icon
+import com.gerenciadordecontas.ui.shop.lastTimeText
+import com.gerenciadordecontas.ui.shop.title
 import com.gerenciadordecontas.ui.tableText
 import com.gerenciadordecontas.ui.theme.CountdownStyle
 import com.gerenciadordecontas.ui.theme.Palette
@@ -125,10 +128,13 @@ fun FruitScreen(
     tableReadAt: Long?,
     accounts: List<Account>,
     stats: RollStats,
+    /** Null until it is read. */
+    past: ShopPast?,
     now: State<Long>,
     onBack: () -> Unit,
     onWish: (Boolean) -> Unit,
     onValues: (Long?, Long?) -> Unit,
+    onOpenPast: () -> Unit,
     onOpenFruit: (Fruit) -> Unit,
     onOpenAccount: (Account) -> Unit,
 ) {
@@ -150,7 +156,8 @@ fun FruitScreen(
             item("value") { ValueCard(mark, tableReadAt, now, onEdit = { typing = true }) }
             if (fruit.beli != null && fruit.robux != null) item("prices") { Prices(fruit.beli, fruit.robux) }
             item("chances title") { SectionTitle(stringResource(R.string.chances), Modifier.padding(top = 14.dp, bottom = 2.dp), color = Palette.Tide) }
-            item("chances") { Chances(fruit, stats) }
+            if (past != null) item("shops") { ShopChancesCard(fruit, past, now, onOpenPast) }
+            item("chances") { SpinChance(fruit, stats) }
             moves?.let { loaded ->
                 item("moves title") {
                     SectionTitle(stringResource(R.string.moves), Modifier.padding(top = 14.dp, bottom = 2.dp), color = fruit.rarity.color)
@@ -337,45 +344,61 @@ private fun Price(label: String, price: String, color: Color, modifier: Modifier
     }
 }
 
+/** How often each shop has the fruit and when that last happened. A tap opens every time it came. */
 @Composable
-private fun Chances(fruit: Fruit, stats: RollStats) {
-    BlockCard {
+private fun ShopChancesCard(fruit: Fruit, past: ShopPast, now: State<Long>, onOpen: () -> Unit) {
+    val rotates = fruit in FruitCatalog.rotating
+    BlockCard(onClick = onOpen.takeIf { rotates }) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            val odds = remember(fruit) { ShopOdds.of(fruit) }
-            Chance(
-                R.drawable.ic_shop,
-                Palette.Tide,
-                stringResource(R.string.chance_shop),
-                text = when (odds) {
-                    Odds.Always -> stringResource(R.string.chance_shop_always)
-                    Odds.NotSold -> stringResource(R.string.chance_shop_not_sold)
-                    is Odds.Seen -> {
-                        val share = odds.share
-                        val every = odds.everyMs
-                        when {
-                            share != null && every != null -> stringResource(R.string.chance_shop_share, percentText(share), everyText(every))
-                            odds.times == 0 -> stringResource(R.string.chance_shop_never)
-                            else -> stringResource(R.string.chance_shop_too_rare)
-                        }
-                    }
-                },
-                source = (odds as? Odds.Seen)?.let {
-                    pluralStringResource(R.plurals.chance_shop_source, it.times, it.times, groupedNumber(it.changes), monthText(it.since))
-                },
-            )
-            val times = stats.times[fruit.id] ?: 0
-            val total = stats.registered
-            Chance(
-                R.drawable.ic_dice,
-                Palette.Gold,
-                stringResource(R.string.chance_spin),
-                text = when {
-                    total == 0 -> stringResource(R.string.chance_spin_unknown)
-                    times == 0 -> pluralStringResource(R.plurals.chance_spin_never, total, total)
-                    else -> pluralStringResource(R.plurals.chance_spin_yours, times, times, total, percentText(times.toDouble() / total))
-                },
-            )
+            if (!rotates) {
+                val text = if (fruit.isAlwaysSold) R.string.chance_shop_always else R.string.chance_shop_not_sold
+                Chance(R.drawable.ic_shop, Palette.Tide, stringResource(R.string.chance_shop), stringResource(text))
+                return@Column
+            }
+            val last = remember(past, fruit) { past.history.last(fruit) }
+            for (shop in Shop.entries) {
+                Chance(
+                    shop.icon,
+                    shop.color,
+                    stringResource(shop.title),
+                    text = past.chances.count(fruit, shop)?.let { chanceText(it, shop) } ?: stringResource(R.string.chance_shop_unknown),
+                    source = last.inShop[shop]?.let { lastTimeText(it, now.value) },
+                )
+            }
+            past.chances.within(fruit, DAY_MS)?.let { share ->
+                Chance(
+                    R.drawable.ic_percent,
+                    Palette.Gold,
+                    stringResource(R.string.chance_day),
+                    stringResource(R.string.chance_day_text, percentText(share)),
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(painterResource(R.drawable.ic_history), null, Modifier.size(20.dp), tint = Palette.Tide)
+                Text(stringResource(R.string.past_open), style = MaterialTheme.typography.titleSmall, color = Palette.Tide, modifier = Modifier.weight(1f))
+                Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(20.dp), tint = Palette.Fog)
+            }
         }
+    }
+}
+
+private const val DAY_MS = 24 * 60 * 60 * 1000L
+
+@Composable
+private fun SpinChance(fruit: Fruit, stats: RollStats) {
+    BlockCard {
+        val times = stats.times[fruit.id] ?: 0
+        val total = stats.registered
+        Chance(
+            R.drawable.ic_dice,
+            Palette.Gold,
+            stringResource(R.string.chance_spin),
+            text = when {
+                total == 0 -> stringResource(R.string.chance_spin_unknown)
+                times == 0 -> pluralStringResource(R.plurals.chance_spin_never, total, total)
+                else -> pluralStringResource(R.plurals.chance_spin_yours, times, times, total, percentText(times.toDouble() / total))
+            },
+        )
     }
 }
 

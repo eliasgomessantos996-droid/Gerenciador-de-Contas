@@ -8,6 +8,7 @@ import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.App
+import com.gerenciadordecontas.alarmsOf
 import com.gerenciadordecontas.domain.Presents
 import java.time.Instant
 import java.util.TimeZone
@@ -42,18 +43,18 @@ class PresentNoticesTest {
         createNoticeChannels(app)
     }
 
-    private fun alarmTime() = alarms.scheduledAlarms.single().triggerAtMs
+    private fun alarmTime() = alarms.alarmsOf<PresentReceiver>().single().triggerAtMs
 
     @Test
     fun `it stays silent until the user asks`() {
         notices.schedule()
-        assertTrue(alarms.scheduledAlarms.isEmpty())
+        assertTrue(alarms.alarmsOf<PresentReceiver>().isEmpty())
     }
 
     @Test
     fun `there is one exact alarm, 10 minutes before the present`() {
         notices.choose(every)
-        val alarm = alarms.scheduledAlarms.single()
+        val alarm = alarms.alarmsOf<PresentReceiver>().single()
         assertEquals(present - 10 * minute, alarm.triggerAtMs)
         assertEquals(ShadowAlarmManager.WINDOW_EXACT, alarm.windowLengthMs)
         assertTrue(alarm.isAllowWhileIdle)
@@ -64,7 +65,7 @@ class PresentNoticesTest {
         app.packageManager.getReceiverInfo(intent.component!!, 0) // Fails if the manifest forgot it.
 
         notices.choose(Presents.Choice())
-        assertTrue(alarms.scheduledAlarms.isEmpty())
+        assertTrue(alarms.alarmsOf<PresentReceiver>().isEmpty())
     }
 
     @Test
@@ -122,6 +123,6 @@ class PresentNoticesTest {
         time += minute
         notices.deliver(time + 10 * minute)
         assertEquals(1, notifications.size())
-        assertTrue(alarms.scheduledAlarms.isEmpty())
+        assertTrue(alarms.alarmsOf<PresentReceiver>().isEmpty())
     }
 }

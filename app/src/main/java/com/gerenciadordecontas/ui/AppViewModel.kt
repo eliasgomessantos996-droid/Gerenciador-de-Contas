@@ -20,6 +20,7 @@ import com.gerenciadordecontas.domain.Presents
 import com.gerenciadordecontas.domain.Roll
 import com.gerenciadordecontas.domain.RollStats
 import com.gerenciadordecontas.domain.Shop
+import com.gerenciadordecontas.domain.ShopPast
 import com.gerenciadordecontas.domain.Tradable
 import com.gerenciadordecontas.ui.spin.SpinWindow
 import java.io.IOException
@@ -30,6 +31,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -167,6 +172,12 @@ class AppViewModel(app: App) : ViewModel() {
     fun refreshStock() {
         viewModelScope.launch { stockReader.refresh(askedByUser = true) }
     }
+
+    /** What the shops have sold and what to expect from them. Null until it is all read. */
+    val shopPast: StateFlow<ShopPast?> =
+        combine(app.history.history, stockReader.state.map { it.stocks?.seen.orEmpty() }.distinctUntilChanged(), ::ShopPast)
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The changes of each shop that the user wants to hear about, by position in the day. */
     val shopNotices: StateFlow<Map<Shop, Set<Int>>> = shop.chosen

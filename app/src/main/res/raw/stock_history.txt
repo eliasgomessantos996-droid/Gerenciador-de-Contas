@@ -1,0 +1,1897 @@
+# O que a loja normal de Blox Fruits vendeu, troca por troca.
+#
+# Fonte: Blox Fruits Wiki, "History of Stock" (Module:Stock History/Data), escrito pelos colaboradores da wiki.
+# https://blox-fruits.fandom.com/wiki/History_of_Stock
+# Licença: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+# Mudanças: juntado em um arquivo só, sem as trocas que ninguém anotou e sem as linhas com erro.
+# Para renovar: python3 -I scripts/stock_history.py
+#
+# Dia | Hora em UTC | Frutas
+
+Month: 2026-01
+01 | 04:00 | Spring, Smoke, Diamond
+01 | 08:00 | Spike, Phoenix
+01 | 12:00 | Smoke, Light, Love
+01 | 16:00 | Blade, Rubber, Spider
+01 | 20:00 | Ice, Ghost
+02 | 16:00 | Flame, Dark, Eagle
+02 | 20:00 | Blade, Spring, Smoke, Flame, Love, Spider
+03 | 04:00 | Blade, Spike, Flame, Ice, Sand, Light, Rubber, Blizzard
+03 | 08:00 | Spring, Light, Spider
+03 | 12:00 | Phoenix
+03 | 16:00 | Bomb, Smoke, Flame, Dark, Sound
+03 | 20:00 | Blade, Spring, Flame, Eagle, Portal
+04 | 04:00 | Blade, Spring, Diamond
+04 | 08:00 | Blade, Bomb, Flame, Sand
+04 | 12:00 | Magma, Buddha
+04 | 16:00 | Blade, T-Rex
+04 | 20:00 | Bomb, Light
+05 | 00:00 | Spring, Creation
+05 | 04:00 | Smoke, Spike, Dark, Love
+05 | 08:00 | Bomb, Smoke, Ice, Creation
+05 | 12:00 | Flame, Eagle, Light
+05 | 16:00 | Ghost
+05 | 20:00 | Rubber, Magma, Phoenix
+06 | 00:00 | Bomb, Flame, Dark, Light, Creation
+06 | 04:00 | Blade, Spring, Sand
+06 | 08:00 | Spike, Flame
+06 | 12:00 | Eagle, Ice, Light, Spider
+06 | 16:00 | Blade
+06 | 20:00 | Smoke
+07 | 00:00 | Ghost, Phoenix
+07 | 04:00 | Bomb, Flame
+07 | 12:00 | Blade, Spike, Flame, Sand, Rubber
+07 | 16:00 | Dark, Light, Magma
+07 | 20:00 | Flame, Yeti
+08 | 00:00 | Smoke
+08 | 04:00 | Blade, Spike
+08 | 08:00 | Blade
+08 | 12:00 | Blade, Spring, Dark, Spider
+08 | 16:00 | Spike, Sand, Diamond, Light, Rubber
+08 | 20:00 | Smoke, Venom
+09 | 00:00 | Flame, Creation
+09 | 04:00 | Blade, Spring, Bomb, Eagle
+09 | 08:00 | Ghost, Creation
+09 | 12:00 | Quake
+09 | 16:00 | Bomb, Smoke, Flame
+09 | 20:00 | Spring, Dark, Light, Rubber
+10 | 00:00 | Blade, Flame, Ice, Sand, Eagle, Diamond, Magma
+10 | 04:00 | Smoke, Shadow
+10 | 08:00 | Spring, Spike, Flame, Portal
+10 | 12:00 | Tiger
+10 | 16:00 | Blade, Spring, Bomb, Smoke, Eagle
+10 | 20:00 | Blade, Dark, Light, Ghost
+11 | 00:00 | Flame
+11 | 04:00 | Blade, Spring, Flame, Eagle
+11 | 08:00 | Flame, Ice
+11 | 12:00 | Blade, Smoke, Spike
+11 | 16:00 | Spring, Bomb, Smoke, Dark
+11 | 20:00 | Diamond, Magma
+12 | 00:00 | Flame, Light, Rubber, Buddha
+12 | 04:00 | Sand, Quake
+12 | 08:00 | Blade, Bomb
+12 | 12:00 | Blade
+12 | 16:00 | Spring, Dark
+12 | 20:00 | Spring, Bomb, Flame, Dark, Spider
+13 | 00:00 | Rubber, Magma
+13 | 04:00 | Buddha
+13 | 08:00 | Blade, Light, Quake, Creation
+13 | 12:00 | Spike
+13 | 16:00 | Blade, Flame, Sand
+13 | 20:00 | Ice, Quake
+14 | 00:00 | Spike, Dark
+14 | 04:00 | Blade, Spring, Smoke, Sand, Diamond, Light, Rubber, Creation
+14 | 08:00 | Flame, Ice
+14 | 12:00 | Spike
+14 | 16:00 | Bomb, Ice, Light
+14 | 20:00 | Blade, Light
+15 | 00:00 | Ghost, Buddha
+15 | 04:00 | Spring, Bomb, Smoke, Ice, Eagle, Magma
+15 | 08:00 | Sand, Light, Sound, Pain
+15 | 12:00 | Dark
+15 | 16:00 | Flame
+15 | 20:00 | Blade, Smoke, Sand, Dough
+16 | 00:00 | Blade, Ice, Diamond
+16 | 04:00 | Blade, Light, T-Rex
+16 | 08:00 | Spring, Sand, Ghost, Spider, Phoenix
+16 | 12:00 | Blade, Bomb, Love, Creation
+16 | 16:00 | Flame, Ice, Eagle, Light
+16 | 20:00 | Rubber
+17 | 00:00 | Blade, Flame, Ice, Eagle, Portal, Dough
+17 | 04:00 | Blade, Spring, Diamond, Ghost, Spider, Venom
+17 | 08:00 | Eagle, Creation
+17 | 12:00 | Spike, Flame
+17 | 16:00 | Blade, Dark, Light
+17 | 20:00 | Spring, Ice, Magma, Pain
+18 | 00:00 | Smoke, Spike, Sand
+18 | 04:00 | Blade, Flame, Sand, Buddha
+18 | 08:00 | Spring, Smoke, Flame, Eagle, Ghost
+18 | 12:00 | Blade, Light
+18 | 16:00 | Ice, Dark
+18 | 20:00 | Light, Rubber, Quake, Love
+19 | 00:00 | Blade, Spring, Smoke, Sand, Eagle, Light
+19 | 04:00 | Sand, Blizzard, Gravity
+19 | 08:00 | Blade, Flame, Diamond, Sound
+19 | 12:00 | Spring, Bomb, Ghost, Spirit
+19 | 16:00 | Flame, Dark
+19 | 20:00 | Blade, Smoke, Spike, Magma
+20 | 00:00 | Spring, Ice, Rubber
+20 | 04:00 | Bomb, Dark
+20 | 08:00 | Blade, Smoke, Spike, Light
+20 | 12:00 | Blade, Spring, Flame, Sand, Light
+20 | 16:00 | Sand, Light, Ghost
+20 | 20:00 | Spike, Spider, T-Rex
+21 | 00:00 | Sand, Dark, Creation
+21 | 04:00 | Smoke, Flame, Magma, Mammoth
+21 | 08:00 | Blade
+21 | 12:00 | Bomb, Dark, Eagle
+21 | 16:00 | Spike, Flame, Magma, Spider
+21 | 20:00 | Blade, Spike, Ice
+22 | 00:00 | Diamond
+22 | 04:00 | Spring, Smoke, Eagle, Light, Magma, Creation
+22 | 08:00 | Spring, Sand
+22 | 12:00 | Blade, Ice, Ghost
+22 | 16:00 | Bomb, Smoke
+22 | 20:00 | Flame, Light
+23 | 00:00 | Bomb, Smoke, Sand, Eagle, Rubber, Ghost
+23 | 04:00 | Spring, Magma
+23 | 08:00 | Spring, Flame
+23 | 12:00 | Spike, Flame, Ice
+23 | 16:00 | Spike
+23 | 20:00 | Smoke
+24 | 00:00 | Blade, Spike, Diamond, Light, Rubber
+24 | 04:00 | Rubber
+24 | 08:00 | Spike, Flame, Rubber, Magma, Quake
+24 | 12:00 | Smoke
+24 | 16:00 | Spring, Flame, Quake
+24 | 20:00 | Blade, Spring
+25 | 00:00 | Smoke, Ice, Light
+25 | 04:00 | Blade, Spring
+25 | 08:00 | Bomb, Flame, Sand, Diamond, Light
+25 | 12:00 | Smoke, Light, Rubber
+25 | 16:00 | Blade, Flame, Sand, Love
+25 | 20:00 | Blade, Smoke
+26 | 04:00 | Bomb
+26 | 08:00 | Blade, Diamond, Light, Portal
+26 | 12:00 | Blade, Spring, Spike, Light, Rubber
+26 | 16:00 | Blade, Flame
+26 | 20:00 | Smoke, Spike, Sand, Love
+27 | 00:00 | Blade, Eagle
+27 | 04:00 | Blade, Spring, Smoke, Light, Rubber
+27 | 12:00 | Dark, Diamond
+27 | 16:00 | Smoke, Ice
+27 | 20:00 | Dark, Eagle, Light, Rubber
+28 | 00:00 | Flame, Sand, Rubber
+28 | 04:00 | Spring, Flame
+28 | 08:00 | Blade, Flame, Dark, Quake, Gravity
+28 | 12:00 | Diamond
+28 | 16:00 | Blade, Bomb, Ice, Eagle, Light
+28 | 20:00 | Smoke, Spike, Flame, Sand, Light, Pain
+29 | 00:00 | Blade, Smoke, Flame, Dark
+29 | 04:00 | Spring, Smoke, Dark, Rubber, Love, Gravity
+29 | 08:00 | Flame, Light
+29 | 12:00 | Spring, Bomb, Spike, Dark, Creation
+29 | 16:00 | Sand, Light, Buddha, Love
+29 | 20:00 | Spring, Ghost
+30 | 00:00 | Blade, Smoke, Ice
+30 | 04:00 | Light, Love, Spider
+30 | 08:00 | Bomb, Flame, Buddha, Creation
+30 | 12:00 | Flame, Eagle, Light
+30 | 16:00 | Smoke
+30 | 20:00 | Smoke, Flame
+31 | 00:00 | Spring, Spike, Flame, Ice, Ghost, Creation
+31 | 04:00 | Blade, Bomb, Smoke, Love
+31 | 08:00 | Blade, Light, Rubber
+31 | 12:00 | Blade, Flame, Creation
+
+Month: 2026-02
+01 | 00:00 | Blade, Smoke, Spike, Pain
+01 | 04:00 | Blade, Spring, Bomb, Flame, Eagle, Light, Rubber, Buddha
+01 | 08:00 | Blade, Buddha
+01 | 12:00 | Blade, Flame, Sand
+01 | 16:00 | Blade, Rubber, Magma, Venom
+01 | 20:00 | Smoke, Spike, Flame, Ghost, Love
+02 | 00:00 | Blade, Spring, Bomb, Dark, Light
+02 | 04:00 | Ice, Love, Mammoth
+02 | 08:00 | Blade, Smoke, Flame, Sand, Eagle, Ghost, Magma, Quake, Spider
+02 | 12:00 | Rubber
+02 | 16:00 | Spike, Flame, Dark
+02 | 20:00 | Spring, Ghost, Portal
+03 | 00:00 | Ice, Light
+03 | 04:00 | Blade, Bomb, Sand
+03 | 08:00 | Blade, Rubber, Ghost
+03 | 12:00 | Smoke, Flame, Eagle, Buddha, Spider
+03 | 16:00 | Smoke
+03 | 20:00 | Blade, Flame, Light
+04 | 00:00 | Blade, Flame, Sound
+04 | 04:00 | Smoke
+04 | 08:00 | Ice
+04 | 12:00 | Blade, Bomb, Light
+04 | 16:00 | Smoke, Light, Magma, Creation
+04 | 20:00 | Spring, Dark, Eagle, Magma
+05 | 00:00 | Smoke, Love
+05 | 04:00 | Blade, Dark
+05 | 08:00 | Blade, Eagle, Blizzard
+05 | 12:00 | Spike, Sand, Dark, Light, Magma, Creation
+05 | 16:00 | Spring, Bomb, Ice, Light, Quake
+05 | 20:00 | Diamond, Sound
+06 | 00:00 | Ghost, Dough
+06 | 04:00 | Flame
+06 | 08:00 | Blade, Smoke, Spike, Ice, Dark, Ghost
+06 | 12:00 | Blade, Spring, Eagle, Diamond, Spider
+06 | 16:00 | Ice, Dark, Light, Sound
+07 | 00:00 | Bomb, Smoke, Flame, Sand, Magma, Buddha
+07 | 04:00 | Flame
+07 | 08:00 | Spring, Flame, Rubber
+07 | 12:00 | Bomb, Spike
+07 | 16:00 | Smoke, Dark, Eagle, Love, Pain
+07 | 20:00 | Ice
+08 | 00:00 | Blade, Bomb, Smoke, Spider
+08 | 04:00 | Light, Rubber
+08 | 08:00 | Magma
+08 | 12:00 | Spring, Smoke, Flame, Dark
+08 | 16:00 | Blade, Smoke, Spike, Light
+08 | 20:00 | Ice, Creation
+09 | 00:00 | Bomb, Dark, Light, Rubber, Buddha
+09 | 04:00 | Blade, Smoke, Light, Ghost
+09 | 08:00 | Bomb, Dark, Venom
+09 | 12:00 | Blade, Flame, Quake
+09 | 16:00 | Spring, Flame, Sand, Diamond, Phoenix
+09 | 20:00 | Light, Rubber, Magma, Shadow
+10 | 00:00 | Blade, Flame
+10 | 04:00 | Spike, Buddha, Gas
+10 | 08:00 | Smoke, Ice, Yeti
+10 | 12:00 | Dark
+10 | 16:00 | Blade, Ice, Eagle, Magma
+10 | 20:00 | Blade, Smoke, Light
+11 | 00:00 | Buddha
+11 | 04:00 | Spring, Diamond
+11 | 08:00 | Bomb, Spike, Dark, Rubber
+11 | 12:00 | Flame, Magma
+11 | 16:00 | Blade, Smoke, Sand
+11 | 20:00 | Blade, Eagle, Ghost
+12 | 00:00 | Flame, Rubber
+12 | 04:00 | Sand, Dark
+12 | 08:00 | Bomb, Magma, Blizzard
+12 | 12:00 | Flame, Diamond, Light, Rubber
+12 | 16:00 | Blade, Creation, Spider
+12 | 20:00 | Blade, Flame, Pain
+13 | 00:00 | Smoke, Eagle, Light
+13 | 04:00 | Dark
+13 | 08:00 | Sand, Magma
+13 | 12:00 | Blade, Bomb, Flame, Ice, Eagle
+13 | 16:00 | Flame, Ice, Venom
+13 | 20:00 | Spring, Smoke, Flame, Sand
+14 | 00:00 | Blade, Smoke, Dark, Eagle, Diamond, Creation
+14 | 04:00 | Rubber, Ghost, Magma, Gravity
+14 | 08:00 | Flame, Dark, Love
+14 | 12:00 | Flame, Love
+14 | 16:00 | Bomb, Light
+14 | 20:00 | Blade, Sand, Diamond, Dough
+15 | 00:00 | Spring, Flame, Dark, Portal
+15 | 04:00 | Blade, Spring, Smoke, Dark, Rubber, T-Rex
+15 | 08:00 | Magma, Love
+15 | 12:00 | Smoke, Creation
+15 | 16:00 | Blade, Smoke, Spike, Flame, Sand, Diamond, Light
+15 | 20:00 | Spring, Buddha, Sound, Spirit
+16 | 00:00 | Blade, Sand, T-Rex
+16 | 04:00 | Smoke, Spike, Venom
+16 | 08:00 | Spring, Flame, Ice, Dark, Mammoth
+16 | 12:00 | Blade, Smoke, Sand, Diamond, Light
+16 | 16:00 | Eagle
+16 | 20:00 | Smoke, T-Rex
+17 | 00:00 | Phoenix
+17 | 04:00 | Blade, Flame, Ice, Light, Buddha, Creation
+17 | 08:00 | Spring, Spike
+17 | 12:00 | Dark, Spider, Shadow
+17 | 16:00 | Ice, Sand, Eagle, Light
+18 | 00:00 | Spring, Smoke, Flame, Sand
+18 | 04:00 | Spike, Flame, Dark, Phoenix, Yeti
+18 | 08:00 | Bomb, Smoke, Diamond, Shadow
+18 | 12:00 | Blade, Smoke, Spike, Sand, Rubber, T-Rex
+18 | 16:00 | Dark, Ghost
+18 | 20:00 | Bomb, Spike, Spider
+19 | 00:00 | Spring, Flame, Sand
+19 | 04:00 | Light, Shadow
+19 | 08:00 | Spike, Flame, Quake, Buddha
+19 | 12:00 | Sand, Diamond, Rubber, Ghost
+20 | 00:00 | Ice
+20 | 04:00 | Spring, Smoke
+20 | 08:00 | Blade, Pain
+20 | 12:00 | Bomb, Smoke, Flame, Sand, Spider
+20 | 20:00 | Blade, Spike, Creation
+21 | 00:00 | Bomb, Dark, Light
+21 | 04:00 | Bomb, Light, Rubber
+21 | 08:00 | Bomb, Sand, Rubber
+21 | 12:00 | Blade, Smoke, Ice, Love
+21 | 16:00 | Smoke, Flame
+21 | 20:00 | Spring, Dark, Rubber, Ghost, Mammoth
+22 | 00:00 | Blade, Flame, Diamond, Magma
+22 | 04:00 | Spring
+22 | 08:00 | Smoke, Ice, Dark, Rubber
+22 | 12:00 | Blade, Bomb, Ice, Buddha
+22 | 16:00 | Blade, Spring, Flame
+22 | 20:00 | Smoke, Rubber, Sound
+23 | 00:00 | Bomb, Quake
+23 | 04:00 | Spring, Flame, Dark
+23 | 08:00 | Spike, Flame, Ice, Magma
+23 | 12:00 | Blade
+23 | 16:00 | Spring, Bomb, Smoke, Dark, Eagle, Quake, Love
+23 | 20:00 | Bomb, Flame, Blizzard
+24 | 00:00 | Eagle, Light
+24 | 04:00 | Ice, Dark
+24 | 08:00 | Smoke, Spike, Flame, Quake
+24 | 12:00 | Spring, Spike, Rubber
+24 | 16:00 | Spring, Smoke
+25 | 00:00 | Bomb, Light
+25 | 04:00 | Bomb, Smoke, Sand, Ghost
+25 | 08:00 | Dark, Sand, Creation
+25 | 12:00 | Spring, Flame, Eagle
+25 | 16:00 | Blade, Ghost, Portal
+25 | 20:00 | Blade, Smoke, Ice, Sound
+26 | 00:00 | Smoke
+26 | 04:00 | Blade, Dark, Diamond, Light, Magma
+26 | 08:00 | Blade, Eagle, Rubber
+26 | 12:00 | Smoke
+26 | 16:00 | Flame, Phoenix, Portal
+26 | 20:00 | Blade, Smoke, Quake
+27 | 00:00 | Ice, Flame, Creation, Spirit
+27 | 04:00 | Light, Quake
+27 | 08:00 | Smoke
+27 | 12:00 | Diamond, Light, Spider
+27 | 16:00 | Ice
+27 | 20:00 | Blade, Bomb, Flame, Sand, Light, Ghost
+28 | 00:00 | Dark, Creation
+28 | 04:00 | Ice
+28 | 08:00 | Blade, Flame
+28 | 12:00 | Flame, Sand, Dark, Rubber, Magma
+28 | 16:00 | Bomb, Spider
+28 | 20:00 | Bomb, Spike, Rubber
+
+Month: 2026-03
+01 | 00:00 | Blade, Spike, Dark, Light, Magma
+01 | 04:00 | Quake
+01 | 08:00 | Spring, Flame, Phoenix
+01 | 12:00 | Blade, Spring, Smoke, Light, Rubber, Magma
+01 | 16:00 | Blade, Bomb, Flame
+01 | 20:00 | Blade, Flame, Ice
+02 | 00:00 | Smoke, Flame, Sand, Rubber, Magma, Quake
+02 | 04:00 | Blade, Rubber, Buddha
+02 | 12:00 | Blade, Portal
+02 | 16:00 | Blade
+02 | 20:00 | Flame, Dark, Quake
+03 | 00:00 | Ice, Magma
+03 | 04:00 | Blade, Smoke, Flame, Light
+03 | 08:00 | Spike, Sand, Light, Rubber
+03 | 12:00 | Smoke, Dark, Phoenix, Spirit
+03 | 16:00 | Blade, Dark, Rubber, Quake
+03 | 20:00 | Dark, Light
+04 | 00:00 | Spring, Spike, Eagle
+04 | 04:00 | Spike, Flame, Sand, Light, Creation
+04 | 08:00 | Bomb, Spider
+04 | 12:00 | Light
+04 | 16:00 | Spring, Smoke, Diamond, Light, Magma
+04 | 20:00 | Blade, Flame, Eagle, Ghost, Magma
+05 | 00:00 | Sand
+05 | 04:00 | Diamond, Magma, Buddha, Phoenix
+05 | 08:00 | Smoke, Dark, Light, Creation
+05 | 12:00 | Spike
+05 | 16:00 | Blade, Bomb, Flame, Dark, Diamond
+05 | 20:00 | Smoke, Rubber
+06 | 00:00 | Dark, Quake
+06 | 04:00 | Spring, Spike, Flame, Diamond, Light, Blizzard
+06 | 08:00 | Blade
+06 | 12:00 | Blade, Bomb, Spike, Eagle, Buddha
+06 | 16:00 | Blade, Spring, Light, Rubber
+06 | 20:00 | Ice, Quake
+07 | 00:00 | Spider
+07 | 04:00 | Diamond, Rubber, Gravity
+07 | 08:00 | Bomb, Flame, Blizzard
+07 | 12:00 | Spring, Smoke, Light
+07 | 16:00 | Blade, Quake
+07 | 20:00 | Blade, Spike, Flame, Ice
+08 | 00:00 | Flame, Eagle, Rubber, Spider
+08 | 04:00 | Blade
+08 | 08:00 | Spring, Ice, Light
+08 | 12:00 | Bomb
+08 | 16:00 | Flame, Light
+08 | 20:00 | Blade, Smoke, Flame, Diamond, Rubber, Ghost, Quake
+09 | 00:00 | Ice, Diamond, Buddha, Love, Creation
+09 | 04:00 | Blade, Spring, Flame, Eagle, Light
+09 | 08:00 | Diamond
+09 | 12:00 | Blade, Ice, Sand
+09 | 16:00 | Blade, Smoke, Sand, Rubber
+09 | 20:00 | Blade, Spring, Bomb, Light, Mammoth
+10 | 00:00 | Spike, Magma
+10 | 04:00 | Bomb, Smoke
+10 | 08:00 | Blade, Flame, Dark, Love, Gas
+10 | 12:00 | Blade, Eagle, Rubber, Spider
+10 | 16:00 | Bomb, Flame
+10 | 20:00 | Spike, Flame, Ice, Sand, Venom
+11 | 00:00 | Smoke, Dark, Light, Rubber, Portal
+11 | 04:00 | Spring, Flame
+11 | 08:00 | Bomb, Ice
+11 | 12:00 | Blade, Smoke, Flame
+11 | 16:00 | Blade, Smoke, Spike, Eagle
+11 | 20:00 | Blade, Smoke, Flame
+12 | 00:00 | Bomb, Ice, Dark, Rubber, Portal, Venom
+12 | 04:00 | Blade, Sand, Sound
+12 | 08:00 | Spring, Bomb, T-Rex
+12 | 12:00 | Flame, Ice
+12 | 16:00 | Flame, Light, Magma, Quake
+12 | 20:00 | Blade, Bomb, Sand, Rubber
+13 | 00:00 | Rubber
+13 | 04:00 | Bomb, Sand, Dark, Ghost
+13 | 08:00 | Spring, Mammoth
+13 | 12:00 | Blade, Rubber, Phoenix
+13 | 16:00 | Flame
+13 | 20:00 | Spring, Light
+14 | 00:00 | Blade, Spring, Smoke, Spike, Dark, Blizzard
+14 | 04:00 | Blade, Bomb, Ice, Diamond, Rubber, Creation
+14 | 08:00 | Ice, Light
+14 | 12:00 | Smoke, Ice, Ghost
+14 | 16:00 | Smoke, Flame, Ice
+14 | 20:00 | Flame, Sand, Dark, Light, Gravity
+15 | 00:00 | Blade, Spring, Light, Mammoth
+15 | 04:00 | Spike, Flame, Rubber
+15 | 08:00 | Spring, Ice, Phoenix, Pain
+15 | 12:00 | Blade, Eagle, Love
+15 | 16:00 | Magma
+15 | 20:00 | Sand, Quake, Mammoth
+16 | 00:00 | Blade, Smoke, Sound
+16 | 04:00 | Spring, Light
+16 | 08:00 | Blade, Flame, Ice, Rubber, Spider, Pain
+16 | 12:00 | Bomb, Smoke, Spike, Magma
+16 | 16:00 | Eagle, Diamond, Creation
+16 | 20:00 | Spring, Ice, Sand
+17 | 00:00 | Bomb, Spike, Flame
+17 | 04:00 | Blade, Sand, Light
+17 | 08:00 | Spring, Creation, Spirit
+17 | 12:00 | Smoke, Spike, Flame, Ice, Light, Buddha
+17 | 16:00 | Dark
+17 | 20:00 | Blade, Flame, Eagle, Magma
+18 | 00:00 | Blade, Sand
+18 | 04:00 | Rubber, Creation
+18 | 08:00 | Flame, Eagle, Light
+18 | 12:00 | Blade, Smoke, Dark
+18 | 16:00 | Smoke, Ice, Rubber, Magma, Creation
+18 | 20:00 | Blade, Ice, Dark, Sound
+19 | 00:00 | Spring, Ice
+19 | 04:00 | Bomb, Flame, Portal
+19 | 08:00 | Blade, Smoke, Ice, Dark, Light
+19 | 12:00 | Blade, Smoke, Sand, Magma, Creation, Phoenix
+19 | 16:00 | Eagle, Ghost
+19 | 20:00 | Smoke, Diamond
+20 | 00:00 | Spring, Bomb, Smoke, Flame
+20 | 04:00 | Blade, Light
+20 | 08:00 | Pain
+20 | 12:00 | Blade, Sand, Dark, Creation, Spider
+20 | 16:00 | Eagle, Diamond, Magma
+20 | 20:00 | Flame
+21 | 00:00 | Blade, Spring
+21 | 04:00 | Ice, Eagle
+21 | 08:00 | Blade, Spring, Bomb, Flame, Light, Creation
+21 | 12:00 | Rubber
+21 | 16:00 | Flame, Dark, Venom
+21 | 20:00 | Blade, Bomb, Light, Love
+22 | 00:00 | Blade, Smoke, Sand, Dark, Diamond
+22 | 04:00 | Spring, Smoke, Flame, Creation
+22 | 08:00 | Bomb
+22 | 12:00 | Blade, Flame, Light, Mammoth
+22 | 16:00 | Blade, Flame
+22 | 20:00 | Bomb, Diamond, Magma, Quake, Portal
+23 | 00:00 | Spike, Sand, Light, Love
+23 | 04:00 | Ice, Rubber
+23 | 08:00 | Bomb, Smoke, Quake, Buddha
+23 | 12:00 | Blade, Smoke, Flame, Magma
+23 | 16:00 | Spring, Diamond
+23 | 20:00 | Blade, Dark
+24 | 00:00 | Sand, Magma
+24 | 04:00 | Spike, Light, Rubber, Love
+24 | 08:00 | Bomb, Dark, Spider
+24 | 12:00 | Sand, Buddha
+24 | 16:00 | Blade, Spring, Flame
+24 | 20:00 | Blade, Diamond
+25 | 00:00 | Spring, T-Rex
+25 | 04:00 | Spike, Flame, Eagle, Rubber
+25 | 08:00 | Blade, Smoke, Love
+25 | 12:00 | Blade, Spring, Light, Rubber, Buddha
+25 | 16:00 | Smoke, Ice
+25 | 20:00 | Flame, Pain, Dough
+26 | 00:00 | Blade, Spike, Flame, Ghost, Venom
+26 | 04:00 | Spring, Magma, Creation
+26 | 08:00 | Spike, Light
+26 | 12:00 | Blade, Spike, Eagle
+26 | 16:00 | Light, Rubber, Love
+26 | 20:00 | Sand, Light, Quake, Sound
+27 | 00:00 | Blade, Flame, Sand, Diamond, Quake
+27 | 04:00 | Blade, Spring, Ghost, Magma, Buddha
+27 | 12:00 | Dark
+27 | 16:00 | Blade, Bomb, Flame, Diamond, Love, Portal
+27 | 20:00 | Blade, Smoke, Ice
+28 | 00:00 | Light, Rubber
+28 | 04:00 | Spring, Flame, Diamond, Buddha, Sound
+28 | 08:00 | Bomb, Smoke, Dark, Light, Ghost
+28 | 12:00 | Sand, Magma
+28 | 16:00 | Spring, Light, Creation
+28 | 20:00 | Blade, Sand, Dark, Eagle, Love
+29 | 00:00 | Bomb, Flame, Ice, Light, Rubber, Spirit
+29 | 04:00 | Blade, Sand, Shadow
+29 | 08:00 | Buddha
+29 | 12:00 | Flame, Ice, Eagle, Rubber, Ghost, Magma
+29 | 16:00 | Blade, Spike
+30 | 00:00 | Flame, Dark, Rubber
+30 | 04:00 | Blade, Spring, Bomb, Smoke, Ice
+30 | 08:00 | Bomb, Diamond
+30 | 12:00 | Flame, Creation, Spider
+30 | 16:00 | Flame, Magma, Phoenix
+30 | 20:00 | Blade, Ghost
+31 | 00:00 | Blade, Spring, Smoke, Eagle, Creation
+31 | 04:00 | Spring, Ice
+31 | 08:00 | Diamond, Light, Dough
+31 | 12:00 | Blade, Spike
+31 | 16:00 | Flame, Rubber, Buddha
+31 | 20:00 | Smoke, Spike, Flame, Eagle, Ghost
+
+Month: 2026-04
+01 | 00:00 | Rubber
+01 | 04:00 | Spike, Rubber
+01 | 08:00 | Spring, Light
+01 | 12:00 | Blade
+01 | 16:00 | Spring, Bomb, Smoke, Flame, Ice, Diamond, Light, Buddha
+01 | 20:00 | Smoke, Gravity
+02 | 00:00 | Blade, Spring, Flame, Sand, Light, Ghost
+02 | 04:00 | Bomb, Mammoth
+02 | 08:00 | Spring, Ice
+02 | 20:00 | Spring, Ice
+03 | 00:00 | Flame, Love, Mammoth
+03 | 04:00 | Bomb, Spike, Sand, Dark, Quake, Portal
+03 | 12:00 | Blade, Light, Portal
+03 | 16:00 | Spring, Flame, Dark, Rubber
+03 | 20:00 | Smoke, Diamond, Sound
+04 | 00:00 | Blade, Bomb, Ice, Light
+04 | 04:00 | Blade, Eagle
+04 | 12:00 | Smoke, Flame, Rubber, Quake
+04 | 16:00 | Flame, Sound
+04 | 20:00 | Blade, Light, Creation
+05 | 00:00 | Ice
+05 | 04:00 | Ice, Dark, Blizzard
+05 | 12:00 | Smoke, Flame, Eagle, Rubber, Magma, Sound
+05 | 16:00 | Blade, Bomb, Rubber
+06 | 04:00 | Spring, Dark, Gravity
+06 | 08:00 | Blade, Bomb, Ice, Dark, Eagle, Light
+06 | 12:00 | Blade, Smoke, Light
+06 | 16:00 | Smoke, Spike, Flame, Dark, Light
+06 | 20:00 | Blade, Rubber
+07 | 00:00 | Flame, Gravity, Tiger
+07 | 04:00 | Bomb, Flame, Eagle, Ghost, Creation, Mammoth
+07 | 08:00 | Blade, Spring, Smoke, Portal
+07 | 12:00 | Blade, Smoke, Light, Buddha
+07 | 20:00 | Eagle, Gravity
+08 | 00:00 | Bomb, Smoke, Spike, Love
+08 | 04:00 | Light, Sound
+08 | 08:00 | Ice, Dark, Rubber
+08 | 12:00 | Smoke, Ice, Sand
+08 | 16:00 | Spider
+09 | 00:00 | Blade, Smoke, Spike, Light, Creation
+09 | 04:00 | Blade, Bomb, Magma
+09 | 08:00 | Blade, Flame, Sand
+09 | 12:00 | Blade, Creation, Gravity
+09 | 16:00 | Blade, Smoke, Diamond, Love
+10 | 00:00 | Spring, Eagle, Love, Creation, Yeti
+10 | 04:00 | Blade, Flame, Ice, Dark
+10 | 08:00 | Flame, Tiger
+10 | 12:00 | Blade, Dark, Rubber, Creation
+10 | 16:00 | Blade, Spike, Spider
+10 | 20:00 | Bomb, Ice, Buddha
+11 | 00:00 | Blade, Smoke, Light
+11 | 04:00 | Flame, Quake
+11 | 08:00 | Flame, Ice
+11 | 12:00 | Spike, Flame, Light, Buddha
+11 | 16:00 | Flame
+11 | 20:00 | Spider
+12 | 00:00 | Blade, Flame, Sand
+12 | 04:00 | Bomb, Light, Ghost, Magma
+12 | 08:00 | Smoke, Spike, Flame
+12 | 12:00 | Blade, Rubber, Phoenix
+12 | 16:00 | Blade, Spring, Smoke, Eagle
+12 | 20:00 | Blade, Dark, Magma
+13 | 00:00 | Ice, Sand, Rubber, Creation
+13 | 04:00 | Smoke, Spike, Sand, T-Rex
+13 | 08:00 | Diamond, Light, Rubber, Creation
+13 | 12:00 | Spring, Spike, Creation
+13 | 16:00 | Blade
+13 | 20:00 | Blade, Ghost
+14 | 00:00 | Blade, Bomb, Spike, Diamond, Light
+14 | 04:00 | Blade, Rubber, Ghost, Buddha, Sound
+14 | 16:00 | Flame, Sand
+14 | 20:00 | Blade, Dark
+15 | 00:00 | Eagle, Rubber, Love
+15 | 04:00 | Blade, Smoke, Spike, Light, Quake
+15 | 08:00 | Blade, Bomb, Sand, Rubber
+15 | 12:00 | Smoke
+15 | 16:00 | Dark, Light, Quake
+15 | 20:00 | Smoke, Flame, Sand, Rubber, Buddha
+16 | 00:00 | Blade, Flame, Light
+16 | 04:00 | Spring
+16 | 08:00 | Blade, Spring, Bomb, Smoke, Spike, Diamond, Sound
+16 | 12:00 | Dark, Light, Rubber
+16 | 16:00 | Blade, Spike
+16 | 20:00 | Flame, Spider, Portal
+17 | 00:00 | Smoke, Flame, Sand, Diamond, Light
+17 | 04:00 | Blade, Eagle, Love
+17 | 08:00 | Spring, Flame, Sound
+17 | 12:00 | Smoke, Rubber
+17 | 16:00 | Spring, Bomb
+17 | 20:00 | Spike, Ice, Magma
+18 | 00:00 | Blade, Smoke, Dough
+18 | 04:00 | Sand, Eagle
+18 | 12:00 | Smoke, Ice, Magma, Phoenix
+18 | 16:00 | Bomb
+18 | 20:00 | Blade, Spring, Flame, Dough
+19 | 00:00 | Spring, Eagle, Rubber, Blizzard
+19 | 04:00 | Spike, Ice, Dark, Ghost, Creation
+19 | 08:00 | Magma
+19 | 12:00 | Spring, Smoke, Flame
+19 | 16:00 | Bomb, Spike, Light, Dough
+19 | 20:00 | Blade, Buddha
+20 | 00:00 | Blade, Spring, Smoke, Dark
+20 | 04:00 | Eagle, Magma
+20 | 08:00 | Rubber
+20 | 12:00 | Blade
+20 | 16:00 | Spike, Eagle, Creation, Phoenix, Pain
+20 | 20:00 | Blade, Smoke, Flame, Ice, Rubber
+21 | 00:00 | Sand, Light
+21 | 04:00 | Spring, Ice, Sand, Dark, Quake, Creation, Venom
+21 | 08:00 | Blade, Rubber, Ghost
+21 | 12:00 | Ice
+21 | 16:00 | Blade, Smoke, Flame, Dark
+21 | 20:00 | Blade, Bomb, Smoke, Magma, Portal
+22 | 00:00 | Spike, Diamond, Light
+22 | 04:00 | Eagle, Ghost
+22 | 08:00 | Spring, Sand, Buddha
+22 | 12:00 | Blade, Kitsune
+22 | 16:00 | Flame, Spider
+22 | 20:00 | Blade, Flame, Dark, Light
+23 | 00:00 | Spike, Magma
+23 | 08:00 | Blade, Smoke, Flame
+23 | 12:00 | Diamond, Rubber, Creation
+23 | 16:00 | Blade, Smoke, Flame, Eagle, Gravity
+23 | 20:00 | Bomb
+24 | 00:00 | Smoke, Dark
+24 | 04:00 | Blade, Flame, Love, Creation, Blizzard
+24 | 08:00 | Blade, Smoke, Sand, Diamond, Light, Magma
+24 | 12:00 | Smoke, Magma, Gravity
+24 | 16:00 | Spike
+25 | 00:00 | Blade, Flame, Creation, Portal
+25 | 04:00 | Spring, Dark
+25 | 08:00 | Spring, Eagle, Light, Rubber, Love, Phoenix, Spirit
+25 | 12:00 | Smoke, Buddha
+25 | 16:00 | Smoke, Spike, Eagle
+25 | 20:00 | Blade, Bomb, Flame, Light, Rubber, Creation
+26 | 00:00 | Dark, Diamond, Portal
+26 | 04:00 | Blade, Smoke, Flame, Sand, Magma
+26 | 08:00 | Blade, Bomb, Flame, Light, Ghost, Quake, Pain
+26 | 12:00 | Blade, Spring, Flame, Dark
+26 | 16:00 | Bomb, Magma
+26 | 20:00 | Blade
+27 | 00:00 | Flame, Dark, Light, Rubber
+27 | 04:00 | Ice, Diamond, Quake, Phoenix, Kitsune
+27 | 08:00 | Blade, Spring
+27 | 12:00 | Smoke, Sound
+27 | 16:00 | Blade, Spider, Phoenix, Gravity
+27 | 20:00 | Spring, Smoke, Rubber
+28 | 00:00 | Spring, Ice, Light
+28 | 04:00 | Blade, Smoke, Flame, Dark, Light
+28 | 12:00 | Spring, Bomb, Flame, Diamond, Creation, Spider
+28 | 20:00 | Smoke, Buddha
+29 | 00:00 | Spring, Bomb, Smoke, Light, Rubber
+29 | 04:00 | Blade, Sand, Dark, Phoenix, Pain
+29 | 08:00 | Bomb, Flame, Ice, Sand, Magma, Spider
+29 | 12:00 | Smoke, Dark, Ghost
+29 | 16:00 | Blade, Spike, Flame
+29 | 20:00 | Blade, Love
+30 | 00:00 | Blade, Rubber, Pain
+30 | 04:00 | Spike, Ice, Spider
+30 | 08:00 | Spring, Flame, Diamond
+30 | 12:00 | Bomb, Sand, Dark, Rubber, Yeti
+30 | 16:00 | Spring, Bomb, Magma
+30 | 20:00 | Smoke, Flame, Diamond, Love, Pain
+
+Month: 2026-05
+01 | 00:00 | Eagle, Rubber
+01 | 04:00 | Blade, Bomb
+01 | 08:00 | Bomb, Ice, Eagle, Creation
+01 | 12:00 | Smoke, Gas
+01 | 16:00 | Flame, Dark
+01 | 20:00 | Blade, Light, Creation
+02 | 00:00 | Blade, Eagle
+02 | 04:00 | Spike, Flame
+02 | 08:00 | Blade, Bomb, Smoke, Spike
+02 | 12:00 | Bomb, Ice, Diamond, Pain
+02 | 16:00 | Flame, Light
+02 | 20:00 | Flame, Spider
+03 | 00:00 | Bomb, Smoke, Ghost
+03 | 04:00 | Smoke, Creation
+03 | 08:00 | Spring, Magma
+03 | 12:00 | Blade, Spring, Ice, Diamond
+03 | 16:00 | Blade, Love
+03 | 20:00 | Smoke, Sound
+04 | 04:00 | Blade, Spring, Flame, Quake, Creation, Pain
+04 | 08:00 | Eagle
+04 | 12:00 | Quake, Portal
+04 | 16:00 | Spring, Ice
+04 | 20:00 | Diamond, Spirit
+05 | 00:00 | Blade, Spike, Ghost
+05 | 04:00 | Smoke, Spike, Flame, Sand, Light, Spider
+05 | 08:00 | Blade, Gravity
+05 | 12:00 | Flame
+05 | 16:00 | Dark, Magma, Venom
+05 | 20:00 | Blade, Flame, Sand
+06 | 00:00 | Smoke, Ice
+06 | 04:00 | Blade, Spring
+06 | 08:00 | Spike, Flame, Light, Rubber
+06 | 12:00 | Ice
+06 | 16:00 | Blade, Bomb, Smoke, Sand, Dark
+06 | 20:00 | Blade
+07 | 00:00 | Blade, Ice, Light, Tiger
+07 | 04:00 | Smoke, Flame, Eagle, Dough
+07 | 08:00 | Blade, Flame
+07 | 12:00 | Bomb, Flame, Diamond, Light, Creation, Spider
+07 | 16:00 | Smoke, Dark, Rubber
+07 | 20:00 | Smoke, Ghost, Magma, Shadow
+08 | 00:00 | Eagle, Quake
+08 | 04:00 | Buddha
+08 | 08:00 | Blade, Flame, Ice, Light
+08 | 12:00 | Blade, Creation, Mammoth
+08 | 16:00 | Spike
+08 | 20:00 | Blade, Smoke, Eagle, Rubber, Ghost, Quake
+09 | 00:00 | Flame, Light, Rubber
+09 | 04:00 | Smoke
+09 | 08:00 | Blade, Spring, Bomb, Spike, Sand, Kitsune
+09 | 12:00 | Phoenix
+09 | 16:00 | Blade, Quake
+09 | 20:00 | Blade, Smoke, Diamond, Light
+10 | 00:00 | Spring, Flame, Eagle
+10 | 04:00 | Spike, Sand
+10 | 08:00 | Smoke, Flame, Phoenix, Pain
+10 | 12:00 | Flame, Eagle, Light, Ghost, Quake
+10 | 16:00 | Blade, Spike, Light, Buddha
+11 | 00:00 | Sand
+11 | 04:00 | Flame, Ice, Eagle, Magma, Phoenix
+11 | 08:00 | Spring, Flame, Love
+11 | 12:00 | Dark, Light, Love, Sound, Yeti
+11 | 16:00 | Blade, Spring, Smoke, Rubber, Gravity
+11 | 20:00 | Flame, Sand, Magma
+12 | 00:00 | Diamond, Buddha
+12 | 04:00 | Smoke, Ice, Dark, Eagle
+12 | 08:00 | Flame
+12 | 12:00 | Bomb, Ice, Creation
+12 | 16:00 | Smoke, Sand
+13 | 04:00 | Rubber
+13 | 12:00 | Spring, Light
+13 | 16:00 | Spike, Sand, Eagle, Ghost
+13 | 20:00 | Smoke, Flame
+14 | 00:00 | Blade, Smoke, Rubber
+14 | 04:00 | Blade, Bomb
+14 | 08:00 | Spring, Bomb, Flame, Light
+14 | 12:00 | Blade, Flame, Quake, Love, Pain
+14 | 16:00 | Blade, Flame
+14 | 20:00 | Blade, Flame, Creation
+15 | 00:00 | Smoke, Spike, Flame, Diamond
+15 | 08:00 | Sand, Dark, Magma
+15 | 12:00 | Ice, Light, Ghost
+15 | 16:00 | Blade, Ghost, Magma
+15 | 20:00 | Bomb, Smoke, Eagle, Quake, Phoenix
+16 | 00:00 | Blade, Spring, Diamond
+16 | 04:00 | Spring
+16 | 08:00 | Smoke, Flame, Dark, Magma
+16 | 12:00 | Sand
+16 | 16:00 | Flame, Light
+16 | 20:00 | Spring, Smoke, Spike
+17 | 00:00 | Blade, Spring, Flame, Light, Quake
+17 | 04:00 | Blade, Magma
+17 | 08:00 | Blade, Flame
+17 | 12:00 | Gravity
+17 | 16:00 | Sand
+17 | 20:00 | Spring
+18 | 00:00 | Smoke, Flame, Eagle
+18 | 04:00 | Flame, Ice
+18 | 08:00 | Creation, Spider, Yeti
+18 | 12:00 | Bomb, Spike, Love
+18 | 16:00 | Rubber, Ghost
+18 | 20:00 | Blade, Smoke, Light, Quake
+19 | 00:00 | Sand
+19 | 04:00 | Smoke, Flame, Dark
+19 | 08:00 | Blade, Flame
+19 | 12:00 | Spring, Sand, Diamond
+19 | 16:00 | Spring, Bomb, Smoke, Spike, Light, Buddha
+19 | 20:00 | Blade, Smoke, Diamond, Rubber, Ghost, Love, Creation
+20 | 04:00 | Blade, Flame, Light, Portal
+20 | 08:00 | Smoke, Ice
+20 | 12:00 | Flame, Ice, Diamond
+20 | 16:00 | Blade, Spring, Love
+20 | 20:00 | Bomb, Smoke, Dark
+21 | 00:00 | Spring, Smoke, Eagle
+21 | 04:00 | Ice, Sand
+21 | 08:00 | Spring, Sand
+21 | 16:00 | Smoke, Flame, Dark, Phoenix
+21 | 20:00 | Blade, Spring
+22 | 00:00 | Rubber
+22 | 04:00 | Spider, Pain
+22 | 12:00 | Sand, Dark, Portal
+22 | 16:00 | Rubber, Ghost, Creation, Yeti
+22 | 20:00 | Spike, Spider
+23 | 04:00 | Blade, Spring, Rubber, Buddha, Love
+23 | 08:00 | Dark
+23 | 12:00 | Bomb, Smoke, Flame, Eagle
+23 | 16:00 | Spring, Light, Portal
+23 | 20:00 | Blade, Quake
+24 | 00:00 | Spike, Rubber, Ghost, Love
+24 | 04:00 | Spring, Light, Spirit
+24 | 08:00 | Spring, Flame, Ice
+24 | 12:00 | Dark, Rubber
+24 | 16:00 | Bomb, Ice, Light, Blizzard
+24 | 20:00 | Eagle, Light, Ghost
+25 | 00:00 | Dark
+25 | 04:00 | Blade, Smoke, Flame
+25 | 08:00 | Spring, Smoke, Rubber
+25 | 12:00 | Bomb, Smoke, Light, Ghost, Blizzard
+25 | 16:00 | Bomb, Smoke
+25 | 20:00 | Smoke, Flame, Sand, Light
+26 | 00:00 | Blade, Dark, Spider
+26 | 04:00 | Bomb, Smoke, Spike, Flame
+26 | 08:00 | Ice, Sand, Ghost, Magma, Buddha
+26 | 12:00 | Spring, Smoke, Flame, Rubber
+26 | 16:00 | Flame, Ice, Love, T-Rex
+26 | 20:00 | Blade, Bomb, Ice, T-Rex
+27 | 00:00 | Blade, Bomb, Ice, Phoenix
+27 | 04:00 | Eagle, Diamond, Blizzard
+27 | 08:00 | Spike, Ice, Ghost
+27 | 12:00 | Bomb, Flame, Quake, Love
+27 | 16:00 | Smoke, Flame, Dark, Light
+27 | 20:00 | Blade, Ghost, Dough
+28 | 00:00 | Rubber, Quake
+28 | 04:00 | Blade, Bomb, Smoke, Ghost, Portal
+28 | 08:00 | Blade, Flame, Dark, Pain
+28 | 12:00 | Flame
+28 | 16:00 | Blade, Spring, Spike, Flame, Magma, Love
+28 | 20:00 | Smoke, Dark
+29 | 00:00 | Light
+29 | 04:00 | Spring, Flame, Sound
+29 | 08:00 | Smoke, Spike, Sand
+29 | 12:00 | Blade, Flame, Light
+29 | 16:00 | Dark, Blizzard
+30 | 00:00 | Light, Ghost
+30 | 04:00 | Spring, Bomb, Dark, Creation
+30 | 08:00 | Blade, Bomb, Flame, Magma
+30 | 12:00 | Blade, Light
+30 | 16:00 | Spring, Smoke, Eagle, Rubber, Quake, T-Rex
+30 | 20:00 | Sand
+31 | 00:00 | Blade, Smoke, Ice
+31 | 04:00 | Dark
+31 | 08:00 | Dark, Light, Shadow
+31 | 12:00 | Blade, Flame, Ice, Rubber, Creation, T-Rex
+31 | 16:00 | Bomb, Rubber, Magma
+31 | 20:00 | Spike
+
+Month: 2026-06
+01 | 00:00 | Bomb, Rubber, Magma
+01 | 04:00 | Spike
+01 | 08:00 | Blade, Spring
+01 | 12:00 | Smoke, Light
+01 | 16:00 | Spike, Flame, Ice, Dark
+02 | 04:00 | Creation
+02 | 08:00 | Flame
+02 | 12:00 | Spring, Smoke, Ice
+02 | 16:00 | Spike, Rubber
+03 | 00:00 | Portal
+03 | 04:00 | Eagle, Light
+03 | 08:00 | Blade, Bomb, Smoke, Sand
+03 | 12:00 | Bomb, Flame, Diamond, Light, Buddha, Spider
+03 | 16:00 | Bomb, Ice, Sand
+04 | 00:00 | Blade, Spring, Smoke
+04 | 04:00 | Light
+04 | 08:00 | Flame, Sand, Dark
+04 | 12:00 | Bomb
+04 | 16:00 | Bomb, Eagle
+05 | 00:00 | Flame, Ice, Rubber, Gravity
+05 | 04:00 | Bomb, Smoke, Dark, Spider, Phoenix
+05 | 08:00 | Blade, Love, Creation
+05 | 12:00 | Blade, Smoke, Flame, Ice
+06 | 00:00 | Spike, Eagle
+06 | 04:00 | Flame, Ice
+06 | 08:00 | Dark, Spider
+06 | 12:00 | Dark, Rubber, Love
+06 | 16:00 | Blade, Smoke, Spike
+07 | 00:00 | Bomb, Light, Rubber
+07 | 04:00 | Blade, Flame
+07 | 08:00 | Spike, Ice, Sand, Light, Rubber
+07 | 12:00 | Spring, Bomb, Smoke, Magma
+07 | 16:00 | Flame, Sand, Eagle
+08 | 00:00 | Flame, Light, Rubber
+08 | 08:00 | Bomb, Smoke, Sand
+08 | 12:00 | Blade, Spring, Spike, Eagle, Buddha
+08 | 20:00 | Magma
+09 | 00:00 | Spring, Smoke, Flame, Diamond, Portal
+09 | 04:00 | Blade, Bomb, Flame, Ice, Sand
+09 | 08:00 | Blade, Sand, Light, Magma
+09 | 12:00 | Smoke, Light, Ghost
+09 | 16:00 | Blade, Sand, Spider
+10 | 00:00 | Bomb, Smoke, Sand, Light, Love
+10 | 04:00 | Smoke, Flame, Sand, Dark
+10 | 08:00 | Magma
+10 | 12:00 | Blade, Quake, Love
+10 | 20:00 | Bomb, Light, Rubber
+11 | 00:00 | Blade, Sand, Rubber, Love
+11 | 04:00 | Blade, Smoke, Spike, Rubber
+11 | 08:00 | Blade, Flame, Magma, Dough
+11 | 12:00 | Spring, Smoke, Ice, Rubber, Magma
+11 | 16:00 | Bomb, Dark, Diamond
+11 | 20:00 | Blade, Spring, Smoke
+12 | 00:00 | Dark
+12 | 04:00 | Flame, Dark, Rubber, Sound
+12 | 08:00 | Blade, Smoke, Flame, Ice, Eagle, Creation, Dough
+12 | 12:00 | Spring
+12 | 16:00 | Spring, Flame, Light, Mammoth
+12 | 20:00 | Flame, Ice, Creation
+13 | 00:00 | Bomb, Smoke, Sand, Diamond, Buddha
+13 | 04:00 | Blade, Spike
+13 | 08:00 | Blade, Spring, Flame, Quake
+13 | 12:00 | Smoke, Eagle, Light, Pain
+13 | 16:00 | Blade
+13 | 20:00 | Blade, Spring, Smoke, Ice, Sand, Sound
+14 | 00:00 | Bomb, Light
+14 | 04:00 | Spring, Flame, Ghost, Spirit
+14 | 08:00 | Blade, Spring, Smoke, Flame, Sand, Dark, Buddha
+14 | 12:00 | Diamond
+14 | 16:00 | Blade, Flame, Ghost
+15 | 00:00 | Smoke, Light, Spider, Sound
+15 | 04:00 | Blade, Spring, Flame, Sand, Ghost, Quake
+15 | 08:00 | Blade, Magma
+15 | 12:00 | Bomb, Diamond, Love
+15 | 16:00 | Blade, Dark, Eagle, Rubber
+15 | 20:00 | Dark, Light
+16 | 00:00 | Lightning
+16 | 04:00 | Smoke, Light, Sound
+16 | 08:00 | Blade, Spring, Eagle, Gravity
+16 | 12:00 | Ice, Phoenix, Dough
+16 | 16:00 | Bomb, Light
+17 | 00:00 | Flame, Spider
+17 | 04:00 | Spring, Smoke, Pain
+17 | 08:00 | Blade, Spike, Flame, Creation, Sound
+20 | 04:00 | Blade
+20 | 08:00 | Portal, T-Rex
+20 | 12:00 | Spring, Flame, Eagle, Light, Buddha, Gravity, Venom
+29 | 04:00 | Blade, Kitsune
+30 | 08:00 | Portal
+30 | 12:00 | Blade, Spring
+
+Month: 2026-07
+01 | 08:00 | Spring, Ice, Creation, Gravity
+02 | 00:00 | Spring, Eagle
+02 | 04:00 | Flame, Quake
+02 | 08:00 | Ice, Sand, Dark, Ghost
+02 | 12:00 | Blade, Spring, Bomb, Light, Rubber, Magma, Creation, Gas, Kitsune
+02 | 16:00 | Bomb, Flame, Yeti
+02 | 20:00 | Smoke, Flame
+03 | 00:00 | Ice, Light, Rubber
+03 | 04:00 | Blade, Spring, Smoke, Quake
+03 | 08:00 | Sand, Sound
+03 | 12:00 | Smoke, Portal, Gravity
+03 | 16:00 | Blade, Spring, Rubber, Magma, Shadow, Gas
+03 | 20:00 | Flame, Ice
+04 | 00:00 | Blade, Ghost
+04 | 08:00 | Dark, Pain
+04 | 12:00 | Blade, Bomb
+04 | 20:00 | Bomb, Flame, Dark, Light
+05 | 00:00 | Blade, Spring, Ice, Sand, Dark
+05 | 04:00 | Blade, Sand, Pain
+05 | 08:00 | Flame, Diamond, Light
+05 | 12:00 | Bomb, Smoke, Sand
+05 | 16:00 | Sand
+05 | 20:00 | Light, Sound
+06 | 16:00 | Buddha
+06 | 20:00 | Spring
+07 | 00:00 | Blade, Smoke, Flame, Diamond, Ghost
+07 | 04:00 | Dark, Portal
+07 | 08:00 | Blade, Phoenix
+07 | 12:00 | Spring, Eagle, Quake
+07 | 16:00 | Blade, Magma
+08 | 00:00 | Blade, Bomb, Spike, Flame, Dark, Light
+09 | 12:00 | Blade, Flame, Eagle
+10 | 00:00 | Smoke, Flame
+10 | 04:00 | Blade, Spring, Smoke, Sand
+10 | 08:00 | Flame, Eagle, Ghost
+10 | 12:00 | Blade, Bomb, Ice, Sand, Light, Creation
+10 | 16:00 | Flame
+10 | 20:00 | Blade, Smoke, Flame, Dark, Magma
+11 | 00:00 | Blade, Ice, Buddha, Love, Pain, Gas
+11 | 04:00 | Sand
+11 | 08:00 | Blade, Dark
+11 | 12:00 | Smoke, Flame, Magma, Love
+12 | 04:00 | Smoke, Sand, Light, Buddha, Blizzard
+12 | 08:00 | Spring, Smoke, Ice
+12 | 12:00 | Blade
+12 | 16:00 | Bomb, Flame, Sand
+14 | 08:00 | Blade, Spring, Rubber, Buddha
+14 | 12:00 | Smoke, Sand, T-Rex
+
+Month: 2026-08
+01 | 00:00 | Flame, Rubber
+01 | 04:00 | Blade, Spike, Magma
+01 | 08:00 | Sand, Rubber
+01 | 12:00 | Smoke, Flame, Ice, Gas
+01 | 16:00 | Blade, Bomb, Spike, Quake
+01 | 20:00 | Spring, Eagle, Light, Buddha
+02 | 00:00 | Blade, Eagle, T-Rex
+02 | 04:00 | Bomb, Love
+02 | 08:00 | Spring, Flame, Ice, Dark, Light, Rubber, Creation, Phoenix
+02 | 12:00 | Eagle, Magma
+02 | 16:00 | Spike
+02 | 20:00 | Blade
+03 | 00:00 | Blade, Gravity
+03 | 04:00 | Bomb, Creation
+03 | 08:00 | Blade, Spring, Smoke, Flame, Sand, Love
+03 | 12:00 | Spring, Smoke, Diamond
+03 | 16:00 | Smoke, Light, Quake
+03 | 20:00 | Quake
+04 | 00:00 | Flame, Rubber, Buddha, Creation, Gravity
+04 | 08:00 | Shadow
+04 | 12:00 | Blade, Flame, Dark
+04 | 20:00 | Sand, Creation
+05 | 04:00 | Bomb, Flame, Love, Mammoth
+05 | 08:00 | Blade, Smoke, Diamond, Light, Buddha, T-Rex
+05 | 12:00 | Spring, Bomb
+05 | 16:00 | Dark, Love
+06 | 00:00 | Blade, Spike, Ice, Sand
+06 | 04:00 | Blade, Bomb, Flame, Venom
+06 | 08:00 | Ghost
+07 | 04:00 | Blade, Spike, Ice, Sand
+07 | 08:00 | Blade, Flame, Rubber
+07 | 12:00 | Spring, Smoke, Spike, Ghost, Phoenix
+07 | 16:00 | Bomb, Smoke, Ice, Quake, T-Rex
+07 | 20:00 | Creation, Spirit, Venom
+08 | 00:00 | Flame, Gravity
+08 | 04:00 | Sound
+08 | 08:00 | Blade, Smoke, Light, Rubber, Love
+08 | 12:00 | Smoke, Spike, Flame, Eagle
+08 | 16:00 | Blade, Dark, Light, Venom
+08 | 20:00 | Diamond, Rubber
+09 | 00:00 | Spring, Bomb, Rubber, Creation
+09 | 04:00 | Smoke, Flame, Eagle
+09 | 08:00 | Blade, Ice, Ghost, Magma
+09 | 12:00 | Blade, Spring, Flame, Buddha, Dough
+09 | 16:00 | Blade, Flame, Light, Quake, Love
+09 | 20:00 | Rubber, Ghost
+10 | 00:00 | Spring
+10 | 04:00 | Blade, Spring, Bomb, Flame, Light
+10 | 08:00 | Smoke, Flame, Light
+10 | 12:00 | Bomb, Sand
+10 | 16:00 | Blade, Ice, Eagle, Love
+10 | 20:00 | Rubber, T-Rex
+11 | 00:00 | Gas
+11 | 04:00 | Smoke, Flame, Eagle
+11 | 08:00 | Blade, Flame
+11 | 12:00 | Blade, Spike, Dark, Ghost, Magma
+11 | 16:00 | Bomb, Dark, Creation
+11 | 20:00 | Ice, Mammoth, T-Rex
+12 | 00:00 | Eagle, Buddha, Phoenix
+12 | 04:00 | Spike
+12 | 08:00 | Blade, Bomb, Sand, Quake
+12 | 12:00 | Smoke, Flame, Rubber, Ghost
+12 | 16:00 | Blade, Spring, Sand, Dark, Light, Magma, Creation
+12 | 20:00 | Blade, Eagle, Rubber, Love, Mammoth
+13 | 00:00 | Bomb, Flame, Sand
+13 | 04:00 | Flame
+13 | 08:00 | Flame, Light, Pain
+13 | 12:00 | Smoke, Dark, Rubber
+13 | 16:00 | Blade, Sand, Eagle
+13 | 20:00 | Flame, Ghost
+14 | 00:00 | Spike, Creation, T-Rex
+14 | 04:00 | Blade, Spike, Light, Rubber
+14 | 08:00 | Blade, Bomb, Flame
+14 | 12:00 | Ice, Dark, Eagle, Buddha, Phoenix, Pain
+14 | 16:00 | Spring, Smoke, Spike, Light
+14 | 20:00 | Ghost
+15 | 00:00 | Dark, Sound
+15 | 04:00 | Bomb, Sand, Love, Venom
+15 | 08:00 | Flame, Eagle
+15 | 12:00 | Ice
+15 | 16:00 | Blade, Flame, Ice, Diamond, Pain
+15 | 20:00 | Smoke, Flame, Portal
+16 | 00:00 | Bomb, Smoke, Sand, Dark, Shadow
+16 | 04:00 | Blade, Sand
+16 | 08:00 | Eagle
+16 | 12:00 | Blade, Spring, Spike, Flame
+16 | 16:00 | Blade, Creation
+16 | 20:00 | Spring, Smoke, Ice, Diamond, Rubber
+17 | 00:00 | Sand, Ghost
+17 | 04:00 | Blade, Spring, Control
+17 | 08:00 | Spike, Sand, Magma
+17 | 12:00 | Blade, Smoke, Sand, Dark, Rubber, Creation
+17 | 16:00 | Ice
+17 | 20:00 | Spring, Dark, Love
+18 | 00:00 | Spring, Smoke, Dark, Eagle
+18 | 04:00 | Blade, Ice, Mammoth
+18 | 08:00 | Blade, Dark, Spider
+18 | 12:00 | Spring, Flame, Light
+18 | 16:00 | Ice, Rubber, Love
+18 | 20:00 | Bomb, Smoke, Creation, Pain
+19 | 00:00 | Blade, Flame, Rubber
+19 | 04:00 | Blade, Quake, T-Rex
+19 | 08:00 | Spring, Ghost, Creation
+19 | 12:00 | Spring
+19 | 16:00 | Smoke, Flame, Buddha
+19 | 20:00 | Light, Rubber, Creation
+20 | 00:00 | Ice, Dark, Quake, Buddha
+20 | 04:00 | Spring, Smoke, Flame
+20 | 08:00 | Blade, Spring, Creation
+20 | 12:00 | Bomb
+20 | 16:00 | Ice, Light, Sound, Shadow
+20 | 20:00 | Blade, Spring, Rubber, Magma, Quake, Creation, Mammoth
+21 | 00:00 | Spike, Flame
+21 | 04:00 | Blade, Spring, Bomb, Smoke, Flame, Ice, Dark
+21 | 08:00 | Eagle
+21 | 12:00 | Blade, Spring, Smoke, Dark, Diamond
+21 | 16:00 | Spring, Ice, Love, Shadow
+21 | 20:00 | Blade, Spike, Light, Sound
+22 | 00:00 | Ghost, Gravity, Dough
+22 | 04:00 | Buddha
+22 | 08:00 | Blade, Bomb, Smoke, Sand, Light
+22 | 12:00 | Blade, Light
+22 | 16:00 | Blade, Flame, Eagle
+22 | 20:00 | Smoke, Flame, Rubber
+23 | 00:00 | Blade, Spring, Smoke
+23 | 04:00 | Spike, Flame, Eagle, Magma, Blizzard
+23 | 08:00 | Blade, Smoke, Flame
+23 | 12:00 | Blade, Bomb, Dark, Light, Magma, Buddha, Love
+23 | 16:00 | Sand, Sound
+23 | 20:00 | Flame, Light, Love
+24 | 00:00 | Spring, Sand, Light
+24 | 04:00 | Flame, Ice, Dark
+24 | 08:00 | Spike
+24 | 12:00 | Blade, Spring
+24 | 16:00 | Blade, Light, Pain
+24 | 20:00 | Blade, Bomb, Smoke, Spike, Sand
+25 | 00:00 | Smoke, Flame, Dark, Diamond, Rubber
+25 | 04:00 | Blade, Smoke, Flame, Ghost
+25 | 08:00 | Spring, Bomb, Light, Buddha, Blizzard
+25 | 12:00 | Spike, Eagle, Creation
+25 | 16:00 | Blade, Spring
+25 | 20:00 | Blade, Bomb, Flame, Ghost
+26 | 00:00 | Dark, Light, Lightning
+26 | 04:00 | Buddha
+26 | 08:00 | Eagle
+26 | 12:00 | Spring, Spike, Ice, Light, Magma, Gravity
+26 | 16:00 | Blade, Smoke, Ice, Rubber, Spider
+26 | 20:00 | Dark, Eagle
+27 | 00:00 | Blade, Ice, Light, Buddha
+27 | 04:00 | Bomb
+27 | 08:00 | Blade, Smoke, Diamond, Magma, Creation
+27 | 12:00 | Sand, Phoenix
+27 | 16:00 | Flame, Diamond, Light, Ghost
+27 | 20:00 | Spring, Buddha
+28 | 00:00 | Blade, Spike, Flame, Eagle, Rubber, Ghost
+28 | 04:00 | Blade, Bomb, Magma, T-Rex
+28 | 08:00 | Blade, Smoke, Flame
+28 | 12:00 | Quake, Lightning
+28 | 16:00 | Spike, Buddha, Spider
+28 | 20:00 | Blade, Light, Magma, Gas
+29 | 00:00 | Spring, Bomb
+29 | 04:00 | Blade, Spike, Rubber
+29 | 08:00 | Smoke
+29 | 12:00 | Blade, Flame, Ice, Buddha
+29 | 16:00 | Blade
+29 | 20:00 | Light, Rubber, Ghost, Creation
+30 | 00:00 | Eagle
+30 | 04:00 | Flame, Light
+30 | 08:00 | Blade, Spring, Rubber
+30 | 12:00 | Bomb
+30 | 16:00 | Smoke, Flame, Diamond, Lightning, Mammoth
+30 | 20:00 | Smoke, Flame, Ice, Sand, Dark, Quake
+31 | 00:00 | Flame, Magma
+31 | 04:00 | Blade, Flame, Light
+31 | 08:00 | Bomb
+31 | 12:00 | Diamond
+31 | 16:00 | Blade, Spring, Bomb, Smoke, Light, Dough
+31 | 20:00 | Smoke, Sand, Light
+
+Month: 2026-09
+01 | 00:00 | Flame, Ice, Sand, Dark, Rubber
+01 | 04:00 | Bomb, Ice, Creation
+01 | 08:00 | Flame
+01 | 12:00 | Blade, Smoke, Spike, Flame
+01 | 16:00 | Blade, Smoke, Ice, Phoenix
+01 | 20:00 | Bomb
+02 | 00:00 | Eagle, Diamond, Light
+02 | 04:00 | Flame, Dark, Rubber
+02 | 08:00 | Blade, Spike, Dough
+02 | 12:00 | Bomb
+02 | 16:00 | Blade, Buddha
+02 | 20:00 | Spike
+03 | 00:00 | Blade, Bomb, Flame, Phoenix
+03 | 04:00 | Sand, Dark, Light, Mammoth
+03 | 08:00 | Spike
+03 | 12:00 | Blade, Flame, Magma
+03 | 16:00 | Smoke, Sand, Light
+03 | 20:00 | Smoke, Flame
+04 | 00:00 | Blade, Spring, Flame, Rubber, Buddha
+04 | 04:00 | Blade, Sand, Light
+04 | 08:00 | Blade, Smoke, Spike, Dark
+04 | 12:00 | Eagle, Rubber
+04 | 16:00 | Flame, Light, Magma
+04 | 20:00 | Flame, Ice
+05 | 00:00 | Spring, Dark, Buddha
+05 | 04:00 | Spring, Spider, Pain
+05 | 08:00 | Blade, Spike
+05 | 12:00 | Smoke, Sand, Dark
+05 | 16:00 | Blade, Bomb, Smoke, Flame, Ice, Light, Rubber
+05 | 20:00 | Spring, Smoke, Portal
+06 | 00:00 | Smoke
+06 | 04:00 | Eagle, Buddha
+06 | 08:00 | Flame
+06 | 12:00 | Blade, Spring, Ice, Eagle
+06 | 16:00 | Sand, Dark
+06 | 20:00 | Flame, Eagle, Light, Magma, Portal
+07 | 00:00 | Phoenix, Lightning
+07 | 04:00 | Blade
+07 | 08:00 | Spring, Flame, Ice
+07 | 12:00 | Smoke, Flame
+07 | 16:00 | Blade, Dark, Diamond
+07 | 20:00 | Spring, Smoke, Light, Rubber, Magma, Spider
+08 | 00:00 | Blade, Light, Quake, Phoenix
+08 | 04:00 | Ice, Sand, Quake
+08 | 08:00 | Blade, Spring, Rubber, Love
+08 | 12:00 | Smoke, Flame
+08 | 16:00 | Bomb, Dark, Eagle, Spider
+08 | 20:00 | Blade, Flame, Eagle, Diamond, Magma, Portal
+09 | 00:00 | Ice, Dark, Creation
+09 | 04:00 | Smoke, Magma, Sound
+09 | 08:00 | Blade, Rubber
+09 | 12:00 | Blade, Spike, Flame, Gas
+09 | 16:00 | Spring, Sand, Dark, Light, Buddha
+09 | 20:00 | Sand, Light, Rubber
+10 | 00:00 | Bomb, Smoke, Spike, Flame, Ice, Light
+10 | 04:00 | Smoke, Flame, Sand, Pain
+10 | 08:00 | Blade, Eagle, Love
+10 | 12:00 | Blade, Sand, Magma, Buddha
+10 | 16:00 | Blade, Flame, Light, Dough
+10 | 20:00 | Spring, Smoke
+11 | 00:00 | Spike, Magma
+11 | 04:00 | Spike, Flame
+11 | 08:00 | Blade, Spring, Dark, Rubber
+11 | 12:00 | Blizzard
+11 | 16:00 | Smoke, Ice, Eagle, Creation, Phoenix
+11 | 20:00 | Blade, Quake, Love
+12 | 00:00 | Diamond, Ghost
+12 | 04:00 | Bomb, Magma
+12 | 08:00 | Blade, Spring, Bomb, Flame
+12 | 12:00 | Spring, Smoke, Dark, Light, Ghost
+12 | 16:00 | Bomb, Sand, Light
+12 | 20:00 | Blade, Spike, Gravity
+13 | 00:00 | Blade, Ice, Sand, Diamond, Rubber, T-Rex
+13 | 04:00 | Smoke, Rubber
+13 | 08:00 | Blade, Flame, Diamond
+13 | 12:00 | Spike, Rubber
+13 | 16:00 | Flame
+13 | 20:00 | Spring, Spike
+14 | 00:00 | Blade, Spring, Smoke, Dark
+14 | 04:00 | Blade
+14 | 08:00 | Spring, Spider
+14 | 12:00 | Blade, Ice, Dark, Eagle, Light
+14 | 16:00 | Blade, Spring, Flame, Diamond
+14 | 20:00 | Smoke, Sand, Light
+15 | 00:00 | Blade, Smoke, Flame, Ice, Dark
+15 | 04:00 | Diamond, Light
+15 | 08:00 | Blade, Flame
+15 | 12:00 | Flame, Sand, Magma, Spider
+15 | 16:00 | Pain
+15 | 20:00 | Smoke, Light
+16 | 00:00 | Blade, Flame, Dark, Light, Ghost
+16 | 04:00 | Blade, Spike
+16 | 08:00 | Spike, Sand, Diamond
+16 | 12:00 | Spike, Dark
+16 | 16:00 | Blade, Ice, Light
+16 | 20:00 | Spring, Bomb, Spike
+17 | 00:00 | Blade, Smoke, Flame, Phoenix
+17 | 04:00 | Spring, Smoke, Light
+17 | 08:00 | Dark
+17 | 12:00 | Flame, Light
+17 | 16:00 | Blade, Flame, Sand, Light
+17 | 20:00 | Ice
+18 | 00:00 | Flame
+18 | 04:00 | Blade, Quake, Creation, Spider
+18 | 08:00 | Smoke, Sand
+18 | 12:00 | Dark
+18 | 16:00 | Spring, Sand, Eagle, T-Rex
+18 | 20:00 | Flame, Buddha
+19 | 00:00 | Spring, Spike, Flame, Ice, Rubber, Quake
+19 | 04:00 | Sand
+19 | 08:00 | Love, Creation
+19 | 12:00 | Blade, Bomb, Smoke, Sand, Buddha
+19 | 16:00 | Blade, Spring
+19 | 20:00 | Spike, Ice, Light, Quake
+20 | 00:00 | Light
+20 | 04:00 | Smoke
+20 | 08:00 | Blade, Bomb, Ice, Sand, Eagle, Yeti
+20 | 12:00 | Blade, Spring, Portal
+20 | 16:00 | Smoke, Flame, Quake, Shadow
+20 | 20:00 | Light
+21 | 00:00 | Spring
+21 | 04:00 | Bomb, Flame, Sand
+21 | 08:00 | Blade, Phoenix
+21 | 12:00 | Blade, Dark, Rubber, Quake
+21 | 16:00 | Blade, Flame, Sand, Eagle
+21 | 20:00 | Blade, Spring, Ice, Magma
+22 | 00:00 | Love
+22 | 04:00 | Blade, Flame, Dark, Light, Buddha, Phoenix
+22 | 08:00 | Blade, Bomb, Smoke, Spike, Rubber, Love
+22 | 12:00 | Spring, Venom
+22 | 16:00 | Flame
+22 | 20:00 | Blade, Spring, Eagle
+23 | 00:00 | Ice, Light
+23 | 04:00 | Magma, Quake, Spider
+23 | 08:00 | Spring, Smoke, Dark, Rubber
+23 | 12:00 | Blade, Bomb, Sand, Dark, Eagle, Ghost
+23 | 16:00 | Blade, Spring, Flame, Dark
+23 | 20:00 | Spike
+24 | 00:00 | Flame, Eagle
+24 | 04:00 | Light, Rubber
+24 | 08:00 | Gravity
+24 | 12:00 | Spring, Smoke
+24 | 16:00 | Blade, Bomb, Spike, Flame, Sand, Light
+24 | 20:00 | Blade, Ice, Light
+25 | 00:00 | Blade, Bomb, Smoke
+25 | 04:00 | Spike, Creation, Gravity
+25 | 08:00 | Spring, Ice, Eagle, Magma
+25 | 12:00 | Spike, Creation, Gravity
+25 | 16:00 | Blade, Creation
+25 | 20:00 | Spring, Ice, Light, Love
+26 | 00:00 | Sand, Dark, Diamond, Love, Creation, Tiger
+26 | 04:00 | Bomb, Light, Ghost, Quake, Shadow, Control
+26 | 08:00 | Blade, Spring, Sand
+26 | 12:00 | Smoke, Eagle, Rubber, Ghost
+26 | 16:00 | Smoke, Spike, Flame
+26 | 20:00 | Spring, Smoke, Sand, Magma, Sound, Dough
+27 | 00:00 | Blade, Bomb
+27 | 04:00 | Flame
+27 | 08:00 | Blade, Flame, Diamond, Light, Rubber, Quake
+27 | 12:00 | Bomb, Sand, Dark, Eagle
+27 | 16:00 | Spring, Smoke
+27 | 20:00 | Spike
+28 | 00:00 | Bomb, Flame, Sand
+28 | 04:00 | Magma, Spider
+28 | 08:00 | Creation
+28 | 12:00 | Blade, Smoke, Dark, Eagle, Rubber
+28 | 16:00 | Light, Ghost
+28 | 20:00 | Spring, Spike, Ice
+29 | 00:00 | Blade, Bomb, Smoke, Rubber, Magma, Dough
+29 | 04:00 | Bomb, Smoke, Light, Spider
+29 | 08:00 | Dark
+29 | 12:00 | Blade, Diamond, Quake, Tiger
+29 | 16:00 | Smoke, Sand, Light, Creation
+29 | 20:00 | Blade, Light
+30 | 00:00 | Spike, Ghost
+30 | 04:00 | Spring, Flame, Dark, Ghost, Phoenix
+30 | 08:00 | Bomb, Rubber
+30 | 12:00 | Blade, Smoke, Flame
+30 | 16:00 | Blade, Sand, Eagle, T-Rex
+30 | 20:00 | Blade, Ice, Sand, Light
+
+Month: 2026-10
+01 | 00:00 | Spring, Smoke, Flame, Dark, Diamond
+01 | 04:00 | Blade, Flame, Ice, Blizzard
+01 | 08:00 | Blade, Spike
+01 | 12:00 | Dark, Quake
+01 | 16:00 | Blade, Spring, Bomb, Magma, Love, Portal
+01 | 20:00 | Spike, Ice, Light, Gravity
+02 | 00:00 | Flame, Eagle
+02 | 04:00 | Spring, Bomb, Smoke
+02 | 08:00 | Blade, Spike, Flame, Dark, Eagle, Diamond, Light, Ghost
+02 | 12:00 | Blade, Magma, Love
+02 | 16:00 | Flame
+02 | 20:00 | Light
+03 | 00:00 | Smoke, Ice, Rubber, Pain
+03 | 04:00 | Blade, Bomb, Dark, Diamond
+03 | 08:00 | Smoke, Flame, Light, Magma
+03 | 12:00 | Spike, Flame, Sand, Rubber, Spider, Blizzard
+03 | 16:00 | Blade, Flame, Quake
+03 | 20:00 | Spring
+04 | 00:00 | Blade, Flame, Ice, Portal, Lightning
+04 | 04:00 | Blade, Smoke, Flame, Eagle
+04 | 08:00 | Smoke, Ice, Dark
+04 | 12:00 | Flame
+04 | 16:00 | Spike, Ice, Creation
+04 | 20:00 | Blade, Spring, Flame
+05 | 00:00 | Blade, Spring
+05 | 04:00 | Blade
+05 | 08:00 | Flame, Ice, Light
+05 | 12:00 | Ice, Dark
+05 | 16:00 | Blade, Smoke, Sand, Dark
+05 | 20:00 | Bomb, Eagle, Diamond, Ghost
+06 | 00:00 | Blade, Smoke, Spike, Light
+06 | 04:00 | Rubber
+06 | 08:00 | Blade, Bomb, Smoke
+06 | 12:00 | Sand, Dark, Light
+06 | 16:00 | Smoke, Ice, Diamond, Ghost
+06 | 20:00 | Blade, Bomb, Flame, Dark, Quake
+07 | 00:00 | Smoke, Spike
+07 | 04:00 | Spring, Rubber
+07 | 08:00 | Blade, Flame
+07 | 12:00 | Blade, Bomb, Ice, Diamond
+07 | 16:00 | Blade, Spring
+07 | 20:00 | Smoke, Sand, Eagle, Light
+08 | 00:00 | Bomb, Sound
+08 | 04:00 | Spike, Flame, Eagle, Buddha, Creation
+08 | 08:00 | Ice, Light, Rubber, Magma
+08 | 12:00 | Flame, Sand
+08 | 16:00 | Blade, Smoke, Spike, Dark, Spider
+08 | 20:00 | Light
+09 | 00:00 | Blade, Smoke, Flame, Love
+09 | 04:00 | Bomb, Smoke, Ice, Dark
+09 | 08:00 | Spike, Light
+09 | 12:00 | Mammoth
+09 | 16:00 | Blade, Flame, Sand
+09 | 20:00 | Spring, Light
+10 | 00:00 | Creation
+10 | 04:00 | Blade, Light, Love
+10 | 08:00 | Blade, Light
+10 | 12:00 | Bomb, Mammoth
+10 | 16:00 | Spring, Smoke, Flame, Sand, Eagle
+10 | 20:00 | Blade, Bomb, Flame, Dark, Eagle
+11 | 00:00 | Bomb, Spike, Magma
+11 | 04:00 | Bomb, Ice, Light, Rubber
+11 | 08:00 | Blade, Bomb, Smoke, Light
+11 | 12:00 | Spike, Light, Love
+11 | 16:00 | Ice, Sand, Portal
+11 | 20:00 | Blade, Flame, Sand
+12 | 00:00 | Blade, Spring, Bomb, Eagle
+12 | 04:00 | Smoke, Flame, Dark
+12 | 08:00 | Magma, Creation
+12 | 12:00 | Blade, Spike, Flame, Ice, Diamond
+12 | 16:00 | Blade, Spring, Smoke
+12 | 20:00 | Shadow
+13 | 00:00 | Flame, Rubber, Spirit
+13 | 04:00 | Ghost, Quake
+13 | 08:00 | Spring, Ice, Buddha, Phoenix
+13 | 12:00 | Smoke, Dark, Creation
+13 | 16:00 | Magma
+13 | 20:00 | Blade, Spring, Flame, Dark, Quake, Dough
+14 | 00:00 | Shadow
+14 | 04:00 | Dark
+14 | 08:00 | Bomb, Smoke, Spike, Flame, Ghost
+14 | 12:00 | Blade, Bomb, Spike, Ice, Eagle, Light
+14 | 16:00 | Blade, Sand, Magma
+14 | 20:00 | Spring, Flame, Rubber
+15 | 00:00 | Spring, Ice, Dark, Blizzard
+15 | 04:00 | Diamond, Light
+15 | 08:00 | Flame, Creation
+15 | 12:00 | Blade, Bomb, Smoke, Flame
+15 | 16:00 | Light, Ghost
+15 | 20:00 | Spring, Bomb, Light, Magma, Creation
+16 | 00:00 | Blade, Spring, Sand
+16 | 04:00 | Smoke, Sand, Dark, Buddha
+16 | 08:00 | Ice
+16 | 12:00 | Smoke, Ice, Sand, Dark, Rubber
+16 | 16:00 | Blade, Flame
+16 | 20:00 | Blade, Bomb, Flame, Portal
+17 | 00:00 | Bomb, Smoke, Creation
+17 | 04:00 | Eagle, Love, Spirit
+17 | 08:00 | Dark
+17 | 12:00 | Smoke, Ice, Phoenix
+17 | 16:00 | Bomb, Spike, Quake, Lightning, Tiger
+17 | 20:00 | Diamond, Magma
+18 | 00:00 | Sand, Eagle, Light
+18 | 04:00 | Bomb, Flame, Ice, Shadow
+18 | 08:00 | Smoke, Spike, Buddha, T-Rex
+18 | 12:00 | Bomb, Spike
+18 | 16:00 | Flame, Ice, Light
+18 | 20:00 | Spring, Eagle, Diamond
+19 | 00:00 | Sand, Dark, Rubber, Pain
+19 | 04:00 | Smoke, Flame, Spider, Blizzard
+19 | 08:00 | Blade, Spring, Smoke
+19 | 12:00 | Blade
+19 | 16:00 | Spike, Flame, Rubber
+19 | 20:00 | Smoke, Ice, Sand, Quake
+20 | 00:00 | Blade, Spike, Flame, Diamond, Blizzard
+20 | 04:00 | Spring, Light, Magma, Buddha, Pain, Tiger
+20 | 08:00 | Blade, Spring, Bomb, Smoke, Sand, Eagle, Buddha
+20 | 12:00 | Smoke
+20 | 16:00 | Blade
+20 | 20:00 | Flame, Dark
+21 | 00:00 | Ice, Light
+21 | 04:00 | Bomb, Flame, Sand, Eagle, Light, Magma
+21 | 08:00 | Blade, Ghost, Love
+21 | 12:00 | Blade, Flame, Ice
+21 | 16:00 | Smoke, Flame
+21 | 20:00 | Spring, Spike, Sand, Dark
+22 | 00:00 | Blade, Bomb, Ice, Eagle
+22 | 04:00 | Spring, Sand, Rubber, Creation, Dough
+22 | 08:00 | Flame
+22 | 12:00 | Blade, Spring, Smoke
+22 | 20:00 | Blade, Bomb, Rubber
+23 | 00:00 | Flame, Ice, Magma
+23 | 04:00 | Blade, Spring, Smoke, Eagle, Magma
+23 | 08:00 | Blade, Smoke, Spike, Sand
+23 | 12:00 | Dark, Magma
+23 | 16:00 | Bomb, Eagle
+23 | 20:00 | Smoke, Flame, Dark, Light, Love
+24 | 00:00 | Spring
+24 | 04:00 | Spike, Sand
+24 | 08:00 | Smoke, Diamond
+24 | 12:00 | Blade, Spring, Bomb, Ice, Ghost, Magma, Creation
+24 | 16:00 | Flame, Ice, Light
+24 | 20:00 | Smoke, Dark
+25 | 00:00 | Spring, Diamond, Buddha
+25 | 04:00 | Smoke, Ice, Dark, Light, Ghost
+25 | 16:00 | Bomb, Flame
+25 | 20:00 | Flame
+26 | 00:00 | Spring, Flame, Sand, Rubber
+26 | 04:00 | Portal
+26 | 08:00 | Spring, Flame, Light, Sound
+26 | 12:00 | Smoke, Magma, Kitsune
+26 | 16:00 | Blade, Spring, Smoke, Dark
+26 | 20:00 | Spring, Bomb, Spike, Flame, Sand, Dark
+27 | 00:00 | Flame
+27 | 04:00 | Rubber, Creation
+27 | 08:00 | Blade, Flame, Diamond, Rubber, Creation
+27 | 12:00 | Blade, Spring, Flame, Light
+27 | 16:00 | Smoke, Diamond
+27 | 20:00 | Ghost, Portal
+28 | 00:00 | Light, Rubber, Ghost
+28 | 04:00 | Spring, Flame
+28 | 08:00 | Eagle, Magma, Gas
+28 | 12:00 | Diamond
+28 | 16:00 | Blade, Magma
+28 | 20:00 | Flame
+29 | 00:00 | Spring, Smoke, Light, Love
+29 | 04:00 | Smoke, Flame, Sand
+29 | 08:00 | Smoke, Ice, Light, Magma
+29 | 12:00 | Spider
+30 | 00:00 | Blade, Spring
+30 | 04:00 | Smoke, Magma, Light
+30 | 08:00 | Blade, Ice, Sand
+30 | 12:00 | Bomb, Flame, Eagle, Diamond, Blizzard
+30 | 16:00 | Magma
+30 | 20:00 | Blade, Spring, Dark, Light, Quake, Creation, Venom
+31 | 00:00 | Blade, Bomb, Spike, Flame, Sand
+31 | 04:00 | Smoke, Spike
+31 | 08:00 | Light
+31 | 16:00 | Sand, Dark, Eagle, Magma, Love, Creation, Portal
+31 | 20:00 | Smoke, Light, Rubber
+
+Month: 2026-11
+01 | 00:00 | Blade, Dark, Ghost, Phoenix
+01 | 04:00 | Spring
+01 | 08:00 | Bomb, Ice, Light
+01 | 12:00 | Blade, Smoke, Spike, Ice, Dark, Magma
+01 | 16:00 | Diamond
+01 | 20:00 | Ice, Sand, Light, Creation
+02 | 00:00 | Blade, Smoke, Diamond, Creation
+02 | 04:00 | Ice, Dark, Eagle, Ghost
+02 | 08:00 | Blade, Flame, Dark, Eagle, Ghost, Magma
+02 | 12:00 | Spring
+02 | 16:00 | Spike, Flame, Diamond, Rubber
+02 | 20:00 | Sand, Light, Shadow
+03 | 00:00 | Blade, Flame, Dark
+03 | 04:00 | Light, Magma
+03 | 08:00 | Blade, Bomb, Ice, Eagle
+03 | 12:00 | Ice, Diamond, Spider, Pain
+03 | 16:00 | Spring, Eagle, Quake
+03 | 20:00 | Blade, Spring, Bomb, Flame, Dark, Rubber, Spider
+04 | 00:00 | Spike, Diamond, Light, Magma
+04 | 04:00 | Smoke, Sand, Creation
+04 | 08:00 | Spring, Flame
+04 | 12:00 | Blade, Spike, Light
+04 | 16:00 | Blade, Smoke, Dark
+04 | 20:00 | Spring, Smoke, Flame, Diamond, Ghost, Magma
+05 | 00:00 | Light
+05 | 04:00 | Flame, Ice, Rubber
+05 | 08:00 | Blade, Flame, Light
+05 | 12:00 | Blade, Dark
+05 | 16:00 | Smoke, Spike, Diamond, Rubber, Magma
+05 | 20:00 | Flame, Spider
+06 | 00:00 | Blade, Spring, Flame
+06 | 04:00 | Bomb, Flame, Rubber
+06 | 08:00 | Quake
+06 | 12:00 | Blade, Smoke, Flame, Ice, Diamond
+06 | 16:00 | Smoke, Flame, Dark, Portal
+06 | 20:00 | Ice, Magma
+07 | 00:00 | Spring, Bomb, Smoke, Flame
+07 | 04:00 | Smoke, Sand, Light, Buddha, Creation
+07 | 08:00 | Flame, Eagle, Diamond
+07 | 12:00 | Blade, Flame
+07 | 16:00 | Bomb, Spike
+07 | 20:00 | Blade, Spike, Eagle, Light, Creation
+08 | 00:00 | Dark, Magma
+08 | 04:00 | Bomb, Diamond
+08 | 08:00 | Spring, Smoke, Sand, Eagle, Light, Rubber
+08 | 12:00 | Bomb, Love
+08 | 16:00 | Blade, Spike, Ice, Quake
+08 | 20:00 | Smoke, Spike, Flame, Dark, Creation, Portal
+09 | 00:00 | Bomb, Diamond
+09 | 04:00 | Blade, Ice, Magma
+09 | 08:00 | Buddha
+09 | 12:00 | Spring, Ghost
+09 | 16:00 | Spike, Flame, Creation
+09 | 20:00 | Blade, Smoke, Diamond
+10 | 00:00 | Blade, Bomb, Smoke, Ice, Dark
+10 | 04:00 | Sand, Control
+10 | 08:00 | Ghost
+10 | 12:00 | Bomb, Flame, Quake, Creation
+10 | 16:00 | Blizzard
+10 | 20:00 | Flame, Ice, Dark
+11 | 00:00 | Blade, Diamond, Rubber, Magma, Quake
+11 | 04:00 | Smoke, Sand, Portal
+11 | 08:00 | Blade, Spring, Smoke, Flame, Dark, Light
+11 | 12:00 | Bomb, Magma, Buddha
+11 | 16:00 | Blade, Spring, Spike, Ice, Sand
+11 | 20:00 | Spike, Dark, Light, Rubber
+12 | 00:00 | Flame, Quake
+12 | 04:00 | Blade, Diamond, Ghost
+12 | 08:00 | Blade, Eagle, Creation
+12 | 12:00 | Blade, Spring, Ice, Rubber
+12 | 16:00 | Lightning, Pain
+12 | 20:00 | Smoke, Light
+13 | 00:00 | Blade, Spring, Flame, Eagle, Rubber, Spider
+13 | 04:00 | Smoke, Flame
+13 | 08:00 | Flame, Diamond
+13 | 12:00 | Blade, Light, Rubber, Creation
+13 | 16:00 | Spike, Light
+13 | 20:00 | Spring, Smoke, Light, Quake, Lightning
+14 | 00:00 | Blade, Ice, Sand, Light, Gas
+14 | 04:00 | Flame, Eagle
+14 | 08:00 | Spring, Eagle
+14 | 12:00 | Blade, Flame, Gravity
+14 | 16:00 | Blade, Smoke, Ghost, Creation
+14 | 20:00 | Blade, Bomb, Ice
+15 | 00:00 | Blade, Spring, Flame
+15 | 04:00 | Smoke, Flame, Dark, Diamond, Light, Control
+15 | 08:00 | Spring, Sand, Magma, Mammoth, Yeti
+15 | 12:00 | Bomb, Light
+15 | 16:00 | Bomb, Flame, Ice, Sand, Diamond
+15 | 20:00 | Blade, Spring, Spike, Magma
+16 | 00:00 | Smoke, Sand
+16 | 04:00 | Blade, Light, Rubber, Creation
+16 | 08:00 | Sand, Magma, Portal
+16 | 12:00 | Flame, Mammoth
+16 | 16:00 | Blade, Bomb, Dark
+16 | 20:00 | Smoke, Light
+17 | 00:00 | Flame, Sand
+17 | 04:00 | Blade, Spring, Rubber
+17 | 08:00 | Ice, Portal
+17 | 12:00 | Blade, Flame
+17 | 16:00 | Blade, Smoke, Flame, Spirit
+17 | 20:00 | Eagle, Light, Ghost
+18 | 00:00 | Bomb, Light, Creation
+18 | 04:00 | Spring, Smoke, Sand, Light, Sound
+18 | 08:00 | Blade, Sand
+18 | 12:00 | Smoke
+18 | 16:00 | Spike, Ice
+18 | 20:00 | Rubber
+19 | 00:00 | Blade, Smoke, Flame, Ice, Rubber
+19 | 04:00 | Dark, Rubber
+19 | 08:00 | Blade, Rubber
+19 | 12:00 | Spring, Bomb, Diamond
+19 | 16:00 | Dark, Eagle
+19 | 20:00 | Spring, Smoke, Flame, Light, Love
+20 | 00:00 | Diamond, Spider
+20 | 04:00 | Blade, Spring, Bomb, Sand, Dark, Light, Magma
+20 | 08:00 | Flame
+20 | 12:00 | Blade, Spring, Spike, Diamond
+20 | 16:00 | Bomb, Smoke, Rubber
+20 | 20:00 | Blade, Flame, Ice, Sand, Buddha
+21 | 00:00 | Bomb
+21 | 04:00 | Spring, Bomb, Light, Rubber, Mammoth, Dough
+21 | 08:00 | Blade, Flame, Ice, Ghost
+21 | 12:00 | Smoke, Quake
+21 | 16:00 | Magma
+21 | 20:00 | Blade, Spike, Ice, Light, Rubber
+22 | 00:00 | Bomb, Rubber
+22 | 04:00 | Blade, Smoke, Spike
+22 | 08:00 | Blade, Spring, Flame, Sand, Dark, Spider
+22 | 12:00 | Spring, Flame
+22 | 16:00 | Spring, Smoke, Light, Magma
+22 | 20:00 | Bomb, Smoke, Sand, Light
+23 | 00:00 | Blade, Ice, Phoenix
+23 | 04:00 | Bomb, Flame
+23 | 08:00 | Blade, Quake
+23 | 12:00 | Blade, Flame, Light
+23 | 16:00 | Magma
+23 | 20:00 | Blade, Spring, Flame, Ice, Buddha, Creation
+24 | 00:00 | Blade, Spring, Bomb, Smoke, Flame, Ghost
+24 | 04:00 | Blade, Flame, Ice, Quake
+24 | 08:00 | Spring, Sand, Dark, Diamond, Rubber
+24 | 12:00 | Blade, Dark, Creation, Spirit
+24 | 16:00 | Smoke, Flame, Dark
+24 | 20:00 | Bomb, Dark
+25 | 00:00 | Spring, Buddha
+25 | 04:00 | Smoke, Ice, Light
+25 | 08:00 | Bomb, Flame, Rubber, Sound
+25 | 12:00 | Blade, Sand
+25 | 16:00 | Spring, Smoke, Creation
+25 | 20:00 | Spike, Flame, Diamond, Light
+26 | 00:00 | Blade, Smoke, Flame, Diamond, Quake, Phoenix
+26 | 04:00 | Ice, Sand, Rubber
+26 | 08:00 | Bomb, Flame, Ice
+26 | 12:00 | Spring, Smoke, Portal
+26 | 16:00 | Spike
+26 | 20:00 | Blade
+27 | 00:00 | Spring, Smoke, Gas
+27 | 04:00 | Blade, Flame, Light
+27 | 08:00 | Blade, Ice, Eagle, Magma
+27 | 12:00 | Blade, Smoke, Spike, Rubber, Buddha, T-Rex
+27 | 16:00 | Blade, Smoke, Dark, Creation
+27 | 20:00 | Blade
+28 | 00:00 | Blade, Bomb
+28 | 04:00 | Ice, Light, Love
+28 | 08:00 | Spike, Sand
+28 | 12:00 | Spring, Flame, Eagle, Rubber, Pain, Dough
+28 | 16:00 | Smoke, Flame, Sand, Magma, Creation, Portal
+28 | 20:00 | Flame, Dark
+29 | 00:00 | Blade, Smoke, Dark
+29 | 04:00 | Bomb, Spike, Sand
+29 | 08:00 | Flame, Light, Rubber, Buddha
+29 | 12:00 | Blade, Flame, Dark, Quake, Spirit
+29 | 16:00 | Spring, Smoke, Spike, Flame, Creation, Phoenix
+29 | 20:00 | Flame
+30 | 00:00 | Blade, Ice
+30 | 04:00 | Blade, Flame, Rubber
+30 | 08:00 | Blade, Spring, Sand
+30 | 12:00 | Blade, Ice, Light
+30 | 16:00 | Bomb, Eagle, Quake
+30 | 20:00 | Spring, Smoke
+
+Month: 2026-12
+01 | 00:00 | Smoke, Rubber
+01 | 04:00 | Blade, Spike, Flame, Dark, Rubber
+01 | 08:00 | Dark, Magma, Love
+01 | 12:00 | Smoke, Ice, Diamond, Light, Rubber
+01 | 16:00 | Spring, Sand, Eagle, Creation
+01 | 20:00 | Flame, Dark, Light, Quake
+02 | 00:00 | Smoke, Sand, Ghost
+02 | 04:00 | Flame, Dark
+02 | 08:00 | Blade, Spike, Ghost, Gravity
+02 | 12:00 | Spring, Sand
+02 | 16:00 | Blade, Dark
+02 | 20:00 | Spring, Smoke, Flame, Ice, Diamond
+03 | 00:00 | Ice
+03 | 04:00 | Smoke, Light, Portal
+03 | 08:00 | Spring, Bomb, Flame, Magma
+03 | 12:00 | Blade, Flame, Dark
+03 | 16:00 | Blade, Spike, Flame, Light, Quake
+03 | 20:00 | Blade, Sand
+04 | 00:00 | Portal
+04 | 04:00 | Blade, Flame, Dark, Magma
+04 | 08:00 | Bomb, Smoke, Sand, Buddha
+04 | 12:00 | Blade, Spring, Dark, Light
+04 | 16:00 | Blade
+04 | 20:00 | Smoke, Sand, Eagle
+05 | 00:00 | Blade, Eagle, Light
+05 | 04:00 | Creation, Spider
+05 | 08:00 | Smoke, Dark
+05 | 12:00 | Flame, Diamond, Ghost
+05 | 16:00 | Bomb
+05 | 20:00 | Blade, Spring, Flame, Eagle
+06 | 00:00 | Light, Rubber
+06 | 04:00 | Spring, Smoke, Sand
+06 | 08:00 | Spike, Flame, Rubber
+06 | 12:00 | Blade, Bomb, Flame
+06 | 16:00 | Spring, Smoke, Ice
+06 | 20:00 | Blade, Love
+07 | 00:00 | Bomb, Eagle
+07 | 04:00 | Smoke
+07 | 08:00 | Flame, Ice, Sand, Portal
+07 | 12:00 | Blade, Ice, Diamond, Rubber
+07 | 16:00 | Blade, Bomb, Smoke, Spike, Light, Creation
+07 | 20:00 | Flame
+08 | 00:00 | Spring, Smoke
+08 | 04:00 | Smoke
+08 | 08:00 | Diamond
+08 | 12:00 | Blade, Spring, Portal
+08 | 16:00 | Bomb, Flame
+08 | 20:00 | Rubber, Pain
+09 | 00:00 | Blade, Spring, Creation, Spider
+09 | 04:00 | Spring, Lightning
+09 | 08:00 | Blade, Flame, Eagle, Rubber, Gravity
+09 | 12:00 | Blade, Smoke
+09 | 16:00 | Flame, Light
+09 | 20:00 | Blade, Eagle, Light, Creation
+14 | 00:00 | Eagle, Light, Creation, Pain
+14 | 04:00 | Spring, Flame, Sand
+14 | 08:00 | Blade, Smoke, Ice, Diamond
+14 | 12:00 | Blade, Flame, Rubber, Magma, Love
+14 | 16:00 | Creation
+14 | 20:00 | Spring, Bomb, Dark
+15 | 00:00 | Bomb, Spike, Magma
+15 | 04:00 | Blade, Spring, Flame
+15 | 08:00 | Flame, Sand, Diamond, Ghost
+15 | 12:00 | Spike, Creation
+16 | 00:00 | Blade, Spring, Rubber
+16 | 04:00 | Spike, Ice, Dark, Light, Spider
+16 | 08:00 | Spring, Flame, Magma
+16 | 12:00 | Dark, Portal
+16 | 16:00 | Blade, Bomb, Smoke, Flame, Sound
+16 | 20:00 | Bomb, Creation
+17 | 00:00 | Light, Spider, Mammoth
+17 | 04:00 | Blade, Spring, Bomb, Light
+17 | 08:00 | Smoke, Phoenix
+17 | 12:00 | Bomb, Flame, Sand, Dark, Eagle, Light
+17 | 16:00 | Blade, Sand, Eagle, Rubber, Buddha
+17 | 20:00 | Blade, Spike, Love
+18 | 00:00 | Spring, Sand, Creation
+18 | 04:00 | Bomb, Smoke, Flame, Rubber
+18 | 08:00 | Blade, Spring, Sand, Quake
+18 | 12:00 | Spike, Magma, Shadow
+18 | 16:00 | Blade, Bomb, Smoke, Rubber
+18 | 20:00 | Blade, Bomb, Flame, Dark, Diamond, Ghost, Love
+19 | 00:00 | Magma
+19 | 04:00 | Rubber, Sound, Dough
+19 | 08:00 | Blade, Flame, Dark, Diamond, Quake
+19 | 12:00 | Smoke, Sand, Dark, Light
+19 | 16:00 | Spring, Flame, Sand
+19 | 20:00 | Blade, Eagle
+20 | 00:00 | Blade, Spring, Flame, Eagle, Ghost
+20 | 04:00 | Spider
+20 | 08:00 | Flame, Dark
+20 | 12:00 | Spike, Eagle, Diamond
+20 | 16:00 | Blade, Smoke, Flame, Rubber
+20 | 20:00 | Spike, Flame, Ice, Rubber, Buddha
+21 | 00:00 | Blade
+21 | 04:00 | Bomb, Creation, Kitsune
+21 | 08:00 | Blade, Spike, Sand, Dark, Eagle, Light, Buddha
+21 | 12:00 | Bomb, Smoke, Sand, Light
+21 | 16:00 | Spring, Flame, Light, Sound
+21 | 20:00 | Spring, Flame, Blizzard
+22 | 00:00 | Blade, Ice, Dark, Ghost
+22 | 04:00 | Spring, Bomb, Flame, Eagle, Creation
+22 | 08:00 | Spring, Bomb, Smoke, Eagle
+22 | 12:00 | Smoke, Dark, Magma
+22 | 16:00 | Diamond, Mammoth
+22 | 20:00 | Rubber, Creation, Shadow
+23 | 00:00 | Blade, Light, Ghost, Quake, Phoenix
+23 | 04:00 | Smoke, Ice, Diamond
+23 | 08:00 | Smoke, Light
+23 | 12:00 | Smoke, Flame, Creation, Shadow
+23 | 16:00 | Spring, Bomb, Spider
+23 | 20:00 | Blade, Spring, Spike, Dark
+24 | 00:00 | Blade, Smoke, Flame, Ice, Eagle, Light, Dough
+24 | 04:00 | Blade
+24 | 08:00 | Blade, Smoke, Sand, Dark, Magma, Buddha
+24 | 12:00 | Bomb, Ice, Rubber
+24 | 16:00 | Bomb, Flame
+24 | 20:00 | Smoke, Dark, Eagle, Light
+25 | 00:00 | Spike, Flame, Ice
+25 | 04:00 | Flame, Rubber
+25 | 08:00 | Spike, Light, Creation
+25 | 12:00 | Blade, Spring, Bomb, Love, Spider
+25 | 16:00 | Blade, Spring
+25 | 20:00 | Spring, Dark
+26 | 00:00 | Blade, Spring, Smoke
+26 | 04:00 | Smoke, Ice, Eagle, Light
+26 | 08:00 | Bomb, Spike, Flame
+26 | 12:00 | Blade, Creation, Phoenix
+26 | 16:00 | Flame, Diamond
+26 | 20:00 | Flame, Portal
+27 | 04:00 | Spike
+27 | 08:00 | Smoke, Ice, Creation
+27 | 12:00 | Blade, Spring, Flame, Rubber
+27 | 16:00 | Smoke, Spike, Love
+27 | 20:00 | Sand, Sound
+28 | 00:00 | Spike
+28 | 04:00 | Smoke, Rubber, Quake
+28 | 08:00 | Blade, Spike, Light
+28 | 12:00 | Spring, Spike, Diamond, Gravity
+28 | 16:00 | Bomb, Flame, Sand, Magma, Sound
+28 | 20:00 | Smoke, Light
+29 | 00:00 | Blade, Magma, Quake, T-Rex
+29 | 04:00 | Blade
+29 | 08:00 | Smoke, Spike, Magma, Portal, Pain
+29 | 12:00 | Blade, Flame, Sand, Love
+29 | 16:00 | Bomb, Smoke, Dark, Light, Rubber, Ghost, Creation
+29 | 20:00 | Love
+30 | 00:00 | Sand
+30 | 04:00 | Smoke, Spike, Ice, Spider
+30 | 08:00 | Smoke, Spider, Tiger
+30 | 12:00 | Spring, Flame, Light

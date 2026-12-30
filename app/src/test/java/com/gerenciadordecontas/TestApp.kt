@@ -1,6 +1,7 @@
 package com.gerenciadordecontas
 
 import android.content.BroadcastReceiver
+import androidx.core.content.FileProvider
 import com.gerenciadordecontas.data.StockPage
 import com.gerenciadordecontas.data.ValuesPage
 import com.gerenciadordecontas.domain.Seen
@@ -12,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowAlarmManager
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.util.ReflectionHelpers
 
 /** The app without the internet. A test that wants something from the site says so in [stockPage] or in [valuesPage]. */
 class TestApp : App() {
@@ -28,9 +30,12 @@ class TestApp : App() {
         else -> error("nothing to do in $address")
     }
 
-    /** Before Android 13 the tests need it to register the receivers of the app. A phone gives it when it installs the app. */
+    /** What a phone does by itself. */
     override fun onCreate() {
+        // Before Android 13 it takes this to register the receivers of the app.
         shadowOf(this).grantPermissions("$packageName.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
+        // It would remember the folders of the test before.
+        ReflectionHelpers.getStaticField<MutableMap<String, *>>(FileProvider::class.java, "sCache").clear()
         super.onCreate()
     }
 }

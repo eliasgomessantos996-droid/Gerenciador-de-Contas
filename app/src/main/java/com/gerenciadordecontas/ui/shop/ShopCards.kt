@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.data.SiteProblem
 import com.gerenciadordecontas.data.StockState
+import com.gerenciadordecontas.domain.Freshness
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.domain.formatCountdown
@@ -101,7 +102,8 @@ private fun ShopCard(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val onSale by remember(shop, stock.stocks) { derivedStateOf { stock.stocks?.current(shop, now.value) } }
+    val freshness by remember(shop, stock.stocks) { derivedStateOf { stock.freshness(shop, now.value) } }
+    val onSale by remember(shop, stock.stocks) { derivedStateOf { stock.stocks?.likely(shop, now.value) } }
     BlockCard(modifier, onOpen, padding = PaddingValues(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -111,9 +113,11 @@ private fun ShopCard(
                     Text(formatCountdown(shop.nextChange(now.value) - now.value), style = CountdownStyle, color = shop.color, maxLines = 1)
                 }
             }
-            val fruits = onSale?.fruits
-            if (fruits.isNullOrEmpty()) {
-                Text(stringResource(stock.whyEmpty), style = MaterialTheme.typography.bodySmall, color = Palette.Fog)
+            val fruits = onSale?.fruits.orEmpty()
+            if (fruits.isEmpty()) {
+                // There may be only what is newer than this version of the app.
+                val names = onSale?.unknown.orEmpty().joinToString()
+                Text(names.ifEmpty { stringResource(stock.whyEmpty(freshness)) }, style = MaterialTheme.typography.bodySmall, color = Palette.Fog)
             } else {
                 val names = fruits.joinToString { it.name }
                 FlowRow(
@@ -128,15 +132,19 @@ private fun ShopCard(
                         Text("+${fruits.size - MAX_PICTURES}", style = MaterialTheme.typography.labelMedium, color = Palette.Mist)
                     }
                 }
+                if (freshness == Freshness.UNCHANGED) {
+                    Text(stringResource(R.string.shop_unchanged_short), style = MaterialTheme.typography.bodySmall, color = Palette.Fog)
+                }
             }
         }
     }
 }
 
 /** What to say, in very few words, in the place of the fruits. */
-private val StockState.whyEmpty: Int
-    @StringRes get() = when {
-        isReading || problem == null -> R.string.shop_reading
-        problem == SiteProblem.NO_ANSWER -> R.string.shop_offline
-        else -> R.string.shop_unavailable
-    }
+@StringRes
+private fun StockState.whyEmpty(freshness: Freshness): Int = when {
+    problem == null && freshness == Freshness.LATE -> R.string.shop_late_short
+    isReading || problem == null -> R.string.shop_reading
+    problem == SiteProblem.NO_ANSWER -> R.string.shop_offline
+    else -> R.string.shop_unavailable
+}

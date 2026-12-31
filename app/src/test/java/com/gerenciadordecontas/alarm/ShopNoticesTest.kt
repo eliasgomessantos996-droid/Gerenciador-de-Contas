@@ -75,9 +75,25 @@ class ShopNoticesTest {
     }
 
     /** The alarm of the change at [next] goes off a moment later. */
-    private fun deliver(vararg wishes: String, to: Shop = Shop.NORMAL, isSecondTry: Boolean = false) {
+    private fun deliver(vararg wishes: String, to: Shop = Shop.NORMAL, tries: Int = 0) {
         time = next + ShopNotices.DELAY_MS
-        runBlocking { shop.deliver(to, next, wishes.map { FruitCatalog.find(it)!! }, isSecondTry) }
+        runBlocking { shop.deliver(to, next, wishes.map { FruitCatalog.find(it)!! }, tries) }
+    }
+
+    /** The only alarm goes off, with everything that it brings. */
+    private fun ring(vararg wishes: String) {
+        val alarm = alarms.alarmsOf<ShopReceiver>().single()
+        val extras = shadowOf(alarm.operation).savedIntent.extras!!
+        time = alarm.triggerAtMs
+        runBlocking {
+            shop.deliver(
+                Shop.entries[extras.getInt(ShopReceiver.SHOP)],
+                extras.getLong(ShopReceiver.CHANGE),
+                wishes.map { FruitCatalog.find(it)!! },
+                extras.getInt(ShopReceiver.TRIES),
+                extras.getBoolean(ShopReceiver.TOLD),
+            )
+        }
     }
 
     // --- When
@@ -114,7 +130,7 @@ class ShopNoticesTest {
         deliver()
         shop.choose(Shop.NORMAL, Shop.NORMAL.everyChange)
         time = next + Shop.NORMAL.cycleMs
-        runBlocking { shop.deliver(Shop.NORMAL, next, isSecondTry = true) }
+        runBlocking { shop.deliver(Shop.NORMAL, next, tries = 1) }
         assertEquals(0, notifications.size())
     }
 
@@ -326,22 +342,106 @@ class ShopNoticesTest {
     // --- When the site does not help
 
     @Test
-    fun `it tries once more a little later when the site has not noticed the change`() {
+    fun `it tries again a little later when the site has not noticed the change`() {
         shop.choose(Shop.NORMAL, Shop.NORMAL.everyChange)
         sell(Shop.NORMAL, "Kitsune", at = next - Shop.NORMAL.cycleMs) // What it had before.
         deliver("kitsune")
         assertEquals(0, notifications.size())
-        assertEquals(next + ShopNotices.DELAY_MS + ShopNotices.RETRY_MS, alarmTime())
+        assertEquals(next + ShopNotices.DELAY_MS + StockWatch.RETRIES_MS.first(), alarmTime())
 
         sell(Shop.NORMAL, "Kitsune")
-        time = alarmTime()
-        runBlocking { shop.deliver(Shop.NORMAL, next, listOf(FruitCatalog.find("kitsune")!!), isSecondTry = true) }
+        ring("kitsune")
         assertEquals("Kitsune está na loja!", title())
         assertEquals(next + Shop.NORMAL.cycleMs + ShopNotices.DELAY_MS, alarmTime())
     }
 
+    /** Only the island changes [alone], two hours after both. */
+    private val alone get() = next + Shop.MIRAGE.cycleMs
+
+    /** The site shows the normal shop as it was at [next], and what the island has since [at]. */
+    private fun sellInTheIsland(vararg fruits: String, at: Long) {
+        page = { stockPage(mapOf(Shop.NORMAL to Board(next, listOf("Light")), Shop.MIRAGE to Board(at, fruits.toList()))) }
+    }
+
+    private fun seen() = app.getSystemService<NotificationManager>()!!.cancelAll()
+
+    @Test
+    fun `when the island may have brought the same again it asks, only once, and goes on looking`() {
+        shop.choose(Shop.MIRAGE, setOf(Shop.MIRAGE.position(alone)))
+        sellInTheIsland("Kitsune", "Blade", at = next)
+        ring("kitsune")
+        assertEquals("the site may be about to notice the change", 0, notifications.size())
+        ring("kitsune")
+        assertEquals("Kitsune ainda está na Miragem?", title())
+        assertTrue(text(), text().startsWith("Parece que a Miragem repetiu as frutas.\nA próxima troca é às "))
+        assertNotNull(notification().getLargeIcon())
+        seen()
+        ring("kitsune")
+        assertEquals(0, notifications.size())
+
+        // The site was only late.
+        sellInTheIsland("Kitsune", "Dough", at = alone + 5 * 60_000)
+        ring("kitsune", "dough")
+        assertEquals("Kitsune e Dough estão na Miragem!", title())
+        assertEquals("the same time of the following day", alone + 24 * 3_600_000L + ShopNotices.DELAY_MS, alarmTime())
+    }
+
+    @Test
+    fun `what it asked goes away when the answer is no`() {
+        shop.choose(Shop.MIRAGE, setOf(Shop.MIRAGE.position(alone)))
+        sellInTheIsland("Kitsune", at = next)
+        repeat(2) { ring("kitsune") }
+        assertEquals("Kitsune ainda está na Miragem?", title())
+        sellInTheIsland("Blade", at = alone)
+        ring("kitsune")
+        assertEquals(0, notifications.size())
+        assertEquals(alone + 24 * 3_600_000L + ShopNotices.DELAY_MS, alarmTime())
+    }
+
+    @Test
+    fun `without a wish list it tells what may have come again`() {
+        shop.choose(Shop.MIRAGE, setOf(Shop.MIRAGE.position(alone)))
+        sellInTheIsland("Kitsune", "Blade", at = next)
+        repeat(2) { ring() }
+        assertEquals("Parece que a Miragem repetiu as frutas", title())
+        assertTrue(text(), text().startsWith("Kitsune e Blade.\nA próxima troca é às "))
+        // Who only wants to hear about what is rare gets the rare ones in the title.
+        seen()
+        shop.choose(ShopNoticeOptions(level = NoticeLevel.MYTHICAL))
+        runBlocking { shop.deliver(Shop.MIRAGE, alone) }
+        assertEquals("Kitsune ainda está na Miragem?", title())
+    }
+
+    @Test
+    fun `when only the other shop changes there is no doubt that this one brought the same again`() {
+        shop.choose(Shop.NORMAL, Shop.NORMAL.everyChange)
+        page = { stockPage(mapOf(Shop.NORMAL to Board(next - Shop.NORMAL.cycleMs, listOf("Kitsune")), Shop.MIRAGE to Board(next, listOf("Blade")))) }
+        ring("kitsune")
+        assertEquals(0, notifications.size())
+        ring("kitsune")
+        assertEquals("Kitsune está na loja!", title())
+        assertEquals(next + Shop.NORMAL.cycleMs + ShopNotices.DELAY_MS, alarmTime())
+    }
+
+    @Test
+    fun `it tells what came when the internet is back, and gives up after a while`() {
+        shop.choose(Shop.NORMAL, Shop.NORMAL.everyChange)
+        repeat(3) { ring("kitsune") }
+        assertEquals("A loja atualizou", title())
+        sell(Shop.NORMAL, "Kitsune")
+        ring("kitsune")
+        assertEquals("Kitsune está na loja!", title())
+
+        page = { throw IOException() }
+        val change = next + Shop.NORMAL.cycleMs
+        repeat(StockWatch.RETRIES_MS.size) { ring("kitsune") }
+        assertTrue("still trying", alarmTime() < change + 2 * 3_600_000L)
+        ring("kitsune")
+        assertEquals(change + Shop.NORMAL.cycleMs + ShopNotices.DELAY_MS, alarmTime())
+    }
+
     private fun textWithoutTheSite(vararg wishes: String): String {
-        deliver(*wishes, isSecondTry = true)
+        deliver(*wishes, tries = 1)
         assertEquals("A loja atualizou", title())
         return shadowOf(notification()).contentText.toString()
     }

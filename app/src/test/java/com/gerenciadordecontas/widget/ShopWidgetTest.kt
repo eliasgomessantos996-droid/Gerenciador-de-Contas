@@ -132,6 +132,27 @@ class ShopWidgetTest {
         assertEquals("Não deu para ver. Toque aqui.", failed[3])
     }
 
+    /** Two hours after the [time] of the others only the island has to change, and the site shows what was there before. */
+    private fun unchanged(width: Int, height: Int): RemoteViews {
+        val later = time + Shop.MIRAGE.cycleMs
+        val stocks = Stocks(later, state().stocks!!.shops.mapValues { (_, stock) -> stock.copy(seenAt = later) })
+        return board.widget(ShopBoard.Content(StockState(stocks), wishes = emptyList(), later), width, height)
+    }
+
+    /** Both shops should have changed, and the site did not notice it. */
+    private val late = state(at = change - 1_000_000).stocks!!.let { stocks ->
+        StockState(stocks.copy(shops = stocks.shops.mapValues { (_, stock) -> stock.copy(seenAt = time) }))
+    }
+
+    @Test
+    fun `it does not wait forever for what the site does not notice`() {
+        val fruits = "Dough, Portal, Light, Ice, Spike, Bomb e Blade"
+        assertEquals(listOf("Ilha da Miragem", "Miragem: repetiu?", toMirage, fruits), read(unchanged(336, 180)).drop(4))
+        assertEquals("with less room", listOf("Ilha da Miragem", "Miragem", toMirage, fruits), read(unchanged(176, 180)).drop(4))
+        assertEquals("the normal one is right", listOf("Loja normal", "Loja normal", "1:13:44", "Kitsune, Dark, Smoke e Blade"), read(unchanged(336, 180)).take(4))
+        assertEquals(listOf("Site atrasado", "Site atrasado"), read(widget(336, 180, late)).slice(listOf(3, 7)))
+    }
+
     @Test
     fun `a fruit that is newer than the app goes by its name`() {
         val state = StockState(Stocks(change, mapOf(Shop.NORMAL to Stock(change, emptyList(), unknown = listOf("Nova")))))
@@ -290,6 +311,18 @@ class ShopWidgetTest {
         Widget(336, 130, state(at = change - 1_000_000, problem = SiteProblem.NO_ANSWER))
         Widget(336, 64, state(at = change - 1_000_000, problem = SiteProblem.NO_ANSWER))
         Widget(150, 130, state(at = change - 1_000_000, problem = SiteProblem.NO_ANSWER))
+    }
+
+    @Test
+    fun `pictures of when the site notices no change`() = compose.photograph("169-widget-loja-repetiu") {
+        Drawn(unchanged(336, 180), 336, 180)
+        Drawn(unchanged(336, 84), 336, 84)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Drawn(unchanged(150, 130), 150, 130)
+            Widget(176, 130, late)
+        }
+        Widget(336, 64, late)
+        Drawn(unchanged(210, 130), 210, 130)
     }
 
     /** The one in the list of widgets of the phone, `widget_shops_preview.webp`. */

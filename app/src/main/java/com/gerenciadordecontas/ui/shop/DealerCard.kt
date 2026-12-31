@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gerenciadordecontas.R
 import com.gerenciadordecontas.data.StockState
+import com.gerenciadordecontas.domain.Freshness
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.Shop
@@ -68,12 +69,17 @@ internal fun DealerCard(
     modifier: Modifier = Modifier,
 ) {
     val next by remember(shop) { derivedStateOf { shop.nextChange(now.value) } }
-    val onSale by remember(shop, stock.stocks) { derivedStateOf { stock.stocks?.current(shop, now.value) } }
+    val freshness by remember(shop, stock.stocks) { derivedStateOf { stock.freshness(shop, now.value) } }
+    val onSale by remember(shop, stock.stocks) { derivedStateOf { stock.stocks?.likely(shop, now.value) } }
     val before by remember(shop, stock.stocks) { derivedStateOf { stock.stocks?.previous(shop, now.value).orEmpty() } }
+    val changed = clockText(next - shop.cycleMs)
     val status = when {
-        onSale != null || stock.problem != null -> null // A card of its own tells the problem.
-        stock.isReading -> R.string.shop_reading
-        else -> R.string.shop_waiting
+        freshness == Freshness.NEW -> null
+        freshness == Freshness.REPEATED -> stringResource(R.string.shop_repeated, changed)
+        freshness == Freshness.UNCHANGED -> stringResource(R.string.shop_unchanged, changed)
+        stock.problem != null -> null // A card of its own tells it.
+        freshness == Freshness.LATE -> stringResource(R.string.shop_late, changed)
+        else -> stringResource(if (stock.isReading) R.string.shop_reading else R.string.shop_waiting)
     }
     ClockCard(
         title = stringResource(shop.title),
@@ -88,7 +94,7 @@ internal fun DealerCard(
         modifier = modifier,
         content = {
             Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (status != null) Text(stringResource(status), style = MaterialTheme.typography.bodyMedium, color = Palette.Mist)
+                if (status != null) Text(status, style = MaterialTheme.typography.bodyMedium, color = Palette.Mist)
                 onSale?.let { stock ->
                     val share = remember(chances, stock) { chances?.shareAsGood(shop, stock.fruits) }
                     if (share != null) GradeLine(share)

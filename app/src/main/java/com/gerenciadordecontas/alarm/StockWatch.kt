@@ -22,18 +22,18 @@ class StockWatch(
     /** (Re)sets the only alarm: for the next change or, if nobody has read what is on sale now, for a moment from now. */
     fun schedule() = if (isKnown()) waitForTheNext() else set(now() + SOON_MS, tries = 0)
 
-    /** The alarm went off. Without an answer it tries a few more times, and then waits for the next change. */
+    /** The alarm went off. While nobody knows what is on sale it tries a few more times, and then waits for the next change. */
     suspend fun read(tries: Int) {
         stock.refresh()
         val again = RETRIES_MS.getOrNull(tries)?.let { now() + it }
-        if (isKnown() || again == null || again > nextRead()) waitForTheNext() else set(again, tries + 1)
+        if (isKnown() || again == null || again >= nextChange()) waitForTheNext() else set(again, tries + 1)
     }
 
     private fun isKnown() = stock.state.value.stocks?.isCurrent(now()) == true
 
-    private fun nextRead() = Shop.entries.minOf { it.nextChange(now()) } + DELAY_MS
+    private fun nextChange() = Shop.entries.minOf { it.nextChange(now()) }
 
-    private fun waitForTheNext() = set(nextRead(), tries = 0)
+    private fun waitForTheNext() = set(nextChange() + DELAY_MS, tries = 0)
 
     private fun set(time: Long, tries: Int) = alarms.wakeAt(
         time,
@@ -52,7 +52,10 @@ class StockWatch(
         /** Gives a phone that has just been turned on the time to find the internet. */
         const val SOON_MS = 60_000L
 
-        /** How long to wait after each attempt without an answer. */
-        val RETRIES_MS = listOf(5 * 60_000L, 20 * 60_000L, 45 * 60_000L)
+        /**
+         * How long to wait after each attempt that left it without knowing. The site may not have noticed the change yet, or
+         * the phone was still connecting after a sleep.
+         */
+        val RETRIES_MS = listOf(2 * 60_000L, 5 * 60_000L, 20 * 60_000L, 45 * 60_000L)
     }
 }

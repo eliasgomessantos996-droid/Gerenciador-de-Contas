@@ -82,7 +82,7 @@ class StockWatchTest {
 
     @Test
     fun `it comes after the notices, so that both make do with one read`() {
-        assertTrue(StockWatch.DELAY_MS in ShopNotices.DELAY_MS + 5_000 until ShopNotices.DELAY_MS + ShopNotices.RETRY_MS)
+        assertTrue(StockWatch.DELAY_MS in ShopNotices.DELAY_MS + 5_000 until ShopNotices.DELAY_MS + StockWatch.RETRIES_MS.first())
     }
 
     @Test
@@ -106,6 +106,19 @@ class StockWatchTest {
         watch.schedule()
         ring()
         assertEquals(time + StockWatch.RETRIES_MS.first(), alarm().triggerAtMs)
+    }
+
+    @Test
+    fun `when the island may have brought the same again it goes on looking for a while`() {
+        time = change + Shop.MIRAGE.cycleMs + StockWatch.DELAY_MS
+        page = { stockPage(Shop.entries.associateWith { Board(change, listOf("Light")) }) }
+        watch.schedule()
+        ring()
+        for (wait in StockWatch.RETRIES_MS) {
+            assertEquals(time + wait, alarm().triggerAtMs)
+            ring()
+        }
+        assertEquals(change + 2 * Shop.MIRAGE.cycleMs + StockWatch.DELAY_MS, alarm().triggerAtMs)
     }
 
     @Test

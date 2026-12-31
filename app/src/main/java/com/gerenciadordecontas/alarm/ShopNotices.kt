@@ -93,19 +93,33 @@ class ShopNotices(
 
     /**
      * The alarm of a [change] went off. The notice only comes if there is something that the user wants to hear about, among
-     * them the [wishes]. When there is no way to know what the shop has, it still says that it has changed.
+     * them the [wishes]. When there is no way to know what the shop has, it still says that it has changed, and goes on
+     * looking for a while. After some [tries] it may have already [told][hasTold] something without being sure.
      */
-    suspend fun deliver(shop: Shop, change: Long, wishes: List<Fruit> = emptyList(), isSecondTry: Boolean = false) {
+    suspend fun deliver(shop: Shop, change: Long, wishes: List<Fruit> = emptyList(), tries: Int = 0, hasTold: Boolean = false) {
         if (shop.position(change) in chosen.value.getValue(shop)) {
-            val onSale = stock.refresh()?.current(shop, maxOf(change, now()))
-            if (onSale == null && !isSecondTry) {
-                // The site may not have noticed the change yet, or the phone was still connecting after a sleep.
-                alarms.wakeAt(now() + RETRY_MS, alarm(shop, change, isSecondTry = true))
+            val stocks = stock.refresh()
+            val time = maxOf(change, now())
+            val next = change + shop.cycleMs
+            val onSale = stocks?.current(shop, time)
+            val likely = stocks?.likely(shop, time)
+            val content = when {
+                onSale != null -> news(shop, clock(next), onSale, wishes)
+                hasTold -> null
+                likely != null -> news(shop, clock(next), likely, wishes, isSure = false)
+                tries > 0 -> unknown(shop, clock(next), wishes)
+                else -> null // It is still too soon.
+            }
+            if (content != null) {
+                post(shop, content, until = next) { setWhen(change) }
+            } else if (onSale != null && hasTold) {
+                notifications.cancel(TAG, shop.ordinal) // Now that it knows, there is nothing that the user wants there.
+            }
+            val again = StockWatch.RETRIES_MS.getOrNull(tries)?.let { now() + it }
+            if (onSale == null && again != null && again < next) {
+                alarms.wakeAt(again, alarm(shop, change, tries + 1, hasTold || content != null))
                 return
             }
-            val next = change + shop.cycleMs
-            val content = if (onSale == null) unknown(shop, clock(next), wishes) else news(shop, clock(next), onSale, wishes)
-            if (content != null) post(shop, content, until = next) { setWhen(change) }
         }
         schedule(shop, after = maxOf(change, now()))
     }
@@ -139,8 +153,8 @@ class ShopNotices(
 
     private data class Content(val title: String, val text: String, val fruits: List<Fruit>)
 
-    /** What is worth telling about what has just arrived. Null when nothing is. */
-    private fun news(shop: Shop, nextTime: String, onSale: Stock, wishes: List<Fruit>): Content? {
+    /** What is worth telling about what has just arrived. Null when nothing is. If not [isSure], it may be what was there before. */
+    private fun news(shop: Shop, nextTime: String, onSale: Stock, wishes: List<Fruit>, isSure: Boolean = true): Content? {
         val level = options.value.levelFor(wishes)
         val fruits = onSale.fruits.filter { level.covers(it, wishes) }
         // Nobody knows how rare the ones that are newer than the app are, so they count as rare.
@@ -148,9 +162,9 @@ class ShopNotices(
         val best = fruits.filter { it in wishes }.ifEmpty { if (level == NoticeLevel.EVERYTHING) emptyList() else fruits }
         val others = (fruits - best.toSet()).map { it.name } + unknown
         return when {
-            best.isNotEmpty() -> arrived(shop, nextTime, best, others)
+            best.isNotEmpty() -> if (isSure) arrived(shop, nextTime, best, others) else maybeStillThere(nextTime, best, others)
             others.isNotEmpty() -> Content(
-                title = context.getString(if (shop == Shop.NORMAL) R.string.shop_notice_title else R.string.mirage_notice_title),
+                title = if (isSure) changed(shop) else context.getString(R.string.mirage_notice_same),
                 text = context.resources.and(others) + ".\n" + context.getString(R.string.shop_notice_next, nextTime),
                 fruits = fruits,
             )
@@ -169,6 +183,17 @@ class ShopNotices(
         fruits = fruits,
     )
 
+    /** The same for the island, when it seems to have brought again what it had. */
+    private fun maybeStillThere(nextTime: String, fruits: List<Fruit>, others: List<String>) = Content(
+        title = plural(R.plurals.mirage_notice_maybe, fruits),
+        text = listOfNotNull(
+            context.getString(R.string.mirage_notice_same) + ".",
+            if (others.isEmpty()) null else context.getString(R.string.shop_notice_others, context.resources.and(others)),
+            context.getString(R.string.shop_notice_next, nextTime),
+        ).joinToString("\n"),
+        fruits = fruits,
+    )
+
     private fun price(fruit: Fruit): String? {
         val beli = fruit.beli ?: return null
         val robux = fruit.robux ?: return null
@@ -178,7 +203,7 @@ class ShopNotices(
     private fun unknown(shop: Shop, nextTime: String, wishes: List<Fruit>): Content {
         val look = context.getString(R.string.shop_notice_text, nextTime)
         return Content(
-            title = context.getString(if (shop == Shop.NORMAL) R.string.shop_notice_title else R.string.mirage_notice_title),
+            title = changed(shop),
             text = if (wishes.isEmpty()) look else context.getString(R.string.shop_notice_wishes, context.resources.either(wishes.map { it.name })) + "\n" + look,
             fruits = wishes,
         )
@@ -196,6 +221,8 @@ class ShopNotices(
             fruits = fruits,
         )
     }
+
+    private fun changed(shop: Shop) = context.getString(if (shop == Shop.NORMAL) R.string.shop_notice_title else R.string.mirage_notice_title)
 
     private fun plural(@PluralsRes text: Int, fruits: List<Fruit>) =
         context.resources.getQuantityString(text, fruits.size, context.resources.and(fruits.map { it.name }))
@@ -243,13 +270,14 @@ class ShopNotices(
         }
     }
 
-    private fun alarm(shop: Shop, change: Long, isSecondTry: Boolean = false): PendingIntent = PendingIntent.getBroadcast(
+    private fun alarm(shop: Shop, change: Long, tries: Int = 0, hasTold: Boolean = false): PendingIntent = PendingIntent.getBroadcast(
         context,
         shop.ordinal,
         Intent(context, ShopReceiver::class.java)
             .putExtra(ShopReceiver.SHOP, shop.ordinal)
             .putExtra(ShopReceiver.CHANGE, change)
-            .putExtra(ShopReceiver.SECOND_TRY, isSecondTry),
+            .putExtra(ShopReceiver.TRIES, tries)
+            .putExtra(ShopReceiver.TOLD, hasTold),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
@@ -268,8 +296,6 @@ class ShopNotices(
 
         /** The site needs up to half a minute to notice that the shop has changed, and as long again to renew its page. */
         const val DELAY_MS = 75_000L
-
-        const val RETRY_MS = 2 * 60_000L
 
         /** How long before a fruit leaves its last call comes. */
         const val LAST_CALL_MS = 15 * 60_000L

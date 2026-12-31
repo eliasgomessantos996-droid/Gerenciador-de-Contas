@@ -78,6 +78,17 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    fun `what a shop brings twice in a row is written down twice`() = runTest {
+        // The site does not notice the change in the middle, because nothing was different.
+        repeat(2) { record(MIRAGE to stock(change, "blade", "bomb")) }
+        record(MIRAGE to stock(change + 4 * hours, "kitsune", previous = listOf("blade", "bomb")))
+        assertEquals(
+            listOf(sale(MIRAGE, change + 4 * hours, "kitsune"), sale(MIRAGE, change + 2 * hours, "blade", "bomb"), sale(MIRAGE, change, "blade", "bomb")),
+            history().of(MIRAGE),
+        )
+    }
+
+    @Test
     fun `what the phone saw is not replaced by what the site says later`() = runTest {
         record(NORMAL to stock(change - 4 * hours, "light"))
         record(NORMAL to stock(change, "ice", previous = listOf("smoke")))

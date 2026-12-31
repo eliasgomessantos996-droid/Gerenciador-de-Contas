@@ -39,7 +39,8 @@ class ShopReceiver : BroadcastReceiver() {
             shop = Shop.entries[intent.getIntExtra(SHOP, 0)],
             change = intent.getLongExtra(CHANGE, System.currentTimeMillis()),
             wishes = app.marks.marks.first().wishedInShop(),
-            isSecondTry = intent.getBooleanExtra(SECOND_TRY, false),
+            tries = intent.getIntExtra(TRIES, 0),
+            hasTold = intent.getBooleanExtra(TOLD, false),
         )
         app.board.refresh()
     }
@@ -47,7 +48,8 @@ class ShopReceiver : BroadcastReceiver() {
     companion object {
         const val SHOP = "loja"
         const val CHANGE = "troca"
-        const val SECOND_TRY = "segunda"
+        const val TRIES = "tentativas"
+        const val TOLD = "avisou"
     }
 }
 

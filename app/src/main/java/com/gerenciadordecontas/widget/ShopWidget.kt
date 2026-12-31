@@ -24,6 +24,7 @@ import com.gerenciadordecontas.alarm.openShop
 import com.gerenciadordecontas.alarm.whenAwakeAt
 import com.gerenciadordecontas.alarm.work
 import com.gerenciadordecontas.data.StockState
+import com.gerenciadordecontas.domain.Freshness
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitMark
 import com.gerenciadordecontas.domain.Shop
@@ -120,9 +121,11 @@ class ShopBoard(
     )
 
     /** What there is to draw at [time]. */
-    internal class Content(stock: StockState, val wishes: List<Fruit>, val time: Long) {
-        val onSale: Map<Shop, Stock> = stock.stocks?.current(time).orEmpty()
-        val hasProblem = stock.problem != null
+    internal class Content(private val stock: StockState, val wishes: List<Fruit>, val time: Long) {
+        val onSale: Map<Shop, Stock> = buildMap { for (shop in Shop.entries) stock.stocks?.likely(shop, time)?.let { put(shop, it) } }
+        val hasProblem: Boolean = stock.problem != null
+
+        fun freshness(shop: Shop): Freshness = stock.freshness(shop, time)
 
         /** When there is only room for one of them. */
         val bestShop: Shop = onSale.best(wishes)?.shop ?: Shop.NORMAL
@@ -184,7 +187,7 @@ class ShopBoard(
             .setSmallIcon(R.drawable.ic_shop)
             .setColor(ContextCompat.getColor(context, R.color.notification_shop))
             .setContentTitle(context.getString(R.string.pinned_title))
-            .setContentText(summary.joinToString(". ").ifEmpty { context.getString(note(content)) })
+            .setContentText(summary.joinToString(". ").ifEmpty { context.getString(note(Shop.NORMAL, content)) })
             .setContentIntent(openShop(context))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -235,7 +238,9 @@ class ShopBoard(
         views.setImageViewResource(R.id.shop_icon, shop.icon)
         views.setInt(R.id.shop_icon, "setColorFilter", color.toArgb())
         views.setContentDescription(R.id.shop_icon, context.getString(shop.title))
-        views.setTextViewText(R.id.shop_name, context.getString(if (hasLongName) shop.title else shop.label))
+        val name = context.getString(if (hasLongName) shop.title else shop.label)
+        val mayHaveRepeated = hasLongName && content.freshness(shop) == Freshness.UNCHANGED
+        views.setTextViewText(R.id.shop_name, if (mayHaveRepeated) context.getString(R.string.board_unchanged, context.getString(shop.label)) else name)
         views.setCountdown(R.id.shop_countdown, shop.nextChange(content.time), content.time)
 
         val stock = content.onSale[shop]
@@ -246,7 +251,7 @@ class ShopBoard(
             views.setImageViewBitmap(R.id.shop_fruits, picture)
             views.setContentDescription(R.id.shop_fruits, stock.names)
         } else {
-            views.setTextViewText(R.id.shop_note, stock?.names ?: context.getString(note(content)))
+            views.setTextViewText(R.id.shop_note, stock?.names ?: context.getString(note(shop, content)))
         }
         return views
     }
@@ -254,7 +259,11 @@ class ShopBoard(
     private val Stock.names: String get() = context.resources.and(fruits.map { it.name } + unknown)
 
     /** Why there is nothing to show. */
-    private fun note(content: Content) = if (content.hasProblem) R.string.board_failed else R.string.shop_reading
+    private fun note(shop: Shop, content: Content) = when {
+        content.hasProblem -> R.string.board_failed
+        content.freshness(shop) == Freshness.LATE -> R.string.shop_late_short
+        else -> R.string.shop_reading
+    }
 
     /** Large text needs more room for the same words. */
     private val textScale: Float get() = context.resources.configuration.fontScale.coerceAtLeast(1f)

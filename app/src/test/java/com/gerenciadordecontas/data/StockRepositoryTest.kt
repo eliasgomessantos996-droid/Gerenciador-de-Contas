@@ -1,9 +1,12 @@
 package com.gerenciadordecontas.data
 
+import androidx.compose.runtime.getValue
+import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gerenciadordecontas.Board
 import com.gerenciadordecontas.TestApp
+import com.gerenciadordecontas.domain.Freshness
 import com.gerenciadordecontas.domain.Shop
 import com.gerenciadordecontas.stockPage
 import java.io.IOException
@@ -82,6 +85,16 @@ class StockRepositoryTest {
         assertEquals(listOf("quake"), stock.previous.map { it.id })
         assertEquals(listOf("New One"), stock.unknown)
         assertEquals(start, stock.changedAt)
+        assertEquals(start + minutes, stock.seenAt)
+    }
+
+    @Test
+    fun `what was saved before the app wrote down when it saw each shop is still good`() = runTest {
+        val text = """{"readAt":${start + minutes},"shops":{"MIRAGE":{"changedAt":$start,"fruits":["bomb"],"previous":[],"unknown":[]}}}"""
+        app.getSharedPreferences("estoque", 0).edit().putString("lido", text).commit()
+        val state = repository().state.value
+        assertEquals(Freshness.NEW, state.freshness(Shop.MIRAGE, start + 2 * minutes))
+        assertEquals(Freshness.UNKNOWN, state.freshness(Shop.MIRAGE, start + 125 * minutes))
     }
 
     @Test
@@ -119,6 +132,41 @@ class StockRepositoryTest {
         stock.refresh()
         assertEquals(listOf("light"), stock.normal(start + minutes))
         assertEquals(SiteProblem.NOT_UNDERSTOOD, stock.state.value.problem)
+    }
+
+    @Test
+    fun `a shop that is no longer in the page did not bring the same again`() = runTest {
+        val stock = repository()
+        stock.refresh()
+        advanceTimeBy(125 * minutes) // The one of the island has changed.
+        answer = { stockPage(mapOf(Shop.NORMAL to Board(start, listOf("Light")))) }
+        stock.refresh()
+        assertEquals(2, reads)
+        assertEquals(Freshness.UNKNOWN, stock.state.value.freshness(Shop.MIRAGE, start + 126 * minutes))
+    }
+
+    @Test
+    fun `while the island may have brought the same again it goes on looking, without hurry`() = runTest {
+        val stock = repository()
+        val looking = launch { stock.follow() }
+        fun freshness() = stock.state.value.freshness(Shop.MIRAGE, start + minutes + currentTime)
+        advanceTimeBy(121 * minutes) // Two after the change of the island, which the site does not notice.
+        assertEquals(Freshness.UNKNOWN, freshness())
+        advanceTimeBy(minutes)
+        assertEquals(Freshness.UNCHANGED, freshness())
+        val before = reads
+        advanceTimeBy(30 * minutes)
+        assertEquals(Freshness.UNCHANGED, freshness())
+        assertTrue("${reads - before} reads in half an hour", reads - before in 14..16)
+
+        // It was only late.
+        answer = { page("Light", "Kitsune", at = start + 150 * minutes) }
+        advanceTimeBy(2 * minutes + 1)
+        assertEquals(Freshness.NEW, freshness())
+        val total = reads
+        advanceTimeBy(20 * minutes)
+        assertEquals("now it can rest", total, reads)
+        looking.cancel()
     }
 
     @Test

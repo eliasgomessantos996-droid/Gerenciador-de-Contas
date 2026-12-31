@@ -3,6 +3,7 @@ package com.gerenciadordecontas.data
 import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.core.content.edit
+import com.gerenciadordecontas.domain.Freshness
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.Seen
 import com.gerenciadordecontas.domain.Shop
@@ -32,7 +33,9 @@ data class StockState(
     val isReading: Boolean = false,
     /** Why the last attempt gave nothing. */
     val problem: SiteProblem? = null,
-)
+) {
+    fun freshness(shop: Shop, now: Long): Freshness = stocks?.freshness(shop, now) ?: Freshness.UNKNOWN
+}
 
 /** What the shops of the game are selling. The last thing that was read stays on the phone, to be there without internet. */
 class StockRepository(
@@ -70,7 +73,9 @@ class StockRepository(
 
     private suspend fun attempt(known: Stocks?): StockState = try {
         val page = download()
-        val read = Stocks(readAt = now(), shops = StockPage.parse(page), seen = StockPage.seen(page))
+        val readAt = now()
+        val shops = StockPage.parse(page).mapValues { (_, stock) -> stock.copy(seenAt = readAt) }
+        val read = Stocks(readAt, shops, seen = StockPage.seen(page))
         if (read.shops.isEmpty()) {
             StockState(known, problem = SiteProblem.NOT_UNDERSTOOD)
         } else {
@@ -111,7 +116,14 @@ class StockRepository(
     )
 
     @Serializable
-    private data class SavedStock(val changedAt: Long, val fruits: List<String>, val previous: List<String>, val unknown: List<String>)
+    private data class SavedStock(
+        val changedAt: Long,
+        val fruits: List<String>,
+        val previous: List<String>,
+        val unknown: List<String>,
+        /** Not there in what was saved before version 1.5.1. */
+        val seenAt: Long = changedAt,
+    )
 
     @Serializable
     private data class SavedSeen(val until: Long?, val times: Map<Shop, Int>)
@@ -120,7 +132,7 @@ class StockRepository(
         Saved(
             stocks.readAt,
             stocks.shops.mapValues { (_, stock) ->
-                SavedStock(stock.changedAt, stock.fruits.map { it.id }, stock.previous.map { it.id }, stock.unknown)
+                SavedStock(stock.changedAt, stock.fruits.map { it.id }, stock.previous.map { it.id }, stock.unknown, stock.seenAt)
             },
             stocks.seen.mapValues { (_, seen) -> SavedSeen(seen.until, seen.times) },
         ),
@@ -131,7 +143,13 @@ class StockRepository(
         Stocks(
             content.readAt,
             content.shops.mapValues { (_, stock) ->
-                Stock(stock.changedAt, stock.fruits.mapNotNull(FruitCatalog::find), stock.previous.mapNotNull(FruitCatalog::find), stock.unknown)
+                Stock(
+                    stock.changedAt,
+                    fruits = stock.fruits.mapNotNull(FruitCatalog::find),
+                    previous = stock.previous.mapNotNull(FruitCatalog::find),
+                    unknown = stock.unknown,
+                    seenAt = stock.seenAt,
+                )
             },
             content.seen.mapValues { (_, seen) -> Seen(seen.until, seen.times) },
         )

@@ -684,6 +684,65 @@ class ScreensTest {
         compose.onNodeWithText("2:40:00").assertIsDisplayed()
     }
 
+    /** The site has just been read, and still shows what each shop had some [changes] before. */
+    private fun missed(vararg changes: Pair<Shop, Int>): StockState {
+        val stocks = stock.stocks!!
+        return StockState(
+            stocks.copy(
+                shops = stocks.shops.mapValues { (shop, stock) ->
+                    stock.copy(changedAt = shop.lastChange(time) - (mapOf(*changes)[shop] ?: 0) * shop.cycleMs + 38_000, seenAt = stocks.readAt)
+                },
+            ),
+        )
+    }
+
+    @Test
+    fun `when the island may have brought the same again`() {
+        time = at("2026-12-28T16:20") // Only the island had to change, at 15:00.
+        showShop("170-loja-repetiu") { missed(Shop.MIRAGE to 1) }
+        compose.onNodeWithText("Você quer essa!").assertIsDisplayed()
+        scrollPast("Ilha da Miragem")
+        photograph("170-loja-repetiu")
+        val doubt = "O site não viu troca às 15:00: ou vieram as mesmas frutas, ou ele está atrasado. O app continua olhando."
+        compose.onNodeWithText(doubt).assertIsDisplayed()
+        compose.onNodeWithText("Dragon (East)").assertExists()
+        compose.onAllNodesWithText("Vendo o que tem…").assertCountEquals(0)
+    }
+
+    @Test
+    fun `when a shop brought the same again, and when the site is late`() {
+        time = at("2026-12-28T14:20") // Both had to change at 13:00.
+        var stock by mutableStateOf(missed(Shop.MIRAGE to 1))
+        showShop("171-loja-atrasada") { stock }
+        scrollPast("Ilha da Miragem")
+        compose.onNodeWithText("Repetiu: às 13:00 vieram as mesmas frutas.").assertIsDisplayed()
+        photograph("172-loja-repetiu-com-certeza")
+        stock = missed(Shop.NORMAL to 1, Shop.MIRAGE to 1)
+        scrollPast("Loja normal")
+        photograph("171-loja-atrasada")
+        compose.onAllNodesWithText("O site do Vulcan está atrasado e ainda não viu a troca das 13:00. O app continua olhando.").assertCountEquals(2)
+        compose.onNodeWithText("Repetiu", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Dragon (East)").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the shops in the timer when the site notices no change`() {
+        time = at("2026-12-28T16:20")
+        var stock by mutableStateOf(missed(Shop.MIRAGE to 1))
+        show("173-contador-loja-repetiu", Tab.TIMER) { Timer(accounts, it, stock) }
+        compose.onNodeWithText("Parece que repetiu").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Dragon (East), Ghost, Magma, Dark, Flame, Spike, Bomb, Smoke").assertIsDisplayed()
+        stock = missed(Shop.MIRAGE to 2)
+        compose.onNodeWithText("Site atrasado").assertIsDisplayed()
+        photograph("174-contador-loja-atrasada")
+        stock = stock.copy(problem = SiteProblem.NO_ANSWER)
+        compose.onNodeWithText("Sem conexão").assertIsDisplayed()
+        // The only thing there is newer than the app.
+        val shops = this.stock.stocks!!.shops
+        stock = StockState(this.stock.stocks!!.copy(shops = shops + (Shop.MIRAGE to shops.getValue(Shop.MIRAGE).copy(fruits = emptyList(), unknown = listOf("Meteor")))))
+        compose.onNodeWithText("Meteor").assertIsDisplayed()
+    }
+
     /** A list keeps showing what is at its top, and does not move by itself to what comes before that. */
     @Test
     fun `the notice that there is no internet shows up on a screen that was already open`() {

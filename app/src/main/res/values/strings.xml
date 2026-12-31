@@ -185,8 +185,6 @@
     <string name="shop_unavailable">Estoque indisponível</string>
     <string name="shop_waiting">Esperando o estoque novo aparecer no site…</string>
     <string name="shop_repeated">Repetiu: às %s vieram as mesmas frutas.</string>
-    <string name="shop_unchanged">O site não viu troca às %s: ou vieram as mesmas frutas, ou ele está atrasado. O app continua olhando.</string>
-    <string name="shop_unchanged_short">Parece que repetiu</string>
     <string name="shop_late">O site do Vulcan está atrasado e ainda não viu a troca das %s. O app continua olhando.</string>
     <string name="shop_late_short">Site atrasado</string>
     <string name="shop_offline_title">Não deu para ver o estoque</string>
@@ -390,7 +388,6 @@
     <string name="shop_channel_description">Avisa o que chegou nas lojas de frutas, nos horários que você escolheu.</string>
     <string name="shop_notice_title">A loja atualizou</string>
     <string name="mirage_notice_title">A loja da Miragem atualizou</string>
-    <string name="mirage_notice_same">Parece que a Miragem repetiu as frutas</string>
     <string name="shop_notice_next">A próxima troca é às %s.</string>
     <plurals name="shop_notice_wished">
         <item quantity="one">%s está na loja!</item>
@@ -399,10 +396,6 @@
     <plurals name="mirage_notice_wished">
         <item quantity="one">%s está na Miragem!</item>
         <item quantity="other">%s estão na Miragem!</item>
-    </plurals>
-    <plurals name="mirage_notice_maybe">
-        <item quantity="one">%s ainda está na Miragem?</item>
-        <item quantity="other">%s ainda estão na Miragem?</item>
     </plurals>
     <plurals name="shop_notice_until">
         <item quantity="one">Fica à venda até as %s.</item>
@@ -435,7 +428,6 @@
     <string name="pinned_shop">%1$s: %2$s</string>
     <string name="pinned_off">Desligar</string>
     <string name="board_failed">Não deu para ver. Toque aqui.</string>
-    <string name="board_unchanged">%s: repetiu?</string>
     <string name="shop_widget_name">Lojas de frutas</string>
     <string name="shop_widget_description">Mostra o que está à venda nas duas lojas e quanto falta para elas mudarem.</string>
 

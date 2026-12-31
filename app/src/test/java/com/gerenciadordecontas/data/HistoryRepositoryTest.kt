@@ -46,8 +46,13 @@ class HistoryRepositoryTest {
     private fun stock(at: Long, vararg ids: String, previous: List<String> = emptyList(), unknown: List<String> = emptyList(), late: Long = 19_000) =
         Stock(at + late, fruits(*ids), fruits(*previous.toTypedArray()), unknown)
 
-    private suspend fun record(vararg shops: Pair<Shop, Stock>, seen: Map<String, Long> = emptyMap()) =
-        repository.record(Stocks(readAt = change + 60_000, shops = mapOf(*shops), seen = seen.mapValues { (_, until) -> Seen(until, emptyMap()) }))
+    private suspend fun record(vararg shops: Pair<Shop, Stock>, seen: Map<String, Long> = emptyMap(), readAt: Long = change + 60_000) = repository.record(
+        Stocks(
+            readAt,
+            shops = mapOf(*shops).mapValues { (_, stock) -> stock.copy(seenAt = readAt) },
+            seen = seen.mapValues { (_, until) -> Seen(until, emptyMap()) },
+        ),
+    )
 
     private suspend fun history(): ShopHistory = repository().history.first()
 
@@ -79,13 +84,30 @@ class HistoryRepositoryTest {
 
     @Test
     fun `what a shop brings twice in a row is written down twice`() = runTest {
-        // The site does not notice the change in the middle, because nothing was different.
-        repeat(2) { record(MIRAGE to stock(change, "blade", "bomb")) }
-        record(MIRAGE to stock(change + 4 * hours, "kitsune", previous = listOf("blade", "bomb")))
-        assertEquals(
-            listOf(sale(MIRAGE, change + 4 * hours, "kitsune"), sale(MIRAGE, change + 2 * hours, "blade", "bomb"), sale(MIRAGE, change, "blade", "bomb")),
-            history().of(MIRAGE),
+        record(NORMAL to stock(change, "light"), MIRAGE to stock(change + 2 * hours, "blade"), readAt = change + 3 * hours)
+        // The site noticed only the change of the island, so it was working and nothing else was different.
+        repeat(2) {
+            record(NORMAL to stock(change, "light"), MIRAGE to stock(change + 4 * hours, "bomb"), readAt = change + 4 * hours + 180_000 + it)
+        }
+        assertEquals(listOf(sale(NORMAL, change + 4 * hours, "light"), sale(NORMAL, change, "light")), history().of(NORMAL).take(2))
+    }
+
+    @Test
+    fun `what the site goes on showing while it is down is not written down again`() = runTest {
+        val old = arrayOf(NORMAL to stock(change, "diamond", "spider"), MIRAGE to stock(change, "flame", "bomb", "blade"))
+        for (time in listOf(change, change + 2 * hours, change + 4 * hours, change + 6 * hours)) record(*old, readAt = time + 180_000)
+        assertEquals(listOf(change), history().of(MIRAGE).map { it.at })
+        assertEquals("nor in the normal shop", change, history().of(NORMAL).first().at)
+
+        // It comes back right when both change, and says that they had until then the last thing that it saw.
+        val back = change + 8 * hours
+        record(
+            NORMAL to stock(back, "light", previous = listOf("spider", "diamond")),
+            MIRAGE to stock(back, "kitsune", previous = listOf("blade", "bomb", "flame")),
+            readAt = back + 60_000,
         )
+        assertEquals("what came in the middle is lost", listOf(back, change), history().of(NORMAL).take(2).map { it.at })
+        assertEquals(listOf(back, change), history().of(MIRAGE).map { it.at })
     }
 
     @Test

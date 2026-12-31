@@ -70,13 +70,12 @@ internal fun DealerCard(
 ) {
     val next by remember(shop) { derivedStateOf { shop.nextChange(now.value) } }
     val freshness by remember(shop, stock.stocks) { derivedStateOf { stock.freshness(shop, now.value) } }
-    val onSale by remember(shop, stock.stocks) { derivedStateOf { stock.stocks?.likely(shop, now.value) } }
+    val onSale by remember(shop, stock.stocks) { derivedStateOf { stock.stocks?.current(shop, now.value) } }
     val before by remember(shop, stock.stocks) { derivedStateOf { stock.stocks?.previous(shop, now.value).orEmpty() } }
     val changed = clockText(next - shop.cycleMs)
     val status = when {
         freshness == Freshness.NEW -> null
         freshness == Freshness.REPEATED -> stringResource(R.string.shop_repeated, changed)
-        freshness == Freshness.UNCHANGED -> stringResource(R.string.shop_unchanged, changed)
         stock.problem != null -> null // A card of its own tells it.
         freshness == Freshness.LATE -> stringResource(R.string.shop_late, changed)
         else -> stringResource(if (stock.isReading) R.string.shop_reading else R.string.shop_waiting)

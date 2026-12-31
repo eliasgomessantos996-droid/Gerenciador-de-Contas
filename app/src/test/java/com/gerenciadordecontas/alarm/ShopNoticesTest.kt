@@ -366,20 +366,19 @@ class ShopNoticesTest {
     private fun seen() = app.getSystemService<NotificationManager>()!!.cancelAll()
 
     @Test
-    fun `when the island may have brought the same again it asks, only once, and goes on looking`() {
+    fun `when the site misses the change it says only that there was one, only once, and goes on looking`() {
         shop.choose(Shop.MIRAGE, setOf(Shop.MIRAGE.position(alone)))
         sellInTheIsland("Kitsune", "Blade", at = next)
-        ring("kitsune")
-        assertEquals("the site may be about to notice the change", 0, notifications.size())
-        ring("kitsune")
-        assertEquals("Kitsune ainda está na Miragem?", title())
-        assertTrue(text(), text().startsWith("Parece que a Miragem repetiu as frutas.\nA próxima troca é às "))
-        assertNotNull(notification().getLargeIcon())
+        ring("kitsune", "dough")
+        assertEquals("the site may be about to notice it", 0, notifications.size())
+        ring("kitsune", "dough")
+        assertEquals("what was there before may be gone", "A loja da Miragem atualizou", title())
+        assertTrue(text(), text().startsWith("Tem Kitsune ou Dough?\nDá uma olhada no jogo. A próxima troca é às "))
         seen()
-        ring("kitsune")
+        ring("kitsune", "dough")
         assertEquals(0, notifications.size())
 
-        // The site was only late.
+        // The site is back.
         sellInTheIsland("Kitsune", "Dough", at = alone + 5 * 60_000)
         ring("kitsune", "dough")
         assertEquals("Kitsune e Dough estão na Miragem!", title())
@@ -391,25 +390,11 @@ class ShopNoticesTest {
         shop.choose(Shop.MIRAGE, setOf(Shop.MIRAGE.position(alone)))
         sellInTheIsland("Kitsune", at = next)
         repeat(2) { ring("kitsune") }
-        assertEquals("Kitsune ainda está na Miragem?", title())
+        assertTrue(text(), text().startsWith("Tem Kitsune?\n"))
         sellInTheIsland("Blade", at = alone)
         ring("kitsune")
         assertEquals(0, notifications.size())
         assertEquals(alone + 24 * 3_600_000L + ShopNotices.DELAY_MS, alarmTime())
-    }
-
-    @Test
-    fun `without a wish list it tells what may have come again`() {
-        shop.choose(Shop.MIRAGE, setOf(Shop.MIRAGE.position(alone)))
-        sellInTheIsland("Kitsune", "Blade", at = next)
-        repeat(2) { ring() }
-        assertEquals("Parece que a Miragem repetiu as frutas", title())
-        assertTrue(text(), text().startsWith("Kitsune e Blade.\nA próxima troca é às "))
-        // Who only wants to hear about what is rare gets the rare ones in the title.
-        seen()
-        shop.choose(ShopNoticeOptions(level = NoticeLevel.MYTHICAL))
-        runBlocking { shop.deliver(Shop.MIRAGE, alone) }
-        assertEquals("Kitsune ainda está na Miragem?", title())
     }
 
     @Test

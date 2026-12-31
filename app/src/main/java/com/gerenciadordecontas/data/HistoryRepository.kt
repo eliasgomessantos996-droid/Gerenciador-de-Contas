@@ -1,6 +1,7 @@
 package com.gerenciadordecontas.data
 
 import android.database.sqlite.SQLiteException
+import com.gerenciadordecontas.domain.Freshness
 import com.gerenciadordecontas.domain.Fruit
 import com.gerenciadordecontas.domain.FruitCatalog
 import com.gerenciadordecontas.domain.RarestFirst
@@ -39,6 +40,10 @@ class HistoryRepository(
         for ((shop, stock) in stocks.shops) {
             val change = shop.changeSeenAt(stock.changedAt)
             now += SaleEntity(shop, change, write(stock.fruits, stock.unknown))
+            // The site says nothing about a change that brought the same again.
+            if (stocks.freshness(shop, stocks.readAt) == Freshness.REPEATED) {
+                now += SaleEntity(shop, shop.lastChange(stocks.readAt), write(stock.fruits, stock.unknown))
+            }
             // Seen late, because the site was down or because the game changed the shop at a strange time, there is no way
             // to know when what came before was on sale.
             val isOnTime = stock.changedAt < change + LATE_MS
@@ -60,9 +65,7 @@ class HistoryRepository(
     private fun write(fruits: List<Fruit>, unknown: List<String>) = (fruits.map { it.id } + unknown).joinToString(",")
 
     private fun SaleEntity.toSale(): Sale {
-        val (known, unknown) = fruits.split(',').filter { it.isNotEmpty() }
-            .map { it to (FruitCatalog.find(it) ?: FruitCatalog.named(it)) }
-            .partition { (_, fruit) -> fruit != null }
+        val (known, unknown) = list.map { it to (FruitCatalog.find(it) ?: FruitCatalog.named(it)) }.partition { (_, fruit) -> fruit != null }
         return Sale(shop, at, known.mapNotNull { (_, fruit) -> fruit }.distinct().sortedWith(RarestFirst), unknown.map { (name, _) -> name })
     }
 

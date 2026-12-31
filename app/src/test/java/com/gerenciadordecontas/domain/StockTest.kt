@@ -70,19 +70,18 @@ class StockTest {
     )
 
     @Test
-    fun `when the site notices no change in the island, it may have brought the same again`() {
+    fun `when the site does not notice a change it is late`() {
         val change = start + 2 * hours
         val tooSoon = seen(readAt = change + 2 * minutes)
         assertEquals(Freshness.UNKNOWN, tooSoon.freshness(Shop.MIRAGE, change + 2 * minutes))
         assertEquals("nobody has looked again", Freshness.UNKNOWN, tooSoon.freshness(Shop.MIRAGE, change + hours))
-        assertNull(tooSoon.likely(Shop.MIRAGE, change + hours))
+        assertNull(tooSoon.current(Shop.MIRAGE, change + hours))
 
         val stocks = seen(readAt = change + 3 * minutes)
-        assertEquals(Freshness.UNCHANGED, stocks.freshness(Shop.MIRAGE, change + hours))
-        assertEquals(fruits("kitsune"), stocks.likely(Shop.MIRAGE, change + hours)!!.fruits)
-        assertNull("but nobody knows for sure", stocks.current(Shop.MIRAGE, change + hours))
+        assertEquals(Freshness.LATE, stocks.freshness(Shop.MIRAGE, change + hours))
+        assertNull("nobody knows what is there", stocks.current(Shop.MIRAGE, change + hours))
         assertFalse("so it is worth looking again", stocks.isCurrent(change + hours))
-        assertTrue("it was the same before", stocks.previous(Shop.MIRAGE, change + hours).isEmpty())
+        assertEquals("what was there before is still true", fruits("kitsune"), stocks.previous(Shop.MIRAGE, change + hours))
         assertEquals("the normal shop did not have to change", Freshness.NEW, stocks.freshness(Shop.NORMAL, change + hours))
         assertEquals("until the next change", Freshness.UNKNOWN, stocks.freshness(Shop.MIRAGE, change + 2 * hours))
     }
@@ -93,7 +92,6 @@ class StockTest {
         val normal = seen(readAt = change + 3 * minutes, mirage = change)
         assertEquals(Freshness.REPEATED, normal.freshness(Shop.NORMAL, change + hours))
         assertEquals(fruits("light", "spike"), normal.current(Shop.NORMAL, change + hours)!!.fruits)
-        assertEquals(fruits("light", "spike"), normal.likely(Shop.NORMAL, change + hours)!!.fruits)
         assertTrue(normal.previous(Shop.NORMAL, change + hours).isEmpty())
         assertTrue("there is nothing else to find out", normal.isCurrent(change + hours))
 
@@ -103,19 +101,19 @@ class StockTest {
     }
 
     @Test
-    fun `when the site misses too much it is late`() {
+    fun `when the site misses more than one change it is late too`() {
         val change = start + 4 * hours
         val both = seen(readAt = change + 3 * minutes, mirage = change - 2 * hours)
         for (shop in Shop.entries) {
             assertEquals(Freshness.LATE, both.freshness(shop, change + hours))
-            assertNull(both.likely(shop, change + hours))
+            assertNull(both.current(shop, change + hours))
         }
         assertFalse(both.isCurrent(change + hours))
         assertEquals("what was there before is still true", fruits("kitsune"), both.previous(Shop.MIRAGE, change + hours))
 
         val twice = seen(readAt = change + 3 * minutes, normal = change)
         assertEquals("no shop brings the same three times in a row", Freshness.LATE, twice.freshness(Shop.MIRAGE, change + hours))
-        assertTrue(twice.previous(Shop.MIRAGE, change + hours).isEmpty())
+        assertTrue("and what came in the middle is lost", twice.previous(Shop.MIRAGE, change + hours).isEmpty())
         assertEquals(Freshness.UNKNOWN, Stocks(change, emptyMap()).freshness(Shop.MIRAGE, change))
     }
 

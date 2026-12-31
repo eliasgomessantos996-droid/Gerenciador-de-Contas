@@ -94,21 +94,16 @@ class ShopNotices(
     /**
      * The alarm of a [change] went off. The notice only comes if there is something that the user wants to hear about, among
      * them the [wishes]. When there is no way to know what the shop has, it still says that it has changed, and goes on
-     * looking for a while. After some [tries] it may have already [told][hasTold] something without being sure.
+     * looking for a while. After some [tries], it may have already [told][hasTold] that.
      */
     suspend fun deliver(shop: Shop, change: Long, wishes: List<Fruit> = emptyList(), tries: Int = 0, hasTold: Boolean = false) {
         if (shop.position(change) in chosen.value.getValue(shop)) {
-            val stocks = stock.refresh()
-            val time = maxOf(change, now())
+            val onSale = stock.refresh()?.current(shop, maxOf(change, now()))
             val next = change + shop.cycleMs
-            val onSale = stocks?.current(shop, time)
-            val likely = stocks?.likely(shop, time)
             val content = when {
                 onSale != null -> news(shop, clock(next), onSale, wishes)
-                hasTold -> null
-                likely != null -> news(shop, clock(next), likely, wishes, isSure = false)
-                tries > 0 -> unknown(shop, clock(next), wishes)
-                else -> null // It is still too soon.
+                hasTold || tries == 0 -> null // The first time, the site may be just about to notice the change.
+                else -> unknown(shop, clock(next), wishes)
             }
             if (content != null) {
                 post(shop, content, until = next) { setWhen(change) }
@@ -153,8 +148,8 @@ class ShopNotices(
 
     private data class Content(val title: String, val text: String, val fruits: List<Fruit>)
 
-    /** What is worth telling about what has just arrived. Null when nothing is. If not [isSure], it may be what was there before. */
-    private fun news(shop: Shop, nextTime: String, onSale: Stock, wishes: List<Fruit>, isSure: Boolean = true): Content? {
+    /** What is worth telling about what has just arrived. Null when nothing is. */
+    private fun news(shop: Shop, nextTime: String, onSale: Stock, wishes: List<Fruit>): Content? {
         val level = options.value.levelFor(wishes)
         val fruits = onSale.fruits.filter { level.covers(it, wishes) }
         // Nobody knows how rare the ones that are newer than the app are, so they count as rare.
@@ -162,9 +157,9 @@ class ShopNotices(
         val best = fruits.filter { it in wishes }.ifEmpty { if (level == NoticeLevel.EVERYTHING) emptyList() else fruits }
         val others = (fruits - best.toSet()).map { it.name } + unknown
         return when {
-            best.isNotEmpty() -> if (isSure) arrived(shop, nextTime, best, others) else maybeStillThere(nextTime, best, others)
+            best.isNotEmpty() -> arrived(shop, nextTime, best, others)
             others.isNotEmpty() -> Content(
-                title = if (isSure) changed(shop) else context.getString(R.string.mirage_notice_same),
+                title = changed(shop),
                 text = context.resources.and(others) + ".\n" + context.getString(R.string.shop_notice_next, nextTime),
                 fruits = fruits,
             )
@@ -179,17 +174,6 @@ class ShopNotices(
             context.resources.getQuantityString(R.plurals.shop_notice_until, fruits.size, nextTime),
             fruits.singleOrNull()?.let(::price),
             if (others.isEmpty()) null else context.getString(R.string.shop_notice_others, context.resources.and(others)),
-        ).joinToString("\n"),
-        fruits = fruits,
-    )
-
-    /** The same for the island, when it seems to have brought again what it had. */
-    private fun maybeStillThere(nextTime: String, fruits: List<Fruit>, others: List<String>) = Content(
-        title = plural(R.plurals.mirage_notice_maybe, fruits),
-        text = listOfNotNull(
-            context.getString(R.string.mirage_notice_same) + ".",
-            if (others.isEmpty()) null else context.getString(R.string.shop_notice_others, context.resources.and(others)),
-            context.getString(R.string.shop_notice_next, nextTime),
         ).joinToString("\n"),
         fruits = fruits,
     )

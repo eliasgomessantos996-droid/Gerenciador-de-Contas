@@ -21,23 +21,18 @@ data class Stock(
 
 /**
  * How far what the site shows of a shop can be trusted, from the surest. The site only notices a change when the fruits are
- * others, so it says nothing when a shop brings the same again.
+ * others, and now and then it stops for some hours. As the shops hardly ever bring the same twice in a row (not once in the
+ * 1785 pairs of changes of 2026 that come with the app), a change that it does not notice nearly always means that it stopped.
  */
 enum class Freshness {
 
     /** It came with the last change. */
     NEW,
 
-    /** The shop brought the same again: the site noticed the other one change, but not this one. */
+    /** The shop brought the same again: the site was working, because it noticed the other one change, but not this one. */
     REPEATED,
 
-    /**
-     * The site noticed no change: either the shop brought the same again, or the site is late. Only the island can be in
-     * this doubt, because it also changes whenever the normal shop does.
-     */
-    UNCHANGED,
-
-    /** The site is late, and nobody knows what the shop has. */
+    /** The site has not noticed the change, and nobody knows what the shop has. */
     LATE,
 
     /** Nobody has looked since the change, or the site has not had the time to notice it. */
@@ -72,27 +67,22 @@ data class Stocks(
         return when {
             noticed >= change -> Freshness.NEW
             shops.getValue(shop).seenAt < change + TIME_TO_NOTICE_MS -> Freshness.UNKNOWN
-            // The same three times in a row, or both shops repeating at once, would be too much of a coincidence.
-            noticed < change - shop.cycleMs -> Freshness.LATE
-            (lastNoticed(other) ?: 0) >= change -> Freshness.REPEATED
-            other.lastChange(now) >= change -> Freshness.LATE
-            else -> Freshness.UNCHANGED
+            // The same three times in a row would be too much of a coincidence.
+            noticed == change - shop.cycleMs && (lastNoticed(other) ?: 0) >= change -> Freshness.REPEATED
+            else -> Freshness.LATE
         }
     }
 
-    /** What [shop] is selling at [now], or null if nobody knows for sure. */
+    /** What [shop] is selling at [now], or null if nobody knows. */
     fun current(shop: Shop, now: Long): Stock? = shops[shop]?.takeIf { freshness(shop, now) <= Freshness.REPEATED }
 
-    /** The same or, when the site noticed no change, what it goes on showing. */
-    fun likely(shop: Shop, now: Long): Stock? = shops[shop]?.takeIf { freshness(shop, now) <= Freshness.UNCHANGED }
-
-    /** What all the shops are selling at [now], as far as it is known for sure. */
+    /** What all the shops are selling at [now], as far as it is known. */
     fun current(now: Long): Map<Shop, Stock> = buildMap { for (shop in Shop.entries) current(shop, now)?.let { put(shop, it) } }
 
     /** What [shop] had before what is on sale at [now], as far as it is known. Empty if it was the same. */
     fun previous(shop: Shop, now: Long): List<Fruit> = when (freshness(shop, now)) {
         Freshness.NEW -> shops.getValue(shop).previous
-        Freshness.REPEATED, Freshness.UNCHANGED -> emptyList()
+        Freshness.REPEATED -> emptyList()
         Freshness.LATE, Freshness.UNKNOWN ->
             if (lastNoticed(shop) == shop.lastChange(now) - shop.cycleMs) shops.getValue(shop).fruits else emptyList()
     }

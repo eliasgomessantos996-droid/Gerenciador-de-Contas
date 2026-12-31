@@ -103,7 +103,7 @@ private fun ShopCard(
     modifier: Modifier = Modifier,
 ) {
     val freshness by remember(shop, stock.stocks) { derivedStateOf { stock.freshness(shop, now.value) } }
-    val onSale by remember(shop, stock.stocks) { derivedStateOf { stock.stocks?.likely(shop, now.value) } }
+    val onSale by remember(shop, stock.stocks) { derivedStateOf { stock.stocks?.current(shop, now.value) } }
     BlockCard(modifier, onOpen, padding = PaddingValues(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -131,9 +131,6 @@ private fun ShopCard(
                     if (fruits.size > MAX_PICTURES) {
                         Text("+${fruits.size - MAX_PICTURES}", style = MaterialTheme.typography.labelMedium, color = Palette.Mist)
                     }
-                }
-                if (freshness == Freshness.UNCHANGED) {
-                    Text(stringResource(R.string.shop_unchanged_short), style = MaterialTheme.typography.bodySmall, color = Palette.Fog)
                 }
             }
         }

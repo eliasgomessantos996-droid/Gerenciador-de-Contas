@@ -109,7 +109,7 @@ class StockWatchTest {
     }
 
     @Test
-    fun `when the island may have brought the same again it goes on looking for a while`() {
+    fun `when the site misses the change of the island it goes on looking for a while`() {
         time = change + Shop.MIRAGE.cycleMs + StockWatch.DELAY_MS
         page = { stockPage(Shop.entries.associateWith { Board(change, listOf("Light")) }) }
         watch.schedule()

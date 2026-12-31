@@ -122,7 +122,7 @@ class ShopBoard(
 
     /** What there is to draw at [time]. */
     internal class Content(private val stock: StockState, val wishes: List<Fruit>, val time: Long) {
-        val onSale: Map<Shop, Stock> = buildMap { for (shop in Shop.entries) stock.stocks?.likely(shop, time)?.let { put(shop, it) } }
+        val onSale: Map<Shop, Stock> = stock.stocks?.current(time).orEmpty()
         val hasProblem: Boolean = stock.problem != null
 
         fun freshness(shop: Shop): Freshness = stock.freshness(shop, time)
@@ -238,9 +238,7 @@ class ShopBoard(
         views.setImageViewResource(R.id.shop_icon, shop.icon)
         views.setInt(R.id.shop_icon, "setColorFilter", color.toArgb())
         views.setContentDescription(R.id.shop_icon, context.getString(shop.title))
-        val name = context.getString(if (hasLongName) shop.title else shop.label)
-        val mayHaveRepeated = hasLongName && content.freshness(shop) == Freshness.UNCHANGED
-        views.setTextViewText(R.id.shop_name, if (mayHaveRepeated) context.getString(R.string.board_unchanged, context.getString(shop.label)) else name)
+        views.setTextViewText(R.id.shop_name, context.getString(if (hasLongName) shop.title else shop.label))
         views.setCountdown(R.id.shop_countdown, shop.nextChange(content.time), content.time)
 
         val stock = content.onSale[shop]

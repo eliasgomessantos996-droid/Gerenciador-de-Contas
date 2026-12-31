@@ -697,15 +697,16 @@ class ScreensTest {
     }
 
     @Test
-    fun `when the island may have brought the same again`() {
+    fun `when the site misses a change of the island`() {
         time = at("2026-12-28T16:20") // Only the island had to change, at 15:00.
-        showShop("170-loja-repetiu") { missed(Shop.MIRAGE to 1) }
+        showShop("170-loja-miragem-atrasada") { missed(Shop.MIRAGE to 1) }
         compose.onNodeWithText("Você quer essa!").assertIsDisplayed()
         scrollPast("Ilha da Miragem")
-        photograph("170-loja-repetiu")
-        val doubt = "O site não viu troca às 15:00: ou vieram as mesmas frutas, ou ele está atrasado. O app continua olhando."
-        compose.onNodeWithText(doubt).assertIsDisplayed()
-        compose.onNodeWithText("Dragon (East)").assertExists()
+        photograph("170-loja-miragem-atrasada")
+        compose.onNodeWithText("O site do Vulcan está atrasado e ainda não viu a troca das 15:00. O app continua olhando.").assertIsDisplayed()
+        compose.onNodeWithText("Dragon (East)").assertDoesNotExist()
+        val before = "Dragon (East), Ghost, Magma, Dark, Flame, Spike, Bomb, Smoke"
+        compose.onNodeWithContentDescription("Antes: $before").assertExists()
         compose.onAllNodesWithText("Vendo o que tem…").assertCountEquals(0)
     }
 
@@ -726,15 +727,12 @@ class ScreensTest {
     }
 
     @Test
-    fun `the shops in the timer when the site notices no change`() {
+    fun `the shops in the timer when the site is late`() {
         time = at("2026-12-28T16:20")
         var stock by mutableStateOf(missed(Shop.MIRAGE to 1))
-        show("173-contador-loja-repetiu", Tab.TIMER) { Timer(accounts, it, stock) }
-        compose.onNodeWithText("Parece que repetiu").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Dragon (East), Ghost, Magma, Dark, Flame, Spike, Bomb, Smoke").assertIsDisplayed()
-        stock = missed(Shop.MIRAGE to 2)
+        show("173-contador-miragem-atrasada", Tab.TIMER) { Timer(accounts, it, stock) }
         compose.onNodeWithText("Site atrasado").assertIsDisplayed()
-        photograph("174-contador-loja-atrasada")
+        compose.onNodeWithContentDescription("Dragon (East)", substring = true).assertDoesNotExist()
         stock = stock.copy(problem = SiteProblem.NO_ANSWER)
         compose.onNodeWithText("Sem conexão").assertIsDisplayed()
         // The only thing there is newer than the app.

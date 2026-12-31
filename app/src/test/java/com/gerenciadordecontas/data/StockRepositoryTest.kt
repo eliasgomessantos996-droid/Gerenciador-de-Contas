@@ -135,7 +135,7 @@ class StockRepositoryTest {
     }
 
     @Test
-    fun `a shop that is no longer in the page did not bring the same again`() = runTest {
+    fun `a shop that is no longer in the page is not late`() = runTest {
         val stock = repository()
         stock.refresh()
         advanceTimeBy(125 * minutes) // The one of the island has changed.
@@ -146,20 +146,20 @@ class StockRepositoryTest {
     }
 
     @Test
-    fun `while the island may have brought the same again it goes on looking, without hurry`() = runTest {
+    fun `while the site is late it goes on looking, without hurry`() = runTest {
         val stock = repository()
         val looking = launch { stock.follow() }
         fun freshness() = stock.state.value.freshness(Shop.MIRAGE, start + minutes + currentTime)
         advanceTimeBy(121 * minutes) // Two after the change of the island, which the site does not notice.
         assertEquals(Freshness.UNKNOWN, freshness())
         advanceTimeBy(minutes)
-        assertEquals(Freshness.UNCHANGED, freshness())
+        assertEquals(Freshness.LATE, freshness())
         val before = reads
         advanceTimeBy(30 * minutes)
-        assertEquals(Freshness.UNCHANGED, freshness())
+        assertEquals(Freshness.LATE, freshness())
         assertTrue("${reads - before} reads in half an hour", reads - before in 14..16)
 
-        // It was only late.
+        // It is back.
         answer = { page("Light", "Kitsune", at = start + 150 * minutes) }
         advanceTimeBy(2 * minutes + 1)
         assertEquals(Freshness.NEW, freshness())
